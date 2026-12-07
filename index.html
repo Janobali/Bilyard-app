@@ -570,12 +570,6 @@ function removeBarItem(id) {
   state.barItems = state.barItems.filter(i => i.id !== id);
   persistAndRender();
 }
-function resetAll() {
-  if (!confirm("Barcha stollar boʻshatilsinmi? Ochiq hisoblar oʻchadi. (Narxlar, bar mahsulotlari va tarix saqlanadi)")) return;
-  state.tables = state.tables.map(clearedTable);
-  persistAndRender();
-}
-
 // ---- Stollar sozlamasi ----
 function openSettings() { ui.settingsOpen = true; render(); }
 function closeSettings() { ui.settingsOpen = false; render(); }
@@ -668,7 +662,6 @@ function renderHeaderStatus() {
     ${ui.saveError ? '<span class="save-error">Saqlashda xatolik</span>' : ''}
     <div>${activeCount} / ${state.tables.length} stol band</div>
     <button class="download-btn" onclick="openSettings()">sozlamalar</button>
-    <button class="reset-btn" onclick="resetAll()">tozalash</button>
   `;
 }
 
