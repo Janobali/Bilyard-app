@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#0B3D2E" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Admin" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="icon" type="image/png" href="icon-admin-192.png" />
+<link rel="apple-touch-icon" href="icon-admin-192.png" />
+<title>Admin — bilyard klublar</title>
+<style>
+  :root{
+    --felt:#0B3D2E; --felt-dark:#0A2E23; --charcoal:#14211B; --panel:#1B2B23;
+    --brass:#C9A227; --cream:#F2EFE6; --clay:#B23A2E; --lime:#8FA84D;
+    --muted:rgba(242,239,230,0.55); --muted2:rgba(242,239,230,0.35); --line:rgba(255,255,255,0.1);
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; background:var(--charcoal); color:var(--cream); -webkit-font-smoothing:antialiased; }
+  button,input,select{ font-family:inherit; }
+  .wrap{ max-width:720px; margin:0 auto; padding:16px 16px 80px; padding-top:max(16px, env(safe-area-inset-top)); }
+  header.top{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+  header.top h1{ font-size:20px; margin:0; font-weight:700; }
+  header.top .eyebrow{ font-size:10px; letter-spacing:.25em; text-transform:uppercase; color:var(--brass); }
+  .linkbtn{ background:none; border:none; color:var(--muted); font-size:13px; text-decoration:underline; padding:8px; cursor:pointer; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .chip{ background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:12px; color:var(--muted); }
+  .chip b{ color:var(--cream); }
+  .chip.warn b{ color:#E8C46A; } .chip.bad b{ color:#E8A79C; }
+  .toolbar{ display:flex; gap:8px; margin-bottom:14px; }
+  .toolbar input{ flex:1; min-width:0; background:rgba(0,0,0,0.3); border:1px solid var(--line); border-radius:10px; padding:11px 12px; color:var(--cream); font-size:16px; }
+  .btn{ border:none; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:600; cursor:pointer; background:rgba(255,255,255,0.1); color:var(--cream); }
+  .btn.gold{ background:var(--brass); color:#000; }
+  .btn.red{ background:var(--clay); color:#fff; }
+  .btn.green{ background:var(--lime); color:#000; }
+  .btn.ghost{ background:transparent; border:1px solid var(--line); color:var(--muted); }
+  .btn:disabled{ opacity:.5; }
+  .club{ background:linear-gradient(160deg,var(--felt),var(--felt-dark)); border:1px solid var(--line); border-left:4px solid var(--lime); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .club.st-expired{ border-left-color:var(--brass); }
+  .club.st-blocked{ border-left-color:var(--clay); opacity:.92; }
+  .club-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .club-name{ font-size:17px; font-weight:700; word-break:break-word; }
+  .club-code{ font-family:ui-monospace,Menlo,monospace; font-size:13px; color:var(--brass); margin-top:2px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .mini{ background:rgba(255,255,255,0.1); border:none; color:var(--muted); font-size:11px; padding:3px 8px; border-radius:6px; cursor:pointer; }
+  .badge{ font-size:11px; font-weight:700; padding:4px 9px; border-radius:999px; white-space:nowrap; }
+  .badge.active{ background:rgba(143,168,77,0.2); color:#B7D06E; }
+  .badge.expired{ background:rgba(201,162,39,0.2); color:#E8C46A; }
+  .badge.blocked{ background:rgba(178,58,46,0.25); color:#F0A79E; }
+  .club-meta{ display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; font-size:13px; color:var(--muted); margin:10px 0 12px; }
+  .club-meta b{ color:var(--cream); font-weight:600; }
+  .club-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  .club-actions .btn{ flex:1; min-width:96px; }
+  .empty{ color:var(--muted2); text-align:center; padding:30px 0; font-size:14px; }
+
+  .overlay{ position:fixed; inset:0; background:rgba(0,0,0,0.65); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
+  .modal{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px; width:100%; max-width:440px; max-height:88vh; overflow-y:auto; }
+  .modal h3{ margin:0 0 12px; font-size:18px; }
+  .field{ margin-bottom:12px; }
+  .field label{ display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+  .field input,.field select{ width:100%; background:rgba(0,0,0,0.3); border:1px solid var(--line); border-radius:10px; padding:11px 12px; color:var(--cream); font-size:16px; }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .modal-actions{ display:flex; gap:8px; margin-top:14px; }
+  .modal-actions .btn{ flex:1; padding:12px; }
+  .danger{ border-top:1px solid var(--line); margin-top:16px; padding-top:12px; display:flex; flex-direction:column; gap:8px; }
+  .hint{ font-size:12px; color:var(--muted2); margin-top:4px; line-height:1.4; }
+  .msgbox{ background:rgba(0,0,0,0.3); border:1px dashed var(--line); border-radius:10px; padding:10px 12px; font-size:13px; white-space:pre-wrap; word-break:break-word; margin:10px 0; line-height:1.5; }
+
+  .login{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .login-box{ width:100%; max-width:360px; text-align:center; }
+  .login-box h1{ margin:0 0 6px; font-size:24px; }
+  .login-box p{ color:var(--muted); font-size:14px; margin:0 0 18px; }
+  .login-box .field{ text-align:left; }
+  .err{ color:#E8A79C; font-size:13px; margin-bottom:12px; min-height:16px; }
+
+  #toast{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#0b0b0b; color:var(--cream); border:1px solid var(--line); padding:10px 16px; border-radius:10px; font-size:14px; z-index:100; display:none; max-width:90vw; text-align:center; }
+  #toast.err{ border-color:var(--clay); color:#F0A79E; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+// ---- Sozlamalar (Firebase loyihasi) ----
+const API_KEY = 'AIzaSyCNmmb43jKVwFPBV2nHG01xInXqV1YMkus';
+const DB = 'https://bilyard-pro-default-rtdb.europe-west1.firebasedatabase.app';
+const APP_LINK = 'https://janobali.github.io/Bilyard-app/';
+const REFRESH_KEY = 'bp-admin-refresh-v1';
+const DAY = 86400000;
+
+let auth = null;          // { idToken, refreshToken, expiresAt }
+let clubs = {};
+let filter = '';
+let modal = null;         // { type: 'new' | 'edit' | 'created', code?, text? }
+let busy = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const validCode = k => /^[A-Za-z0-9_-]{1,40}$/.test(k);
+
+function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+let toastTimer = null;
+function toast(msg, isErr) {
+  const t = $('toast');
+  t.textContent = msg; t.className = isErr ? 'err' : ''; t.style.display = 'block';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, isErr ? 5000 : 2500);
+}
+
+// ---- Kirish (Firebase Authentication, REST) ----
+function authMsg(code) {
+  if (/EMAIL_NOT_FOUND|INVALID_PASSWORD|INVALID_LOGIN_CREDENTIALS|INVALID_EMAIL/.test(code)) return "Email yoki parol noto'g'ri.";
+  if (/TOO_MANY_ATTEMPTS/.test(code)) return "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring.";
+  if (/USER_DISABLED/.test(code)) return "Bu hisob o'chirilgan.";
+  return "Kirib bo'lmadi. Internetni tekshiring.";
+}
+function setAuth(idToken, refreshToken, expiresIn) {
+  auth = { idToken, refreshToken, expiresAt: Date.now() + expiresIn * 1000 };
+  store(REFRESH_KEY, refreshToken);
+}
+async function signIn(email, password) {
+  let r, d;
+  try {
+    r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + API_KEY, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, returnSecureToken: true }),
+    });
+    d = await r.json();
+  } catch (e) { throw new Error("Internetga ulanib bo'lmadi."); }
+  if (!r.ok) throw new Error(authMsg((d && d.error && d.error.message) || ''));
+  setAuth(d.idToken, d.refreshToken, Number(d.expiresIn) || 3600);
+}
+async function refreshAuth(refreshToken) {
+  const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + API_KEY, {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(refreshToken),
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error('refresh');
+  setAuth(d.id_token, d.refresh_token, Number(d.expires_in) || 3600);
+}
+async function ensureToken() {
+  if (!auth) throw new Error('Avval kiring.');
+  if (auth.expiresAt - Date.now() < 120000) await refreshAuth(auth.refreshToken);
+}
+function signOut() {
+  auth = null; clubs = {}; modal = null; store(REFRESH_KEY, null); render();
+}
+
+// ---- Baza (Realtime Database, REST) ----
+async function api(method, path, body) {
+  await ensureToken();
+  let r;
+  try {
+    r = await fetch(DB + path + '.json?auth=' + encodeURIComponent(auth.idToken), { method, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch (e) { throw new Error("Internetga ulanib bo'lmadi."); }
+  if (r.status === 401 || r.status === 403) throw new Error("Ruxsat yo'q. Firebase qoidalari admin uchun yangilanganmi?");
+  if (!r.ok) throw new Error('Server xatosi: ' + r.status);
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+async function loadClubs() { clubs = (await api('GET', '/clubs')) || {}; }
+
+// ---- Klub holati ----
+function stateOf(c) {
+  if (!c || c.status !== 'active') return 'blocked';
+  if (typeof c.paidUntil === 'number' && c.paidUntil < Date.now()) return 'expired';
+  return 'active';
+}
+function daysLeft(c) { return typeof c.paidUntil === 'number' ? Math.ceil((c.paidUntil - Date.now()) / DAY) : null; }
+function fmtDate(ts) { if (typeof ts !== 'number') return '—'; const d = new Date(ts); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); }
+function dateInput(ts) { if (typeof ts !== 'number') return ''; const d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function devCount(c) { return c && c.devices && typeof c.devices === 'object' ? Object.keys(c.devices).length : 0; }
+function intIn(v, min, max, d) { const n = Math.floor(Number(v)); return isNaN(n) ? d : Math.max(min, Math.min(max, n)); }
+function genCode() {
+  const al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const a = new Uint8Array(6); crypto.getRandomValues(a);
+  let s = ''; for (const b of a) s += al[b % al.length];
+  return 'KLUB-' + s;
+}
+
+// ---- Amallar ----
+async function act(fn, okMsg) {
+  if (busy) return;
+  busy = true;
+  try { await fn(); await loadClubs(); if (okMsg) toast(okMsg); }
+  catch (e) { toast(e.message, true); }
+  finally { busy = false; render(); }
+}
+function toggleBlock(code) {
+  const c = clubs[code]; if (!c) return;
+  const blocking = c.status === 'active';
+  if (!confirm(blocking ? `${code} (${c.name || ''}) bloklansinmi?` : `${code} (${c.name || ''}) qayta ochilsinmi?`)) return;
+  act(() => api('PATCH', '/clubs/' + code, { status: blocking ? 'blocked' : 'active' }), blocking ? 'Bloklandi' : 'Ochildi');
+}
+function paid30(code) {
+  const c = clubs[code]; if (!c) return;
+  const base = Math.max(Date.now(), typeof c.paidUntil === 'number' ? c.paidUntil : 0);
+  const next = base + 30 * DAY;
+  if (!confirm(`${c.name || code}: to'lov qabul qilindi. Muddat ${fmtDate(next)} gacha uzaytirilsin va klub ochilsinmi?`)) return;
+  act(() => api('PATCH', '/clubs/' + code, { paidUntil: next, status: 'active' }), "+30 kun qo'shildi");
+}
+function releaseDevices(code) {
+  const c = clubs[code]; if (!c) return;
+  if (!confirm(`${code}: barcha qurilmalar bo'shatilsinmi? Klub ilovani yangi qurilmada qayta faollashtira oladi.`)) return;
+  modal = null;
+  act(() => api('DELETE', '/clubs/' + code + '/devices'), "Qurilmalar bo'shatildi");
+}
+function deleteClub(code) {
+  const c = clubs[code]; if (!c) return;
+  const typed = prompt(`Klubni butunlay o'chirish uchun kodini yozing:\n${code}`);
+  if (typed === null) return;
+  if (typed.trim().toUpperCase() !== code.toUpperCase()) { toast("Kod mos kelmadi, o'chirilmadi.", true); return; }
+  modal = null;
+  act(() => api('DELETE', '/clubs/' + code), "Klub o'chirildi");
+}
+async function copyText(text, okMsg) {
+  try { await navigator.clipboard.writeText(text); toast(okMsg || 'Nusxalandi'); }
+  catch (e) { prompt('Nusxalang:', text); }
+}
+function copyCode(code) { copyText(code, 'Kod nusxalandi'); }
+function shareText(code) {
+  return `Salom! Bilyard klub ilovasi:\n${APP_LINK}\n\nKlub kodi: ${code}\n\nIlovani brauzerda ochib "Bosh ekranga qo'shish" orqali o'rnating, so'ng bosh ekrandagi belgidan oching va kodni bir marta kiriting.`;
+}
+
+// ---- Yangi klub / Tahrirlash ----
+function openNew() { modal = { type: 'new' }; renderModal(); }
+function openEdit(code) { modal = { type: 'edit', code }; renderModal(); }
+function closeModal() { modal = null; renderModal(); }
+
+async function submitNew() {
+  const name = $('f-name').value.trim();
+  if (!name) { toast('Klub nomini kiriting.', true); return; }
+  const bc = intIn($('f-bc').value, 0, 60, 0), tc = intIn($('f-tc').value, 0, 60, 0);
+  if (bc + tc === 0) { toast('Kamida bitta stol kiriting.', true); return; }
+  const bp = intIn($('f-bp').value, 0, 100000000, 45000), tp = intIn($('f-tp').value, 0, 100000000, 30000);
+  const maxDev = intIn($('f-md').value, 1, 5, 1), days = intIn($('f-days').value, 0, 3650, 30);
+  if (busy) return;
+  busy = true;
+  try {
+    let code = null;
+    for (let i = 0; i < 5 && !code; i++) { const c = genCode(); if (!clubs[c]) code = c; }
+    if (!code) throw new Error('Kod yaratib bo\'lmadi, qayta urinib ko\'ring.');
+    const rec = { name: name.slice(0, 40), status: 'active', paidUntil: Date.now() + days * DAY, maxDevices: maxDev,
+                  tables: { billiard: bc, tennis: tc }, prices: { billiard: bp, tennis: tp } };
+    await api('PUT', '/clubs/' + code, rec);
+    await loadClubs();
+    modal = { type: 'created', code, text: shareText(code) };
+  } catch (e) { toast(e.message, true); }
+  finally { busy = false; render(); }
+}
+
+async function submitEdit() {
+  const code = modal.code;
+  const name = $('f-name').value.trim();
+  if (!name) { toast('Klub nomini kiriting.', true); return; }
+  const bc = intIn($('f-bc').value, 0, 60, 0), tc = intIn($('f-tc').value, 0, 60, 0);
+  if (bc + tc === 0) { toast('Kamida bitta stol kiriting.', true); return; }
+  const maxDev = intIn($('f-md').value, 1, 5, 1);
+  const patch = { name: name.slice(0, 40), maxDevices: maxDev, tables: { billiard: bc, tennis: tc } };
+  const dv = $('f-date').value;
+  if (dv) { const t = new Date(dv + 'T23:59:59').getTime(); if (!isNaN(t)) patch.paidUntil = t; }
+  modal = null;
+  act(() => api('PATCH', '/clubs/' + code, patch), 'Saqlandi');
+}
+
+// ---- Ko'rinish ----
+function renderLogin(err, email) {
+  $('app').innerHTML = `
+    <div class="login"><div class="login-box">
+      <h1>Admin</h1>
+      <p>Bilyard klublar boshqaruvi</p>
+      <div class="field"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username" autocapitalize="none" value="${esc(email || '')}" /></div>
+      <div class="field"><label for="l-pass">Parol</label><input id="l-pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" /></div>
+      <div class="err" id="l-err">${esc(err || '')}</div>
+      <button class="btn gold" id="l-btn" style="width:100%;padding:13px;font-size:15px" onclick="doLogin()">Kirish</button>
+    </div></div>`;
+}
+async function doLogin() {
+  const email = $('l-email').value.trim(), pass = $('l-pass').value;
+  if (!email || !pass) { $('l-err').textContent = 'Email va parolni kiriting.'; return; }
+  $('l-btn').disabled = true; $('l-btn').textContent = 'Kirilmoqda…';
+  try {
+    await signIn(email, pass);
+    try { await loadClubs(); } catch (e) { toast(e.message, true); }
+    render();
+  } catch (e) {
+    renderLogin(e.message, email);
+  }
+}
+
+function renderMain() {
+  $('app').innerHTML = `
+    <div class="wrap">
+      <header class="top">
+        <div><div class="eyebrow">Admin</div><h1>Bilyard klublar</h1></div>
+        <div><button class="linkbtn" onclick="refresh()">Yangilash</button><button class="linkbtn" onclick="signOut()">Chiqish</button></div>
+      </header>
+      <div class="chips" id="summary"></div>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Nom yoki kod bo'yicha qidirish" oninput="filter=this.value;renderList()" />
+        <button class="btn gold" onclick="openNew()">+ Yangi klub</button>
+      </div>
+      <div id="list"></div>
+    </div>`;
+  $('search').value = filter;
+}
+function refresh() { act(() => Promise.resolve(), 'Yangilandi'); }
+
+function renderSummary() {
+  const codes = Object.keys(clubs).filter(validCode);
+  let a = 0, b = 0, e = 0, w = 0;
+  for (const k of codes) {
+    const s = stateOf(clubs[k]);
+    if (s === 'active') { a++; const d = daysLeft(clubs[k]); if (d !== null && d <= 5) w++; } else if (s === 'blocked') b++; else e++;
+  }
+  $('summary').innerHTML = `
+    <span class="chip">Jami <b>${codes.length}</b></span>
+    <span class="chip">Faol <b>${a}</b></span>
+    ${w ? `<span class="chip warn">5 kunda tugaydi <b>${w}</b></span>` : ''}
+    ${e ? `<span class="chip warn">Muddati o'tgan <b>${e}</b></span>` : ''}
+    ${b ? `<span class="chip bad">Bloklangan <b>${b}</b></span>` : ''}`;
+}
+
+function renderList() {
+  const q = filter.trim().toLowerCase();
+  const rank = { expired: 0, active: 1, blocked: 2 };
+  const codes = Object.keys(clubs).filter(validCode)
+    .filter(k => !q || k.toLowerCase().includes(q) || String(clubs[k].name || '').toLowerCase().includes(q))
+    .sort((x, y) => {
+      const sx = stateOf(clubs[x]), sy = stateOf(clubs[y]);
+      if (rank[sx] !== rank[sy]) return rank[sx] - rank[sy];
+      const dx = daysLeft(clubs[x]), dy = daysLeft(clubs[y]);
+      return (dx === null ? 99999 : dx) - (dy === null ? 99999 : dy);
+    });
+  if (!codes.length) {
+    $('list').innerHTML = `<div class="empty">${Object.keys(clubs).length ? 'Hech narsa topilmadi.' : "Hozircha klub yo'q. \"+ Yangi klub\" ni bosing."}</div>`;
+    return;
+  }
+  const labels = { active: 'Faol', expired: "Muddati o'tgan", blocked: 'Bloklangan' };
+  $('list').innerHTML = codes.map(code => {
+    const c = clubs[code], st = stateOf(c), dl = daysLeft(c);
+    const t = c.tables || {}, maxDev = typeof c.maxDevices === 'number' ? c.maxDevices : 1;
+    return `
+      <div class="club st-${st}">
+        <div class="club-top">
+          <div>
+            <div class="club-name">${esc(c.name || '(nomsiz)')}</div>
+            <div class="club-code">${esc(code)} <button class="mini" onclick="copyCode('${code}')">nusxa</button></div>
+          </div>
+          <span class="badge ${st}">${labels[st]}</span>
+        </div>
+        <div class="club-meta">
+          <div>To'lov: <b>${fmtDate(c.paidUntil)}</b>${dl !== null ? ` (${dl} kun)` : ''}</div>
+          <div>Qurilma: <b>${devCount(c)}/${maxDev}</b></div>
+          <div>Stollar: <b>${intIn(t.billiard, 0, 60, 0)} bilyard${intIn(t.tennis, 0, 60, 0) ? ' + ' + intIn(t.tennis, 0, 60, 0) + ' tennis' : ''}</b></div>
+        </div>
+        <div class="club-actions">
+          <button class="btn gold" onclick="paid30('${code}')">To'landi +30 kun</button>
+          <button class="btn ${c.status === 'active' ? 'red' : 'green'}" onclick="toggleBlock('${code}')">${c.status === 'active' ? 'Bloklash' : 'Ochish'}</button>
+          <button class="btn ghost" onclick="openEdit('${code}')">Tahrirlash</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderModal() {
+  const el = $('modal');
+  if (!modal) { el.innerHTML = ''; return; }
+  if (modal.type === 'new') {
+    el.innerHTML = `
+      <div class="overlay" onclick="closeModal()"><div class="modal" onclick="event.stopPropagation()">
+        <h3>Yangi klub</h3>
+        <div class="field"><label for="f-name">Klub nomi</label><input id="f-name" type="text" maxlength="40" /></div>
+        <div class="row2">
+          <div class="field"><label for="f-bc">Bilyard stollari soni</label><input id="f-bc" type="number" inputmode="numeric" value="6" /></div>
+          <div class="field"><label for="f-bp">Bilyard narxi (so'm/soat)</label><input id="f-bp" type="number" inputmode="numeric" value="45000" /></div>
+          <div class="field"><label for="f-tc">Tennis stollari soni</label><input id="f-tc" type="number" inputmode="numeric" value="0" /></div>
+          <div class="field"><label for="f-tp">Tennis narxi (so'm/soat)</label><input id="f-tp" type="number" inputmode="numeric" value="30000" /></div>
+          <div class="field"><label for="f-md">Ruxsat etilgan qurilmalar</label><input id="f-md" type="number" inputmode="numeric" min="1" max="5" value="1" /></div>
+          <div class="field"><label for="f-days">Dastlabki muddat (kun)</label><input id="f-days" type="number" inputmode="numeric" value="30" /></div>
+        </div>
+        <div class="hint">Narxlarni klub keyin o'zi o'zgartira oladi. Stollar sonini faqat siz o'zgartirasiz.</div>
+        <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Bekor qilish</button><button class="btn gold" onclick="submitNew()">Yaratish</button></div>
+      </div></div>`;
+  } else if (modal.type === 'created') {
+    el.innerHTML = `
+      <div class="overlay" onclick="closeModal()"><div class="modal" onclick="event.stopPropagation()">
+        <h3>Klub yaratildi</h3>
+        <div class="club-code" style="font-size:20px">${esc(modal.code)}</div>
+        <div class="msgbox" id="share-text">${esc(modal.text)}</div>
+        <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Yopish</button><button class="btn gold" onclick="copyText(modal.text,'Xabar nusxalandi')">Xabarni nusxalash</button></div>
+      </div></div>`;
+  } else if (modal.type === 'edit') {
+    const c = clubs[modal.code]; if (!c) { modal = null; el.innerHTML = ''; return; }
+    const t = c.tables || {};
+    el.innerHTML = `
+      <div class="overlay" onclick="closeModal()"><div class="modal" onclick="event.stopPropagation()">
+        <h3>${esc(modal.code)}</h3>
+        <div class="field"><label for="f-name">Klub nomi</label><input id="f-name" type="text" maxlength="40" value="${esc(c.name || '')}" /></div>
+        <div class="row2">
+          <div class="field"><label for="f-bc">Bilyard stollari soni</label><input id="f-bc" type="number" inputmode="numeric" value="${intIn(t.billiard, 0, 60, 0)}" /></div>
+          <div class="field"><label for="f-tc">Tennis stollari soni</label><input id="f-tc" type="number" inputmode="numeric" value="${intIn(t.tennis, 0, 60, 0)}" /></div>
+          <div class="field"><label for="f-md">Ruxsat etilgan qurilmalar</label><input id="f-md" type="number" inputmode="numeric" min="1" max="5" value="${typeof c.maxDevices === 'number' ? c.maxDevices : 1}" /></div>
+          <div class="field"><label for="f-date">To'lov muddati</label><input id="f-date" type="date" value="${dateInput(c.paidUntil)}" /></div>
+        </div>
+        <div class="hint">Stollar kamaytirilsa, faqat bo'sh stollar o'chiriladi. Band stol bo'shagach, keyingi tekshiruvda o'chadi. Klub ilovasi o'zgarishni ochilganda yoki 10 daqiqada bilib oladi.</div>
+        <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Bekor qilish</button><button class="btn gold" onclick="submitEdit()">Saqlash</button></div>
+        <div class="danger">
+          <button class="btn ghost" onclick="releaseDevices('${modal.code}')">Qurilmalarni bo'shatish (${devCount(c)} ta band)</button>
+          <button class="btn ghost" style="color:#F0A79E" onclick="deleteClub('${modal.code}')">Klubni o'chirish</button>
+        </div>
+      </div></div>`;
+  }
+}
+
+function render() {
+  if (!auth) { renderLogin(); renderModal(); return; }
+  if (!$('list')) renderMain();
+  renderSummary(); renderList(); renderModal();
+}
+
+// ---- Ishga tushirish ----
+(async function boot() {
+  const rt = load(REFRESH_KEY);
+  if (rt) {
+    try { await refreshAuth(rt); } catch (e) { auth = null; }
+    if (auth) { try { await loadClubs(); } catch (e) { toast(e.message, true); } }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
