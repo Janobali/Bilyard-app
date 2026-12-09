@@ -1687,6 +1687,23 @@ async function loadReportMonth() {
   ui.report.status = online ? 'ok' : 'offline';
   if (ui.reportOpen) render();
 }
+function tableBreakdownHtml(list) {
+  const by = {};
+  let bar = 0;
+  for (const r of list) {
+    const k = r.n || '—';
+    by[k] = by[k] || { sum: 0, cnt: 0, time: 0 };
+    by[k].sum += r.a; by[k].cnt += 1; by[k].time += (r.tc || 0);
+    bar += r.bc || 0;
+  }
+  const rows = Object.keys(by).sort((x, y) => by[y].sum - by[x].sum).map(k =>
+    `<div class="rp-rec" style="color:#F2EFE6;"><span class="nm">${escapeHtml(k)}</span><b>${fmt(by[k].sum)}</b></div>`).join('');
+  return `<div style="background:rgba(255,255,255,0.05); border-radius:8px; padding:6px 0; margin:4px 0 8px;">
+    <div class="rp-rec" style="color:var(--brass); font-size:12px;"><span class="nm">Stollar bo'yicha</span></div>${rows}
+    ${bar > 0 ? `<div class="rp-rec"><span class="nm">Shundan bar</span><span class="am">${fmt(bar)}</span></div>` : ''}
+  </div>
+  <div class="rp-rec" style="color:var(--brass); font-size:12px;"><span class="nm">Barcha to'lovlar</span></div>`;
+}
 function reportModalHtml() {
   const R = ui.report; if (!R) return '';
   const [y, m] = R.month.split('-').map(Number);
@@ -1705,8 +1722,8 @@ function reportModalHtml() {
     const d = days[dk];
     const open = R.openDay === dk;
     const [yy, mm, dd] = dk.split('-');
-    return `<div class="rp-day" onclick="toggleReportDay('${dk}')"><span>${dd}.${mm}<span class="cnt"> · ${d.list.length} ta to'lov</span></span><b>${fmt(d.sum)}</b></div>` +
-      (open ? d.list.sort((a, b) => a.t - b.t).map(r => `<div class="rp-rec"><span>${formatTime(r.t)}</span><span class="nm">${escapeHtml(r.n || '')}</span><span class="am">${fmt(r.a)}</span></div>`).join('') : '');
+    return `<div class="rp-day" onclick="toggleReportDay('${dk}')"><span>${dd}.${mm}</span><b>${fmt(d.sum)}</b></div>` +
+      (open ? tableBreakdownHtml(d.list) + d.list.sort((a, b) => a.t - b.t).map(r => `<div class="rp-rec"><span>${formatTime(r.t)}</span><span class="nm">${escapeHtml(r.n || '')}</span><span class="am">${fmt(r.a)}</span></div>`).join('') : '');
   }).join('');
   return `
     <div class="overlay" onclick="closeReport()">
@@ -1720,7 +1737,7 @@ function reportModalHtml() {
         <div class="rp-sum">
           <div class="sm">Oy bo'yicha jami</div>
           <div class="big">${fmt(total)}</div>
-          <div class="sm">Stol vaqti: ${fmt(tc)} · Bar: ${fmt(bc)}</div>
+          <div class="sm">Stollardan: ${fmt(tc)} · Bardan: ${fmt(bc)}</div>
         </div>
         ${note ? `<p class="bar-empty">${note}</p>` : ''}
         ${dayRows || (R.status === 'loading' ? '' : `<p class="bar-empty">Bu oyda to'lov yo'q.</p>`)}
