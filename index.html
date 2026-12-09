@@ -1054,7 +1054,7 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v41</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v42</p>
           <p style="color:var(--muted2); font-size:12px; margin:-4px 0 12px;">Nomi va soatlik narxini oʻzgartirish mumkin. Stollar sonini ilova egasi belgilaydi.</p>
           ${[...state.tables.filter(t => t.group === 'billiard'), ...state.tables.filter(t => t.group === 'tennis')].map(t => {
             return `
@@ -1300,7 +1300,7 @@ async function verifyLicense() {
   let devError = false;
   if (r.ok) {
     const d = r.data;
-    if (!d || typeof d !== 'object') return { state: 'invalid' };
+    if (!d || typeof d !== 'object' || (!d.status && !d.name)) return { state: 'invalid' };   // o'chirilgan klub (faqat arxivi qolgan) = kod yo'q
     license.name = typeof d.name === 'string' ? d.name : '';
     license.paidUntil = typeof d.paidUntil === 'number' ? d.paidUntil : null;
     license.tablesCfg = cleanCounts(d.tables, 0, 60);
@@ -1349,6 +1349,7 @@ function licBlockedScreen() {
       <div class="lic-contact">Murojaat: <b>${escapeHtml(OWNER_CONTACT)}</b></div>
       <button class="lic-btn" id="lic-retry" onclick="recheckLicense(true)">To'lov qildim, qayta tekshirish</button>
       <button class="lic-link" onclick="exportData()">Ma'lumotlarimni yuklab olish</button>
+      <button class="lic-link" onclick="changeLicenseCode()">Boshqa kod kiritish</button>
     </div></div>`;
 }
 function licOfflineScreen() {
