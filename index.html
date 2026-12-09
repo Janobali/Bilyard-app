@@ -1054,6 +1054,7 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v41</p>
           <p style="color:var(--muted2); font-size:12px; margin:-4px 0 12px;">Nomi va soatlik narxini oʻzgartirish mumkin. Stollar sonini ilova egasi belgilaydi.</p>
           ${[...state.tables.filter(t => t.group === 'billiard'), ...state.tables.filter(t => t.group === 'tennis')].map(t => {
             return `
@@ -1573,8 +1574,16 @@ function editNote(id, text) {
   else noteEnqueue({ op: 'put', id, v: { x: n.text, t: n.ts } });
   persistAndRender();
 }
+let noteDelAsk = null, noteDelTimer = null;
 function deleteNote(id) {
-  if (!confirm("Bu yozuv o'chirilsinmi?")) return;
+  // confirm() ba'zi brauzerlarda ishlamaydi, shuning uchun ikki marta bosish: 1-bosish "Ha?" ko'rsatadi
+  if (noteDelAsk !== id) {
+    noteDelAsk = id; render();
+    clearTimeout(noteDelTimer);
+    noteDelTimer = setTimeout(() => { noteDelAsk = null; render(); }, 3500);
+    return;
+  }
+  noteDelAsk = null; clearTimeout(noteDelTimer);
   state.notes = (state.notes || []).filter(x => x.id !== id);
   noteEnqueue({ op: 'del', id });
   persistAndRender();
@@ -1656,7 +1665,7 @@ function notesModalHtml() {
         ${list.length === 0 ? `<p class="bar-empty">Hali yozuv yoʻq.</p>` : list.map(n => `
           <div class="set-row">
             <input class="set-name" style="flex:1" type="text" maxlength="300" value="${escapeHtml(n.text)}" onchange="editNote('${n.id}', this.value)" />
-            <button class="qty-btn del" onclick="deleteNote('${n.id}')">×</button>
+            <button class="qty-btn del" style="${noteDelAsk === n.id ? 'width:auto;padding:0 10px;' : ''}" onclick="deleteNote('${n.id}')">${noteDelAsk === n.id ? "O'chirilsinmi? Ha" : '×'}</button>
           </div>`).join('')}
       </div>
     </div>`;
