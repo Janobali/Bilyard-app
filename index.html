@@ -163,22 +163,38 @@
 
   .loading{ min-height:100vh; display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; color:var(--muted2); font-size:16px; }
 
-  @media (max-width:480px){
-    .grid{ grid-template-columns:1fr; }
-    .card{ min-width:0; }
-    .btn{ min-width:0; }
-  }
-  @media (max-width:420px){
-    .card{ padding:12px; }
-    .card-top .name{ font-size:15px; }
-    .timer{ font-size:22px; }
-    .costs{ font-size:12px; }
-    .actions{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-    .btn{ min-width:0; width:100%; min-height:38px; padding:6px 4px; font-size:12px; line-height:1.15; white-space:normal; overflow-wrap:anywhere; }
+  .grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .card{ min-width:0; }
+  /* Tor telefon ekranlari: ikki ustun saqlanadi, lekin hamma narsa ixcham va ekranga moslashadi */
+  @media (max-width:520px){
+    main{ padding:20px 10px 70px; }
+    .grid{ gap:10px; }
+    .card{ padding:10px; border-radius:14px; }
+    .card-top{ margin-bottom:4px; gap:4px; }
+    .card-top .name{ font-size:clamp(13px,4vw,16px); gap:6px; min-width:0; }
+    .group-label{ font-size:8.5px; letter-spacing:.12em; }
+    .timer{ font-size:clamp(19px,6.2vw,26px); letter-spacing:0; white-space:nowrap; }
+    .price-edit{ font-size:11px; line-height:1.25; text-align:left; }
+    .started-at{ font-size:11px; flex-wrap:wrap; }
+    .costs{ font-size:clamp(11px,3.2vw,13px); margin-top:8px; }
+    .costs .total{ font-size:clamp(15px,4.6vw,18px); }
+    .costs .row span:last-child{ white-space:nowrap; }
+    .actions{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px; margin-top:10px; }
+    .btn{ min-width:0; width:100%; min-height:36px; padding:5px 3px; font-size:clamp(10.5px,3vw,12.5px); line-height:1.15; white-space:normal; overflow-wrap:normal; word-break:normal; }
     .actions .btn:last-child:nth-child(odd){ grid-column:1 / -1; }
     header h1{ font-size:20px; }
     header .right{ gap:6px 14px; font-size:13px; }
-    .grid{ gap:10px; }
+  }
+  @media (max-width:385px){
+    .actions{ grid-template-columns:minmax(0,1fr); gap:5px; }
+    .btn{ min-height:34px; font-size:12px; }
+    .actions .btn:last-child:nth-child(odd){ grid-column:auto; }
+  }
+  @media (max-width:340px){
+    .group-label{ display:none; }
+  }
+  @media (max-width:300px){
+    .grid{ grid-template-columns:minmax(0,1fr); }
   }
 
   /* ---- Litsenziya (obuna) ekranlari ---- */
@@ -1054,7 +1070,7 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v42</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v43</p>
           <p style="color:var(--muted2); font-size:12px; margin:-4px 0 12px;">Nomi va soatlik narxini oʻzgartirish mumkin. Stollar sonini ilova egasi belgilaydi.</p>
           ${[...state.tables.filter(t => t.group === 'billiard'), ...state.tables.filter(t => t.group === 'tennis')].map(t => {
             return `
