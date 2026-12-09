@@ -176,6 +176,19 @@
   /* ---- Litsenziya (obuna) ekranlari ---- */
   #license-banner{ display:none; background:var(--brass); color:#000; font-size:13px; font-weight:600; text-align:center; padding:8px 12px; }
   #license-banner.show{ display:block; }
+  .rp-nav{ display:flex; align-items:center; justify-content:space-between; margin:4px 0 12px; }
+  .rp-nav button{ background:rgba(255,255,255,0.08); color:var(--ink,#F2EFE6); border:none; border-radius:8px; width:40px; height:36px; font-size:18px; }
+  .rp-sum{ background:rgba(255,255,255,0.06); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .rp-sum .big{ font-size:22px; font-weight:700; color:var(--brass); }
+  .rp-sum .sm{ font-size:12px; color:var(--muted); margin-top:4px; }
+  .rp-day{ display:flex; justify-content:space-between; padding:12px 4px; border-bottom:1px solid rgba(255,255,255,0.08); cursor:pointer; }
+  .rp-day .cnt{ font-size:12px; color:var(--muted); }
+  .rp-rec{ display:flex; gap:10px; padding:6px 4px 6px 14px; font-size:13px; color:var(--muted); }
+  .rp-rec .nm{ flex:1; } .rp-rec .am{ color:#F2EFE6; }
+  #license-banner.urgent{ background:#c0392b; color:#fff; }
+  #sub-days{ font-size:12px; color:var(--muted,#9a9a9a); margin-top:2px; }
+  #sub-days.warn{ color:var(--brass); font-weight:600; }
+  #sub-days.urgent{ color:#ff6b5b; font-weight:700; }
   .lic-overlay{ position:fixed; inset:0; z-index:1000; background:var(--charcoal); display:flex; align-items:center; justify-content:center; padding:24px; overflow-y:auto; }
   .lic-box{ width:100%; max-width:380px; text-align:center; }
   .lic-box h2{ font-family:'Oswald',sans-serif; font-size:26px; margin:0 0 10px; font-weight:600; }
@@ -229,6 +242,7 @@ let state = {
   tables: [],      // yangi klubda bo'sh: birinchi ochilishda sozlash ekrani chiqadi
   barItems: [],
   salesLog: [],
+  notes: [],
 };
 let ui = {
   barModalId: null,
@@ -236,6 +250,7 @@ let ui = {
   historyModalId: null,
   moveModalId: null,
   settingsOpen: false,
+  reportOpen: false, report: null, notesOpen: false,
   editingPriceId: null,
   editingStartId: null,
   loaded: false,
@@ -327,7 +342,10 @@ function sanitizeState(saved) {
   const salesLog = Array.isArray(saved.salesLog)
     ? saved.salesLog.filter(r => r && typeof r.total === 'number' && typeof r.timestamp === 'number')
     : [];
-  return { tables, barItems, salesLog };
+  const notes = Array.isArray(saved.notes)
+    ? saved.notes.filter(n => n && typeof n.id === 'string' && typeof n.text === 'string').map(n => ({ id: n.id, text: n.text.slice(0, 300), ts: +n.ts || 0 }))
+    : [];
+  return { tables, barItems, salesLog, notes };
 }
 
 async function loadState() {
@@ -339,6 +357,7 @@ async function loadState() {
       state.tables = clean.tables;
       state.barItems = clean.barItems;
       state.salesLog = clean.salesLog;
+      state.notes = clean.notes;
     }
   } catch (err) {
     // no saved data yet, storage unavailable, corrupted data, or it didn't respond in time — start fresh
@@ -354,7 +373,7 @@ function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     try {
-      const result = await storageSet(STORAGE_KEY, JSON.stringify({ tables: state.tables, barItems: state.barItems, salesLog: state.salesLog }));
+      const result = await storageSet(STORAGE_KEY, JSON.stringify({ tables: state.tables, barItems: state.barItems, salesLog: state.salesLog, notes: state.notes }));
       ui.saveError = !result;
     } catch (err) {
       ui.saveError = true;
@@ -393,7 +412,16 @@ function barTotal(t) {
 
 // ---- Actions ----
 function findTable(id) { return state.tables.find(t => t.id === id); }
+// Ish kuni: ertalab 06:00 dan keyingi ertalab 06:00 gacha (kechasi 03-04 gacha ishlasa ham bitta kunga yoziladi)
+const DAY_CUTOFF_H = 6;
+function bizDay(ts) {
+  const d = new Date(ts - DAY_CUTOFF_H * 3600000);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
 function isSameDay(ts, ref) {
+  return bizDay(ts) === bizDay(ref);
+}
+function isSameDayCalendar(ts, ref) {
   const d1 = new Date(ts), d2 = new Date(ref);
   return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
 }
@@ -493,6 +521,7 @@ function settleTable(id) {
       timestamp: Date.now(),
       barOrders: t.barOrders.slice(),
     });
+    archiveEnqueue(state.salesLog[state.salesLog.length - 1]);
   }
   t.status = 'free'; t.startTime = null; t.elapsedMs = 0; t.totalElapsedMs = 0; t.carriedCost = 0; t.paused = false; t.barOrders = [];
   t.sessionStart = null; t.sessionEnd = null;
@@ -640,6 +669,7 @@ function renderNoTables() {
 function updateClubTitle() {
   const ct = document.getElementById('club-title');
   if (ct) ct.textContent = (typeof license !== 'undefined' && license.name) ? license.name : 'Bilyard klubi';
+  renderSubDays();
   const sc = document.getElementById('setup-club');
   if (sc) sc.textContent = (typeof license !== 'undefined' && license.name) ? license.name : '';
 }
@@ -661,6 +691,9 @@ function renderHeaderStatus() {
   el.innerHTML = `
     ${ui.saveError ? '<span class="save-error">Saqlashda xatolik</span>' : ''}
     <div>${activeCount} / ${state.tables.length} stol band</div>
+    <div>Bugun: <b>${fmt(todayTotal())}</b></div>
+    <button class="download-btn" onclick="openReport()">hisobot</button>
+    <button class="download-btn" onclick="openNotes()">daftar</button>
     <button class="download-btn" onclick="openSettings()">sozlamalar</button>
   `;
 }
@@ -1002,6 +1035,9 @@ function renderModals() {
     }
   }
 
+  if (ui.reportOpen) html += reportModalHtml();
+  if (ui.notesOpen) html += notesModalHtml();
+
   if (ui.settingsOpen) {
     html += `
       <div class="overlay" onclick="closeSettings()">
@@ -1043,6 +1079,7 @@ function renderApp() {
         <div>
           <div class="eyebrow">Klub nazorati</div>
           <h1 id="club-title">Bilyard klubi</h1>
+          <div id="sub-days"></div>
         </div>
         <div class="right" id="header-status"></div>
       </header>
@@ -1084,7 +1121,7 @@ async function hardReset() {
   try {
     tables = (state.tables || []).filter(t => t && t.id && (t.group === 'billiard' || t.group === 'tennis')).map(clearedTable);
   } catch (err) { tables = []; }
-  state = { tables, barItems: Array.isArray(state.barItems) ? state.barItems : [], salesLog: state.salesLog || [] };
+  state = { tables, barItems: Array.isArray(state.barItems) ? state.barItems : [], salesLog: state.salesLog || [], notes: Array.isArray(state.notes) ? state.notes : [] };
   ui.barModalId = null; ui.settleModalId = null; ui.historyModalId = null; ui.moveModalId = null; ui.settingsOpen = false;
   scheduleSave();
   render();
@@ -1136,12 +1173,12 @@ window.onerror = function() {
 //  faqat shu kodning holati o'qiladi. Egasi holatni o'z telefonidan o'zgartiradi.
 // =====================================================================
 const LICENSE_DB_URL = 'https://bilyard-pro-default-rtdb.europe-west1.firebasedatabase.app';              // <-- Firebase Realtime Database havolasi (keyingi qadamda to'ldiramiz)
-const OWNER_CONTACT = "+998 XX XXX XX XX"; // <-- egasining telefon/Telegram'i (blok ekranida chiqadi)
+const OWNER_CONTACT = "+998 90 222 23 30"; // <-- egasining telefon/Telegram'i (blok ekranida chiqadi)
 const LICENSE_KEY = 'billiard-license-v1';
 const LICENSE_ENABLED = LICENSE_DB_URL.length > 0;
 const LICENSE_GRACE_MS = 7 * 24 * 3600 * 1000;  // internet bo'lmasa, oxirgi muvaffaqiyatli tekshiruvdan 7 kun ishlaydi
 const LICENSE_RECHECK_MS = 10 * 60 * 1000;      // ochiq turgan ilova har 10 daqiqada qayta tekshiradi
-const LICENSE_WARN_DAYS = 5;                    // muddat tugashiga shuncha kun qolganda ogohlantirish
+const LICENSE_WARN_DAYS = 7;                    // muddat tugashiga shuncha kun qolganda ogohlantirish
 
 const DEVICE_KEY = 'billiard-device-v1';
 let deviceId = null;   // shu qurilmaning tasodifiy identifikatori (kodni bitta qurilmaga bog'lash uchun)
@@ -1335,6 +1372,19 @@ function licCoverScreen() {
   return `<div class="lic-overlay"><div class="lic-box"><p>Tekshirilmoqda…</p></div></div>`;
 }
 
+function renderSubDays() {
+  const el = document.getElementById('sub-days');
+  if (!el) return;
+  el.className = '';
+  el.textContent = '';
+  if (typeof license === 'undefined' || license.paidUntil === null || license.lastStatus !== 'active') return;
+  const days = Math.ceil((license.paidUntil - Date.now()) / 86400000);
+  if (days < 0) return;
+  el.textContent = days === 0 ? 'Obuna: bugun tugaydi' : `Obuna: ${days} kun qoldi`;
+  if (days <= 2) el.className = 'urgent';
+  else if (days <= LICENSE_WARN_DAYS) el.className = 'warn';
+}
+
 function renderLicenseBanner() {
   const el = document.getElementById('license-banner');
   if (!el) return;
@@ -1342,6 +1392,7 @@ function renderLicenseBanner() {
     const days = Math.ceil((license.paidUntil - Date.now()) / 86400000);
     if (days <= LICENSE_WARN_DAYS && days >= 0) {
       el.textContent = `Obuna muddati ${days <= 0 ? 'bugun' : days + ' kundan keyin'} tugaydi. To'lov uchun: ${OWNER_CONTACT}`;
+      el.classList.toggle('urgent', days <= 2);
       el.classList.add('show');
       return;
     }
@@ -1357,6 +1408,8 @@ function applyLicense(res) {
     renderLicenseBanner();
     updateClubTitle();
     if (reconcileTables()) render();
+    flushArchive();
+    notesSync();
     return;
   }
   const banner = document.getElementById('license-banner');
@@ -1412,6 +1465,268 @@ async function submitLicenseCode() {
   } finally {
     licenseChecking = false;
   }
+}
+
+
+// ---- Doimiy arxiv (Firebase): har bir yakunlangan to'lov serverga bir marta yoziladi, keyin o'zgartirib ham, o'chirib ham bo'lmaydi ----
+const ARCHIVE_Q_KEY = 'billiard-archive-q-v1';
+const ARCHIVE_SEED_KEY = 'billiard-archive-seeded-v1';
+let archiveQ = null;        // [{k, v}] hali serverga yetib bormagan yozuvlar
+let archiveSeeded = false;
+let archiveFlushing = false;
+const MONTHS_UZ = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'];
+
+function archiveKeyOf(r) { return bizDay(r.timestamp) + '_' + String(r.id || r.timestamp).replace(/[^A-Za-z0-9_-]/g, ''); }
+function archiveValOf(r) {
+  return { t: r.timestamp, a: Math.round(r.total), n: String(r.tableName || '').slice(0, 24), g: r.group === 'tennis' ? 'tennis' : 'billiard',
+           tc: Math.round(r.timeCost || 0), bc: Math.round(r.barCost || 0), s: r.startedAt || 0 };
+}
+async function archiveLoadQ() {
+  if (archiveQ) return;
+  archiveQ = [];
+  try {
+    const r = await storageGet(ARCHIVE_Q_KEY);
+    if (r && r.value) { const a = JSON.parse(r.value); if (Array.isArray(a)) archiveQ = a.filter(x => x && typeof x.k === 'string' && x.v); }
+  } catch (e) {}
+  try { const r2 = await storageGet(ARCHIVE_SEED_KEY); archiveSeeded = !!(r2 && r2.value === '1'); } catch (e) {}
+}
+async function archiveSaveQ() { try { await storageSet(ARCHIVE_Q_KEY, JSON.stringify(archiveQ || [])); } catch (e) {} }
+function archiveEnqueue(r) {
+  if (!LICENSE_ENABLED || !r) return;
+  archiveLoadQ().then(() => {
+    const k = archiveKeyOf(r);
+    if (!archiveQ.some(x => x.k === k)) archiveQ.push({ k, v: archiveValOf(r) });
+    return archiveSaveQ();
+  }).then(() => flushArchive());
+}
+async function flushArchive() {
+  if (!LICENSE_ENABLED || !license.code || archiveFlushing) return;
+  if (license.lastStatus !== 'active') return;
+  archiveFlushing = true;
+  try {
+    await archiveLoadQ();
+    if (!archiveSeeded && ui.loaded) {      // eski (shu telefondagi) to'lovlarni bir martalik arxivga ko'chirish
+      for (const r of state.salesLog) { const k = archiveKeyOf(r); if (!archiveQ.some(x => x.k === k)) archiveQ.push({ k, v: archiveValOf(r) }); }
+      archiveSeeded = true;
+      try { await storageSet(ARCHIVE_SEED_KEY, '1'); } catch (e) {}
+      await archiveSaveQ();
+    }
+    const base = LICENSE_DB_URL.replace(/\/+$/, '') + '/clubs/' + encodeURIComponent(license.code) + '/archive/';
+    let changed = false;
+    while (archiveQ.length) {
+      const it = archiveQ[0];
+      const url = base + encodeURIComponent(it.k) + '.json';
+      try {
+        const g = await fetch(url, { cache: 'no-store' });
+        if (!g.ok) break;
+        const cur = await g.json();
+        if (cur === null) {
+          const p = await fetch(url, { method: 'PUT', body: JSON.stringify(it.v) });
+          if (!p.ok) break;           // qoidalar hali yangilanmagan yoki aloqa yo'q — keyinroq qayta uriniladi
+        }
+        archiveQ.shift(); changed = true;
+      } catch (e) { break; }
+    }
+    if (changed) await archiveSaveQ();
+  } finally { archiveFlushing = false; }
+}
+
+async function fetchArchiveMonth(month) {
+  const base = LICENSE_DB_URL.replace(/\/+$/, '') + '/clubs/' + encodeURIComponent(license.code) + '/archive.json';
+  const q = '?orderBy=' + encodeURIComponent('"$key"') + '&startAt=' + encodeURIComponent('"' + month + '"') + '&endAt=' + encodeURIComponent('"' + month + '~"');
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 12000);
+  try {
+    const resp = await fetch(base + q, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+    if (!resp.ok) return null;
+    return (await resp.json()) || {};
+  } catch (e) { return null; } finally { clearTimeout(timer); }
+}
+
+// ---- Daftar (oddiy qaydlar: kim qancha qarz va h.k.) ----
+function openNotes() { ui.notesOpen = true; render(); notesSync(); }
+function closeNotes() { ui.notesOpen = false; render(); }
+function addNote() {
+  const inp = document.getElementById('note-new');
+  const text = inp ? inp.value.trim() : '';
+  if (!text) return;
+  if (!Array.isArray(state.notes)) state.notes = [];
+  const nn = { id: uid(), text: text.slice(0, 300), ts: Date.now() };
+  state.notes.unshift(nn);
+  noteEnqueue({ op: 'put', id: nn.id, v: { x: nn.text, t: nn.ts } });
+  persistAndRender();
+  const i2 = document.getElementById('note-new'); if (i2) i2.focus();
+}
+function editNote(id, text) {
+  const n = (state.notes || []).find(x => x.id === id);
+  if (!n) return;
+  n.text = String(text).trim().slice(0, 300);
+  if (!n.text) { state.notes = state.notes.filter(x => x.id !== id); noteEnqueue({ op: 'del', id }); }
+  else noteEnqueue({ op: 'put', id, v: { x: n.text, t: n.ts } });
+  persistAndRender();
+}
+function deleteNote(id) {
+  if (!confirm("Bu yozuv o'chirilsinmi?")) return;
+  state.notes = (state.notes || []).filter(x => x.id !== id);
+  noteEnqueue({ op: 'del', id });
+  persistAndRender();
+}
+// Daftar serverda ham saqlanadi (clubs/KOD/notes). Offlayn o'zgarishlar navbatda turadi va internet kelganda yuboriladi.
+const NOTEQ_KEY = 'billiard-notes-q-v1';
+const NOTESEED_KEY = 'billiard-notes-seeded-v1';
+let noteQ = null, notesSyncing = false;
+async function noteLoadQ() {
+  if (noteQ) return;
+  noteQ = [];
+  try { const r = await storageGet(NOTEQ_KEY); if (r && r.value) { const a = JSON.parse(r.value); if (Array.isArray(a)) noteQ = a.filter(x => x && x.id && (x.op === 'put' || x.op === 'del')); } } catch (e) {}
+}
+async function noteSaveQ() { try { await storageSet(NOTEQ_KEY, JSON.stringify(noteQ || [])); } catch (e) {} }
+function noteEnqueue(item) {
+  if (!LICENSE_ENABLED) return;
+  noteLoadQ().then(() => {
+    noteQ = noteQ.filter(x => x.id !== item.id);   // bitta yozuv uchun faqat oxirgi o'zgarish kerak
+    noteQ.push(item);
+    return noteSaveQ();
+  }).then(() => notesSync());
+}
+async function notesSync() {
+  if (!LICENSE_ENABLED || !license.code || notesSyncing || license.lastStatus !== 'active' || !ui.loaded) return;
+  notesSyncing = true;
+  try {
+    await noteLoadQ();
+    const base = LICENSE_DB_URL.replace(/\/+$/, '') + '/clubs/' + encodeURIComponent(license.code) + '/notes';
+    // 1) navbatdagi o'zgarishlarni yuborish
+    let changed = false;
+    while (noteQ.length) {
+      const it = noteQ[0];
+      const url = base + '/' + encodeURIComponent(it.id) + '.json';
+      try {
+        const resp = it.op === 'put' ? await fetch(url, { method: 'PUT', body: JSON.stringify(it.v) }) : await fetch(url, { method: 'DELETE' });
+        if (!resp.ok) break;
+        noteQ.shift(); changed = true;
+      } catch (e) { break; }
+    }
+    if (changed) await noteSaveQ();
+    if (noteQ.length) return;
+    // 2) serverdagi holatni olish
+    let srv = null;
+    try { const g = await fetch(base + '.json', { cache: 'no-store' }); if (g.ok) srv = (await g.json()) || {}; } catch (e) {}
+    if (srv === null) return;
+    // bir martalik: shu telefondagi eski yozuvlarni serverga ko'chirish
+    let seeded = false;
+    try { const r = await storageGet(NOTESEED_KEY); seeded = !!(r && r.value === '1'); } catch (e) {}
+    if (!seeded) {
+      for (const n of (state.notes || [])) {
+        if (!srv[n.id]) {
+          try { const pr = await fetch(base + '/' + encodeURIComponent(n.id) + '.json', { method: 'PUT', body: JSON.stringify({ x: n.text, t: n.ts }) }); if (!pr.ok) return; srv[n.id] = { x: n.text, t: n.ts }; } catch (e) { return; }
+        }
+      }
+      try { await storageSet(NOTESEED_KEY, '1'); } catch (e) {}
+    }
+    const list = Object.keys(srv).filter(k => srv[k] && typeof srv[k].x === 'string')
+      .map(k => ({ id: k, text: srv[k].x.slice(0, 300), ts: +srv[k].t || 0 })).sort((a, b) => b.ts - a.ts);
+    const before = JSON.stringify(state.notes || []);
+    if (JSON.stringify(list) !== before) {
+      const ae = document.activeElement;
+      const typing = ae && ae.tagName === 'INPUT' && ui.notesOpen;
+      state.notes = list;
+      scheduleSave();
+      if (!typing) render();
+    }
+  } finally { notesSyncing = false; }
+}
+function notesModalHtml() {
+  const list = Array.isArray(state.notes) ? state.notes : [];
+  return `
+    <div class="overlay" onclick="closeNotes()">
+      <div class="modal" style="max-width:480px" onclick="event.stopPropagation()">
+        <div class="modal-top"><h3>Daftar</h3><button onclick="closeNotes()">✕</button></div>
+        <div class="bar-add" style="margin-bottom:12px;">
+          <input class="name" id="note-new" type="text" maxlength="300" placeholder="Masalan: Aziz — 80 000 qarz" onkeydown="if(event.key==='Enter')addNote()" />
+          <button onclick="addNote()">Qoʻshish</button>
+        </div>
+        ${list.length === 0 ? `<p class="bar-empty">Hali yozuv yoʻq.</p>` : list.map(n => `
+          <div class="set-row">
+            <input class="set-name" style="flex:1" type="text" maxlength="300" value="${escapeHtml(n.text)}" onchange="editNote('${n.id}', this.value)" />
+            <button class="qty-btn del" onclick="deleteNote('${n.id}')">×</button>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function openReport() {
+  ui.reportOpen = true;
+  ui.report = { month: bizDay(Date.now()).slice(0, 7), status: 'loading', recs: [], openDay: null };
+  render();
+  loadReportMonth();
+}
+function closeReport() { ui.reportOpen = false; render(); }
+function shiftReportMonth(delta) {
+  const [y, m] = ui.report.month.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  ui.report.month = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  ui.report.status = 'loading'; ui.report.recs = []; ui.report.openDay = null;
+  render();
+  loadReportMonth();
+}
+function toggleReportDay(day) { ui.report.openDay = ui.report.openDay === day ? null : day; render(); }
+async function loadReportMonth() {
+  const month = ui.report.month;
+  const map = {};
+  let online = false;
+  if (LICENSE_ENABLED && license.code) {
+    try { await flushArchive(); } catch (e) {}
+    const srv = await fetchArchiveMonth(month);
+    if (srv) { online = true; for (const k of Object.keys(srv)) if (srv[k] && typeof srv[k].a === 'number') map[k] = srv[k]; }
+  }
+  // shu telefondagi va hali yuborilmagan yozuvlar ham qo'shiladi (takrorlanmaydi)
+  for (const r of state.salesLog) { const k = archiveKeyOf(r); if (k.startsWith(month) && !map[k]) map[k] = archiveValOf(r); }
+  try { await archiveLoadQ(); for (const it of archiveQ) if (it.k.startsWith(month) && !map[it.k]) map[it.k] = it.v; } catch (e) {}
+  if (!ui.report || ui.report.month !== month) return;
+  ui.report.recs = Object.keys(map).map(k => Object.assign({ k }, map[k]));
+  ui.report.status = online ? 'ok' : 'offline';
+  if (ui.reportOpen) render();
+}
+function reportModalHtml() {
+  const R = ui.report; if (!R) return '';
+  const [y, m] = R.month.split('-').map(Number);
+  const days = {};
+  let total = 0, tc = 0, bc = 0;
+  for (const r of R.recs) {
+    const day = r.k.slice(0, 10);
+    (days[day] = days[day] || { sum: 0, list: [] });
+    days[day].sum += r.a; days[day].list.push(r);
+    total += r.a; tc += r.tc || 0; bc += r.bc || 0;
+  }
+  const dayKeys = Object.keys(days).sort().reverse();
+  const note = R.status === 'loading' ? 'Yuklanmoqda…'
+    : R.status === 'offline' ? "Internet yo'q yoki server javob bermadi — faqat shu telefondagi ma'lumot ko'rsatilmoqda." : '';
+  const dayRows = dayKeys.map(dk => {
+    const d = days[dk];
+    const open = R.openDay === dk;
+    const [yy, mm, dd] = dk.split('-');
+    return `<div class="rp-day" onclick="toggleReportDay('${dk}')"><span>${dd}.${mm}<span class="cnt"> · ${d.list.length} ta to'lov</span></span><b>${fmt(d.sum)}</b></div>` +
+      (open ? d.list.sort((a, b) => a.t - b.t).map(r => `<div class="rp-rec"><span>${formatTime(r.t)}</span><span class="nm">${escapeHtml(r.n || '')}</span><span class="am">${fmt(r.a)}</span></div>`).join('') : '');
+  }).join('');
+  return `
+    <div class="overlay" onclick="closeReport()">
+      <div class="modal" style="max-width:480px" onclick="event.stopPropagation()">
+        <div class="modal-top"><h3>Hisobot</h3><button onclick="closeReport()">✕</button></div>
+        <div class="rp-nav">
+          <button onclick="shiftReportMonth(-1)">‹</button>
+          <b>${MONTHS_UZ[m - 1]} ${y}</b>
+          <button onclick="shiftReportMonth(1)">›</button>
+        </div>
+        <div class="rp-sum">
+          <div class="sm">Oy bo'yicha jami</div>
+          <div class="big">${fmt(total)}</div>
+          <div class="sm">Stol vaqti: ${fmt(tc)} · Bar: ${fmt(bc)}</div>
+        </div>
+        ${note ? `<p class="bar-empty">${note}</p>` : ''}
+        ${dayRows || (R.status === 'loading' ? '' : `<p class="bar-empty">Bu oyda to'lov yo'q.</p>`)}
+        <p style="color:var(--muted2); font-size:11px; margin-top:12px;">Ish kuni ertalab 06:00 dan ertasi 06:00 gacha hisoblanadi. Arxiv serverda doimiy saqlanadi.</p>
+      </div>
+    </div>`;
 }
 
 function exportData() {
