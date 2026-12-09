@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bilyard klub</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0B3D2E" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Bilyard klub" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --felt:#0B3D2E;
+    --felt-dark:#0A2E23;
+    --tennis:#1B2B23;
+    --tennis-dark:#12201A;
+    --brass:#C9A227;
+    --charcoal:#14211B;
+    --panel:#1B2B23;
+    --cream:#F2EFE6;
+    --clay:#B23A2E;
+    --lime:#8FA84D;
+    --muted:rgba(242,239,230,0.5);
+    --muted2:rgba(242,239,230,0.3);
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; font-family:'Inter', sans-serif; background:var(--charcoal); color:var(--cream);
+    -webkit-font-smoothing:antialiased;
+  }
+  .display{ font-family:'Oswald', sans-serif; }
+  header{
+    background:linear-gradient(180deg,var(--felt),var(--felt-dark));
+    border-bottom:1px solid rgba(255,255,255,0.1);
+    padding:20px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
+  header .eyebrow{ font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--brass); }
+  header h1{ font-size:26px; margin:2px 0 0; font-weight:600; }
+  header .right{ display:flex; align-items:center; gap:16px; font-size:14px; color:var(--muted); flex-wrap:wrap; justify-content:flex-end; }
+  header .reset-btn{ background:none; border:none; color:var(--muted2); font-size:13px; text-decoration:underline; cursor:pointer; padding:6px 10px; min-height:40px; display:flex; align-items:center; }
+  header .reset-btn:hover{ color:var(--cream); }
+  header .download-btn{ background:none; border:none; color:var(--brass); font-size:13px; text-decoration:underline; cursor:pointer; padding:6px 10px; min-height:40px; display:flex; align-items:center; }
+  header .download-btn:hover{ color:var(--cream); }
+  .save-error{ color:var(--clay); font-size:12px; }
+
+  .stats-bar{ display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-bottom:28px; }
+  .stat-card{ background:var(--panel); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:14px 16px; }
+  .stat-card .lbl{ font-size:11px; text-transform:uppercase; letter-spacing:.15em; color:var(--muted2); margin-bottom:4px; }
+  .stat-card .val{ font-family:'Oswald',sans-serif; font-size:22px; color:var(--brass); }
+  .report-panel{ background:var(--panel); border:1px solid rgba(255,255,255,0.1); border-radius:16px; padding:20px; margin-bottom:40px; }
+  .report-panel .head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .report-panel h3{ font-family:'Oswald',sans-serif; font-size:20px; margin:0; }
+  .report-panel .clear-log{ background:none; border:none; color:var(--muted2); font-size:12px; text-decoration:underline; cursor:pointer; }
+  .report-panel .clear-log:hover{ color:var(--clay); }
+  .tx-row{ display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:13px; }
+  .tx-row:last-child{ border-bottom:none; }
+  .tx-row .tx-time{ color:var(--muted2); width:52px; flex:none; }
+  .tx-row .tx-name{ flex:1; }
+  .tx-row .tx-amount{ font-weight:600; color:var(--cream); }
+  .tx-empty{ color:var(--muted2); font-size:13px; }
+
+  .hist-link-row{ margin-bottom:6px; }
+  .hist-link{ background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:var(--cream); font-size:12px; border-radius:8px; padding:5px 12px; cursor:pointer; font-family:inherit; }
+  .hist-link:hover{ background:rgba(255,255,255,0.15); }
+  .hist-row{ padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .hist-row:last-child{ border-bottom:none; }
+  .hist-times{ font-size:13px; color:var(--cream); margin-bottom:3px; }
+  .hist-detail{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted2); }
+  .hist-amount{ color:var(--brass); font-weight:600; }
+  .order-edit-row{ align-items:center; }
+  .order-ctrls{ display:flex; align-items:center; gap:6px; }
+  .qty-btn{ width:30px; height:30px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background:rgba(0,0,0,0.3); color:var(--cream); font-size:16px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0; }
+  .qty-btn.del{ color:#e57373; border-color:rgba(229,115,115,0.4); }
+  .order-sum{ min-width:70px; text-align:right; color:var(--brass); font-weight:600; }
+  .hist-cost{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted2); margin-top:2px; }
+  .hist-bar{ margin-top:6px; }
+  .hist-bar .hist-cost{ margin-top:0; }
+
+  main{ max-width:1100px; margin:0 auto; padding:32px 16px 80px; }
+  .section-title{ font-family:'Oswald',sans-serif; font-size:15px; text-transform:uppercase; letter-spacing:.15em; color:var(--muted); margin:0 0 14px; }
+  .grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; margin-bottom:40px; }
+
+  .card{
+    position:relative; border-radius:16px; padding:16px; border:1px solid rgba(255,255,255,0.1);
+    overflow:hidden;
+  }
+  .card.billiard{ background:linear-gradient(160deg,var(--felt),var(--felt-dark)); }
+  .card.tennis{ background:linear-gradient(160deg,var(--tennis),var(--tennis-dark)); }
+  .card.unpaid{ border-color:rgba(178,58,46,0.6); }
+  .card-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .card-top .name{ display:flex; align-items:center; gap:8px; font-family:'Oswald',sans-serif; font-size:18px; letter-spacing:.02em; }
+  .dot{ width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,0.25); flex:none; }
+  .dot.playing{ background:var(--lime); animation:pulse 1.4s infinite; }
+  .dot.unpaid{ background:var(--clay); }
+  .dot.paused{ background:var(--brass); }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.4;} }
+  .group-label{ font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted2); }
+  .timer{ font-family:'Oswald',sans-serif; font-size:40px; font-weight:600; margin-bottom:2px; letter-spacing:.02em; }
+  .started-at{ font-size:12px; color:var(--muted2); margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+  .started-at input{ width:100px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.2); border-radius:6px; padding:3px 6px; color:var(--cream); font-size:12px; }
+  .started-at button{ font-size:12px; padding:2px 8px; border-radius:6px; background:var(--brass); color:#000; border:none; font-weight:600; cursor:pointer; }
+  .timer.unpaid{ color:#E8A79C; }
+  .price-edit{ background:none; border:none; color:var(--brass); font-size:12px; cursor:pointer; padding:0; text-decoration:underline; text-underline-offset:2px; }
+  .price-row{ display:flex; align-items:center; gap:6px; }
+  .price-row input{ width:96px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.2); border-radius:6px; padding:3px 6px; color:var(--cream); font-size:12px; }
+  .price-row button{ font-size:12px; padding:2px 8px; border-radius:6px; background:var(--brass); color:#000; border:none; font-weight:600; cursor:pointer; }
+
+  .costs{ margin-top:12px; font-size:14px; color:rgba(242,239,230,0.75); }
+  .costs .row{ display:flex; justify-content:space-between; padding:1px 0; }
+  .costs .total{ font-family:'Oswald',sans-serif; font-size:20px; font-weight:600; color:var(--brass); padding-top:4px; margin-top:2px; border-top:1px dashed rgba(255,255,255,0.12); }
+
+  .actions{ margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; }
+  .btn{ flex:1; min-width:100px; border:none; border-radius:10px; padding:9px 10px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .btn.start{ background:var(--brass); color:#000; }
+  .btn.bar{ background:rgba(255,255,255,0.1); color:var(--cream); font-weight:400; }
+  .btn.bar:hover{ background:rgba(255,255,255,0.16); }
+  .btn.stop{ background:var(--clay); color:#fff; }
+  .btn.move{ background:rgba(201,162,39,0.18); color:var(--brass); border:1px solid rgba(201,162,39,0.4); }
+  .btn.pause{ background:rgba(255,255,255,0.1); color:var(--cream); }
+  .btn.resume{ background:var(--lime); color:#000; }
+  .btn.settle{ background:var(--lime); color:#000; }
+
+  .bar-panel{ background:var(--panel); border:1px solid rgba(255,255,255,0.1); border-radius:16px; padding:20px; }
+  .bar-panel h3{ font-family:'Oswald',sans-serif; font-size:20px; margin:0 0 14px; }
+  .bar-add{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .bar-add input{ background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:9px 12px; color:var(--cream); font-size:14px; font-family:inherit; }
+  .bar-add input::placeholder{ color:rgba(242,239,230,0.3); }
+  .bar-add input.name{ flex:1; min-width:140px; }
+  .bar-add input.price{ width:130px; }
+  .bar-add button{ background:var(--brass); color:#000; border:none; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; }
+  .bar-empty{ color:var(--muted2); font-size:14px; }
+  .bar-items{ display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:8px; }
+  .bar-item-row{ display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,0.2); border-radius:10px; padding:8px 12px; }
+  .bar-item-row .nm{ font-size:14px; }
+  .bar-item-row .pr{ font-size:12px; color:var(--muted2); }
+  .bar-item-row .rm{ background:none; border:none; color:var(--muted2); font-size:12px; cursor:pointer; }
+  .bar-item-row .rm:hover{ color:var(--clay); }
+
+  .overlay{ position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
+  .modal{ background:var(--panel); border:1px solid rgba(255,255,255,0.1); border-radius:16px; padding:20px; width:100%; max-width:420px; max-height:85vh; overflow-y:auto; }
+  .modal h3{ font-family:'Oswald',sans-serif; font-size:19px; margin:0 0 4px; }
+  .modal .close{ position:absolute; }
+  .modal-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+  .modal-top button{ background:none; border:none; color:rgba(242,239,230,0.5); font-size:18px; cursor:pointer; }
+  .modal-item{ display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,0.2); border-radius:10px; padding:8px 12px; margin-bottom:8px; }
+  .modal-item .add{ font-size:12px; padding:5px 12px; border-radius:8px; background:var(--brass); color:#000; border:none; font-weight:600; cursor:pointer; }
+  .order-summary{ margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.1); font-size:14px; }
+  .order-summary .lbl{ font-size:11px; text-transform:uppercase; letter-spacing:.15em; color:var(--muted2); margin-bottom:6px; }
+  .order-summary .row{ display:flex; justify-content:space-between; padding:2px 0; }
+
+  .settle-total{ display:flex; align-items:center; justify-content:space-between; font-family:'Oswald',sans-serif; font-size:40px; font-weight:700; color:var(--brass); background:rgba(201,162,39,0.1); border-radius:12px; padding:14px 16px; margin:14px 0 18px; }
+  .settle-total span:first-child{ font-size:14px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); font-weight:500; }
+  .settle-actions{ display:flex; gap:8px; }
+  .settle-actions button{ flex:1; padding:10px; border-radius:10px; border:none; font-size:14px; cursor:pointer; font-family:inherit; }
+  .settle-actions .cancel{ background:rgba(255,255,255,0.1); color:rgba(242,239,230,0.7); }
+  .settle-actions .confirm{ background:var(--lime); color:#000; font-weight:600; }
+
+  .loading{ min-height:100vh; display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; color:var(--muted2); font-size:16px; }
+
+  @media (max-width:420px){
+    .card{ padding:12px; }
+    .card-top .name{ font-size:15px; }
+    .timer{ font-size:22px; }
+    .costs{ font-size:12px; }
+    .actions{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .btn{ min-width:0; width:100%; min-height:38px; padding:6px 4px; font-size:12px; line-height:1.15; white-space:normal; overflow-wrap:anywhere; }
+    .actions .btn:last-child:nth-child(odd){ grid-column:1 / -1; }
+    header h1{ font-size:20px; }
+    header .right{ gap:6px 14px; font-size:13px; }
+    .grid{ gap:10px; }
+  }
+
+  /* ---- Litsenziya (obuna) ekranlari ---- */
+  #license-banner{ display:none; background:var(--brass); color:#000; font-size:13px; font-weight:600; text-align:center; padding:8px 12px; }
+  #license-banner.show{ display:block; }
+  .rp-nav{ display:flex; align-items:center; justify-content:space-between; margin:4px 0 12px; }
+  .rp-nav button{ background:rgba(255,255,255,0.08); color:var(--ink,#F2EFE6); border:none; border-radius:8px; width:40px; height:36px; font-size:18px; }
+  .rp-sum{ background:rgba(255,255,255,0.06); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .rp-sum .big{ font-size:22px; font-weight:700; color:var(--brass); }
+  .rp-sum .sm{ font-size:12px; color:var(--muted); margin-top:4px; }
+  .rp-day{ display:flex; justify-content:space-between; padding:12px 4px; border-bottom:1px solid rgba(255,255,255,0.08); cursor:pointer; }
+  .rp-day .cnt{ font-size:12px; color:var(--muted); }
+  .rp-rec{ display:flex; gap:10px; padding:6px 4px 6px 14px; font-size:13px; color:var(--muted); }
+  .rp-rec .nm{ flex:1; } .rp-rec .am{ color:#F2EFE6; }
+  #license-banner.urgent{ background:#c0392b; color:#fff; }
+  #sub-days{ font-size:12px; color:var(--muted,#9a9a9a); margin-top:2px; }
+  #sub-days.warn{ color:var(--brass); font-weight:600; }
+  #sub-days.urgent{ color:#ff6b5b; font-weight:700; }
+  .lic-overlay{ position:fixed; inset:0; z-index:1000; background:var(--charcoal); display:flex; align-items:center; justify-content:center; padding:24px; overflow-y:auto; }
+  .lic-box{ width:100%; max-width:380px; text-align:center; }
+  .lic-box h2{ font-family:'Oswald',sans-serif; font-size:26px; margin:0 0 10px; font-weight:600; }
+  .lic-box p{ color:var(--muted); font-size:14px; line-height:1.5; margin:0 0 16px; }
+  .lic-box input{ width:100%; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:14px; color:var(--cream); font-size:18px; letter-spacing:.12em; text-align:center; text-transform:uppercase; font-family:inherit; margin-bottom:12px; }
+  .lic-btn{ width:100%; background:var(--brass); color:#000; border:none; border-radius:10px; padding:13px; font-size:15px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .lic-link{ background:none; border:none; color:var(--muted2); text-decoration:underline; font-size:13px; cursor:pointer; margin-top:14px; padding:8px; font-family:inherit; }
+  .lic-error{ color:#E8A79C; font-size:13px; margin-bottom:12px; }
+  .lic-contact{ background:rgba(255,255,255,0.06); border-radius:10px; padding:10px 12px; font-size:14px; margin-bottom:16px; }
+  .lic-club{ color:var(--brass); font-size:13px; letter-spacing:.12em; text-transform:uppercase; margin-bottom:6px; }
+  .lic-box label{ display:block; text-align:left; font-size:12px; color:var(--muted); margin-bottom:4px; }
+  .lic-box input[type=number]{ letter-spacing:0; text-transform:none; }
+
+  /* ---- Stollar sozlamasi ---- */
+  .set-row{ display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .set-row input{ background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:9px 10px; color:var(--cream); font-size:16px; font-family:inherit; min-width:0; }
+  .set-name{ flex:1; }
+  .set-price{ width:105px; }
+  .set-del{ width:36px; height:36px; flex:none; border-radius:8px; border:1px solid rgba(229,115,115,0.4); background:rgba(0,0,0,0.3); color:#e57373; font-size:18px; cursor:pointer; }
+  .set-busy{ width:36px; flex:none; font-size:11px; color:var(--muted2); text-align:center; }
+  .set-add{ display:flex; gap:8px; margin-top:14px; }
+  .set-add button{ flex:1; background:var(--brass); color:#000; border:none; border-radius:10px; padding:10px; font-weight:600; cursor:pointer; font-family:inherit; font-size:13px; }
+</style>
+</head>
+<body>
+<div id="license-banner"></div>
+<div id="license-layer"></div>
+<div id="root"><div class="loading">Yuklanmoqda…</div></div>
+
+<script>
+'use strict';
+
+const STORAGE_KEY = 'billiard-club-state-v2';
+
+const fmt = n => Math.round(n).toLocaleString('en-US').replace(/,/g, ' ') + " so'm";
+
+function formatDuration(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+  const s = String(totalSec % 60).padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
+
+function uid() {
+  return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+}
+
+// ---- State ----
+let state = {
+  tables: [],      // yangi klubda bo'sh: birinchi ochilishda sozlash ekrani chiqadi
+  barItems: [],
+  salesLog: [],
+  notes: [],
+};
+let ui = {
+  barModalId: null,
+  settleModalId: null,
+  historyModalId: null,
+  moveModalId: null,
+  settingsOpen: false,
+  reportOpen: false, report: null, notesOpen: false,
+  editingPriceId: null,
+  editingStartId: null,
+  loaded: false,
+  saveError: false,
+};
+
+// ---- Persistence ----
+function hasStorage() {
+  return typeof window.storage !== 'undefined' && window.storage;
+}
+
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('storage timeout')), ms)),
+  ]);
+}
+
+async function storageGet(key) {
+  if (hasStorage()) {
+    try { return await withTimeout(window.storage.get(key, false), 3000); }
+    catch (err) { return null; }
+  }
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? { value: raw } : null;
+  } catch (err) { return null; }
+}
+
+async function storageSet(key, value) {
+  if (hasStorage()) {
+    try { return await withTimeout(window.storage.set(key, value, false), 3000); }
+    catch (err) { return null; }
+  }
+  try { localStorage.setItem(key, value); return { key, value }; }
+  catch (err) { return null; }
+}
+
+async function storageDelete(key) {
+  if (hasStorage()) {
+    try { return await withTimeout(window.storage.delete(key, false), 3000); }
+    catch (err) { return null; }
+  }
+  try { localStorage.removeItem(key); return { key, deleted: true }; }
+  catch (err) { return null; }
+}
+
+function sanitizeTable(saved, fallback) {
+  const t = Object.assign({}, fallback, saved || {});
+  const num = (v, d) => (typeof v === 'number' && !isNaN(v)) ? v : d;
+  t.price = num(t.price, fallback.price);
+  t.elapsedMs = num(t.elapsedMs, 0);
+  t.totalElapsedMs = num(t.totalElapsedMs, 0);
+  t.carriedCost = num(t.carriedCost, 0);
+  t.startTime = (typeof t.startTime === 'number') ? t.startTime : null;
+  t.paused = !!t.paused;
+  t.status = ['free', 'playing', 'unpaid'].includes(t.status) ? t.status : 'free';
+  t.barOrders = Array.isArray(t.barOrders) ? t.barOrders.filter(o => o && typeof o.price === 'number' && typeof o.qty === 'number') : [];
+  t.sessionStart = (typeof t.sessionStart === 'number') ? t.sessionStart : null;
+  t.sessionEnd = (typeof t.sessionEnd === 'number') ? t.sessionEnd : null;
+  // A playing table needs a valid startTime; if missing/corrupt, safely fall back to unpaid with whatever time was recorded
+  if (t.status === 'playing' && typeof t.startTime !== 'number') {
+    t.status = 'unpaid';
+    t.startTime = null;
+  }
+  return t;
+}
+
+function makeTable(group, name, price) {
+  return { id: uid(), group, name, price, status: 'free', startTime: null, elapsedMs: 0, totalElapsedMs: 0,
+           carriedCost: 0, paused: false, barOrders: [], sessionStart: null, sessionEnd: null };
+}
+// Stolning sozlamalarini (nom, narx, tur) saqlab, hisobini bo'shatadi
+function clearedTable(t) {
+  return { id: t.id, group: t.group, name: t.name, price: t.price, status: 'free', startTime: null, elapsedMs: 0, totalElapsedMs: 0,
+           carriedCost: 0, paused: false, barOrders: [], sessionStart: null, sessionEnd: null };
+}
+
+function sanitizeState(saved) {
+  const tables = Array.isArray(saved.tables)
+    ? saved.tables
+        .filter(x => x && typeof x.id === 'string' && (x.group === 'billiard' || x.group === 'tennis'))
+        .map(x => sanitizeTable(x, { id: x.id, group: x.group, name: 'Stol', price: 0, status: 'free', startTime: null,
+                                      elapsedMs: 0, totalElapsedMs: 0, carriedCost: 0, paused: false, barOrders: [] }))
+    : [];
+  const barItems = Array.isArray(saved.barItems)
+    ? saved.barItems.filter(i => i && typeof i.id === 'string' && typeof i.name === 'string' && typeof i.price === 'number')
+    : [];
+  const salesLog = Array.isArray(saved.salesLog)
+    ? saved.salesLog.filter(r => r && typeof r.total === 'number' && typeof r.timestamp === 'number')
+    : [];
+  const notes = Array.isArray(saved.notes)
+    ? saved.notes.filter(n => n && typeof n.id === 'string' && typeof n.text === 'string').map(n => ({ id: n.id, text: n.text.slice(0, 300), ts: +n.ts || 0 }))
+    : [];
+  return { tables, barItems, salesLog, notes };
+}
+
+async function loadState() {
+  try {
+    const result = await storageGet(STORAGE_KEY);
+    if (result && result.value) {
+      const saved = JSON.parse(result.value);
+      const clean = sanitizeState(saved);
+      state.tables = clean.tables;
+      state.barItems = clean.barItems;
+      state.salesLog = clean.salesLog;
+      state.notes = clean.notes;
+    }
+  } catch (err) {
+    // no saved data yet, storage unavailable, corrupted data, or it didn't respond in time — start fresh
+  } finally {
+    ui.loaded = true;
+    reconcileTables();
+    render();
+  }
+}
+
+let saveTimer = null;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      const result = await storageSet(STORAGE_KEY, JSON.stringify({ tables: state.tables, barItems: state.barItems, salesLog: state.salesLog, notes: state.notes }));
+      ui.saveError = !result;
+    } catch (err) {
+      ui.saveError = true;
+    }
+    renderHeaderStatus();
+  }, 150);
+}
+
+// ---- Table cost helpers ----
+function runningDelta(t) {
+  if (t.status !== 'playing' || t.paused || !t.startTime) return 0;
+  const delta = Date.now() - t.startTime;
+  return Math.max(0, isNaN(delta) ? 0 : delta);
+}
+// Total combined duration across all tables (for the timer display / history)
+function currentElapsed(t) {
+  const result = (runningDelta(t) || 0) + (t.totalElapsedMs || 0);
+  return Math.max(0, isNaN(result) ? 0 : result);
+}
+// Duration accrued on THIS table only, since arrival (for pricing at this table's rate)
+function currentSegmentElapsed(t) {
+  const result = (runningDelta(t) || 0) + (t.elapsedMs || 0);
+  return Math.max(0, isNaN(result) ? 0 : result);
+}
+function tableCost(t) {
+  const carried = t.carriedCost || 0;
+  const segmentElapsed = currentSegmentElapsed(t) || 0;
+  const price = t.price || 0;
+  const cost = carried + (segmentElapsed / 3600000) * price;
+  return Math.max(0, isNaN(cost) ? 0 : cost);
+}
+function barTotal(t) {
+  const total = (t.barOrders || []).reduce((s, o) => s + (o.price || 0) * (o.qty || 0), 0);
+  return Math.max(0, isNaN(total) ? 0 : total);
+}
+
+// ---- Actions ----
+function findTable(id) { return state.tables.find(t => t.id === id); }
+// Ish kuni: ertalab 06:00 dan keyingi ertalab 06:00 gacha (kechasi 03-04 gacha ishlasa ham bitta kunga yoziladi)
+const DAY_CUTOFF_H = 6;
+function bizDay(ts) {
+  const d = new Date(ts - DAY_CUTOFF_H * 3600000);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function isSameDay(ts, ref) {
+  return bizDay(ts) === bizDay(ref);
+}
+function isSameDayCalendar(ts, ref) {
+  const d1 = new Date(ts), d2 = new Date(ref);
+  return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
+}
+function todayRecords() {
+  const now = Date.now();
+  return state.salesLog.filter(r => isSameDay(r.timestamp, now)).sort((a, b) => b.timestamp - a.timestamp);
+}
+function todayTotal() {
+  return todayRecords().reduce((s, r) => s + r.total, 0);
+}
+function allTimeTotal() {
+  return state.salesLog.reduce((s, r) => s + r.total, 0);
+}
+function formatTime(ts) {
+  const d = new Date(ts);
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+function renderReport() {
+  const statToday = document.getElementById('stat-today');
+  const statTotal = document.getElementById('stat-total');
+  if (statToday) statToday.textContent = fmt(todayTotal());
+  if (statTotal) statTotal.textContent = fmt(allTimeTotal());
+
+  const list = document.getElementById('tx-list');
+  if (!list) return;
+  const records = todayRecords();
+  if (records.length === 0) {
+    list.innerHTML = `<div class="tx-empty">Bugun hali toʻlov qabul qilinmagan.</div>`;
+    return;
+  }
+  list.innerHTML = records.map(r => `
+    <div class="tx-row">
+      <span class="tx-time">${formatTime(r.timestamp)}</span>
+      <span class="tx-name">${escapeHtml(r.tableName)}</span>
+      <span class="tx-amount">${fmt(r.total)}</span>
+    </div>
+  `).join('');
+}
+
+
+function startTable(id) {
+  const t = findTable(id);
+  t.status = 'playing'; t.startTime = Date.now();
+  t.elapsedMs = 0; t.totalElapsedMs = 0; t.carriedCost = 0;
+  t.barOrders = []; t.paused = false;
+  t.sessionStart = Date.now(); t.sessionEnd = null;
+  persistAndRender();
+}
+function pauseTable(id) {
+  const t = findTable(id);
+  if (t.status !== 'playing' || t.paused) return;
+  t.elapsedMs = currentSegmentElapsed(t);
+  t.totalElapsedMs = currentElapsed(t);
+  t.startTime = null;
+  t.paused = true;
+  persistAndRender();
+}
+function resumeTable(id) {
+  const t = findTable(id);
+  if (t.status === 'playing' && t.paused) {
+    // Resuming from pause — restart the timer from NOW
+    t.startTime = Date.now();
+    t.paused = false;
+    persistAndRender();
+  } else if (t.status === 'unpaid') {
+    // Resuming from stopped state — reset timer and go back to playing
+    t.status = 'playing';
+    t.startTime = Date.now();
+    t.paused = false;
+    t.sessionEnd = null;
+    persistAndRender();
+  }
+}
+function stopTable(id) {
+  const t = findTable(id);
+  t.elapsedMs = currentSegmentElapsed(t);
+  t.totalElapsedMs = currentElapsed(t);
+  t.status = 'unpaid'; t.startTime = null; t.paused = false;
+  t.sessionEnd = Date.now();
+  persistAndRender();
+}
+function settleTable(id) {
+  const t = findTable(id);
+  const timeCost = tableCost(t);
+  const barCost = barTotal(t);
+  const total = timeCost + barCost;
+  if (total > 0) {
+    state.salesLog.push({
+      id: uid(),
+      tableId: t.id,
+      tableName: t.name,
+      group: t.group,
+      timeCost, barCost, total,
+      startedAt: t.sessionStart || null,
+      endedAt: t.sessionEnd || Date.now(),
+      timestamp: Date.now(),
+      barOrders: t.barOrders.slice(),
+    });
+    archiveEnqueue(state.salesLog[state.salesLog.length - 1]);
+  }
+  t.status = 'free'; t.startTime = null; t.elapsedMs = 0; t.totalElapsedMs = 0; t.carriedCost = 0; t.paused = false; t.barOrders = [];
+  t.sessionStart = null; t.sessionEnd = null;
+  ui.settleModalId = null;
+  persistAndRender();
+}
+function openMoveModal(tableId) {
+  ui.moveModalId = tableId;
+  render();
+}
+function closeMoveModal() {
+  ui.moveModalId = null;
+  render();
+}
+function moveTableTo(fromId, toId) {
+  const from = findTable(fromId);
+  const to = findTable(toId);
+  if (!from || !to || to.status !== 'free') return;
+
+  const costSoFar = tableCost(from);       // money already accrued, frozen at the old rate(s)
+  const totalDurationSoFar = currentElapsed(from); // combined duration, for continuous display
+
+  to.status = from.status;
+  to.paused = from.paused || false;
+  to.startTime = (from.status === 'playing' && !to.paused) ? Date.now() : null;
+  to.carriedCost = costSoFar;
+  to.totalElapsedMs = totalDurationSoFar;
+  to.elapsedMs = 0; // fresh pricing segment at the new table's rate
+  to.barOrders = from.barOrders;
+  to.sessionStart = from.sessionStart;
+  to.sessionEnd = from.status === 'unpaid' ? Date.now() : null;
+
+  from.status = 'free'; from.startTime = null; from.elapsedMs = 0; from.totalElapsedMs = 0; from.carriedCost = 0;
+  from.barOrders = []; from.paused = false;
+  from.sessionStart = null; from.sessionEnd = null;
+
+  ui.moveModalId = null;
+  persistAndRender();
+}
+
+function changePrice(id, price) {
+  const t = findTable(id);
+  t.price = price || 0;
+  persistAndRender();
+}
+function addBarOrderToTable(tableId, itemId) {
+  const t = findTable(tableId);
+  const item = state.barItems.find(i => i.id === itemId);
+  if (!t || !item) return;
+  const existing = t.barOrders.find(o => o.id === item.id);
+  if (existing) existing.qty += 1;
+  else t.barOrders.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+  persistAndRender();
+}
+function changeBarOrderQty(tableId, orderId, delta) {
+  const t = findTable(tableId);
+  if (!t) return;
+  const o = t.barOrders.find(x => x.id === orderId);
+  if (!o) return;
+  o.qty += delta;
+  if (o.qty <= 0) t.barOrders = t.barOrders.filter(x => x.id !== orderId);
+  persistAndRender();
+}
+function removeBarOrder(tableId, orderId) {
+  const t = findTable(tableId);
+  if (!t) return;
+  t.barOrders = t.barOrders.filter(x => x.id !== orderId);
+  persistAndRender();
+}
+function addBarItem(name, price) {
+  state.barItems.push({ id: uid(), name, price });
+  persistAndRender();
+}
+function removeBarItem(id) {
+  state.barItems = state.barItems.filter(i => i.id !== id);
+  persistAndRender();
+}
+// ---- Stollar sozlamasi ----
+function openSettings() { ui.settingsOpen = true; render(); }
+function closeSettings() { ui.settingsOpen = false; render(); }
+function renameTable(id, v) {
+  const t = findTable(id);
+  const name = String(v || '').trim();
+  if (!t || !name) { render(); return; }
+  t.name = name.slice(0, 24);
+  persistAndRender();
+}
+function setTablePrice(id, v) {
+  const t = findTable(id);
+  const p = Number(v);
+  if (!t || isNaN(p) || p < 0) { render(); return; }
+  t.price = Math.round(p);
+  persistAndRender();
+}
+function nextTableName(group) {
+  const base = group === 'tennis' ? 'Tennis' : 'Bilyard';
+  const used = new Set(state.tables.map(t => t.name));
+  let i = 1;
+  while (used.has(base + ' ' + i)) i++;
+  return base + ' ' + i;
+}
+// Server (admin) belgilagan stollar soniga moslashtirish.
+// Kam bo'lsa — qo'shadi. Ko'p bo'lsa — faqat bo'sh (hisobsiz) stollarni oxiridan o'chiradi; band stolga tegmaydi, keyingi tekshiruvda qayta urinadi.
+function reconcileTables() {
+  if (!ui.loaded) return false;
+  const cfg = license.tablesCfg;
+  if (!cfg) return false;
+  let changed = false;
+  for (const group of ['billiard', 'tennis']) {
+    const want = cfg[group];
+    if (typeof want !== 'number') continue;
+    while (state.tables.filter(t => t.group === group).length < want) {
+      const same = state.tables.filter(t => t.group === group);
+      const fromCfg = license.pricesCfg && typeof license.pricesCfg[group] === 'number' ? license.pricesCfg[group] : null;
+      const price = same.length ? same[same.length - 1].price : (fromCfg !== null ? fromCfg : (group === 'tennis' ? 30000 : 45000));
+      state.tables.push(makeTable(group, nextTableName(group), price));
+      changed = true;
+    }
+    let have = state.tables.filter(t => t.group === group);
+    for (let i = have.length - 1; i >= 0 && have.length > want; i--) {
+      const t = have[i];
+      if (t.status === 'free' && (t.barOrders || []).length === 0) {
+        state.tables = state.tables.filter(x => x.id !== t.id);
+        have = state.tables.filter(x => x.group === group);
+        changed = true;
+      }
+    }
+  }
+  if (changed) scheduleSave();
+  return changed;
+}
+
+function renderNoTables() {
+  if (document.getElementById('notables')) return;
+  document.getElementById('root').innerHTML = `
+    <div id="notables" style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;">
+      <div class="lic-box">
+        <div class="lic-club" id="setup-club">${escapeHtml(license.name || '')}</div>
+        <h2>Klub sozlanmoqda</h2>
+        <p>Stollar soni hali belgilanmagan. Iltimos, ilova egasiga murojaat qiling: <b>${escapeHtml(OWNER_CONTACT)}</b></p>
+        <button class="lic-btn" onclick="recheckLicense(true)">Qayta tekshirish</button>
+      </div>
+    </div>`;
+}
+function updateClubTitle() {
+  const ct = document.getElementById('club-title');
+  if (ct) ct.textContent = (typeof license !== 'undefined' && license.name) ? license.name : 'Bilyard klubi';
+  renderSubDays();
+  const sc = document.getElementById('setup-club');
+  if (sc) sc.textContent = (typeof license !== 'undefined' && license.name) ? license.name : '';
+}
+
+function persistAndRender() {
+  scheduleSave();
+  render();
+}
+
+// ---- Rendering ----
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+function renderHeaderStatus() {
+  const el = document.getElementById('header-status');
+  if (!el) return;
+  const activeCount = state.tables.filter(t => t.status !== 'free').length;
+  el.innerHTML = `
+    ${ui.saveError ? '<span class="save-error">Saqlashda xatolik</span>' : ''}
+    <div>${activeCount} / ${state.tables.length} stol band</div>
+    <div>Bugun: <b>${fmt(todayTotal())}</b></div>
+    <button class="download-btn" onclick="openReport()">hisobot</button>
+    <button class="download-btn" onclick="openNotes()">daftar</button>
+    <button class="download-btn" onclick="openSettings()">sozlamalar</button>
+  `;
+}
+
+function tableCardHtml(t) {
+  const isTennis = t.group === 'tennis';
+  const cost = tableCost(t);
+  const bar = barTotal(t);
+  const ms = currentElapsed(t);
+  const dotClass = t.status === 'playing' ? (t.paused ? 'paused' : 'playing') : t.status === 'unpaid' ? 'unpaid' : '';
+
+  let actionsHtml = '';
+  if (t.status === 'free') {
+    actionsHtml = `
+      <button class="btn start" onclick="startTable('${t.id}')">Boshlash</button>
+      <button class="btn bar" onclick="openBarModal('${t.id}')">Bardan qoʻshish</button>
+      ${bar > 0 ? `<button class="btn settle" onclick="openSettleModal('${t.id}')">Toʻlandi</button>` : ''}
+    `;
+  } else if (t.status === 'playing') {
+    actionsHtml = `
+      <button class="btn bar" onclick="openBarModal('${t.id}')">Bardan qoʻshish</button>
+      <button class="btn move" onclick="openMoveModal('${t.id}')">Koʻchirish</button>
+      ${t.paused
+        ? `<button class="btn resume" onclick="resumeTable('${t.id}')">Davom ettirish</button>`
+        : `<button class="btn pause" onclick="pauseTable('${t.id}')">Pauza</button>`}
+      <button class="btn stop" onclick="stopTable('${t.id}')">Toʻxtatish</button>
+    `;
+  } else if (t.status === 'unpaid') {
+    actionsHtml = `
+      <button class="btn bar" onclick="openBarModal('${t.id}')">Bardan qoʻshish</button>
+      <button class="btn move" onclick="openMoveModal('${t.id}')">Koʻchirish</button>
+      <button class="btn resume" onclick="resumeTable('${t.id}')">Davom ettirish</button>
+      <button class="btn settle" onclick="openSettleModal('${t.id}')">Toʻlandi</button>
+    `;
+  }
+
+  return `
+    <div class="card ${isTennis ? 'tennis' : 'billiard'} ${t.status === 'unpaid' ? 'unpaid' : ''}">
+      <div class="card-top">
+        <div class="name"><span class="dot ${dotClass}"></span>${escapeHtml(t.name)}</div>
+        <span class="group-label">${isTennis ? 'Tennis' : 'Bilyard'}</span>
+      </div>
+      <div class="timer ${t.status === 'unpaid' ? 'unpaid' : ''}">${formatDuration(ms)}</div>
+      ${t.sessionStart ? `
+      <div class="started-at" id="started-row-${t.id}">
+        ${ui.editingStartId === t.id
+          ? (() => {
+              const d = new Date(t.sessionStart);
+              const hh = String(d.getHours()).padStart(2, '0');
+              const mm = String(d.getMinutes()).padStart(2, '0');
+              return `<input type="time" id="start-input-${t.id}" value="${hh}:${mm}" /><button onclick="confirmStartTime('${t.id}')">OK</button>`;
+            })()
+          : `<button class="price-edit" onclick="editStartTime('${t.id}')">Boshlangan: ${formatTime(t.sessionStart)} · tuzatish</button>`}
+      </div>` : ''}
+      <div class="price-row" id="price-row-${t.id}">
+        ${ui.editingPriceId === t.id
+          ? `<input type="number" id="price-input-${t.id}" value="${t.price}" /><button onclick="confirmPrice('${t.id}')">OK</button>`
+          : `<button class="price-edit" onclick="editPrice('${t.id}')">${fmt(t.price)} / soat · narxni oʻzgartirish</button>`}
+      </div>
+      <div class="costs">
+        <div class="row"><span>Vaqt narxi</span><span>${fmt(cost)}</span></div>
+        ${bar > 0 ? `<div class="row"><span>Bar buyurtmasi</span><span>${fmt(bar)}</span></div>` : ''}
+        <div class="row total"><span>Jami</span><span>${fmt(cost + bar)}</span></div>
+      </div>
+      <div class="actions">${actionsHtml}<button class="btn hist-link" onclick="openHistoryModal('${t.id}')">Tarixi</button></div>
+    </div>
+  `;
+}
+
+function adjustStartTime(id, hhmm) {
+  const t = findTable(id);
+  if (!t || !t.sessionStart || !hhmm) return;
+  const digits = hhmm.replace(/[^0-9]/g, '');
+  let hh, mm;
+  if (hhmm.includes(':')) {
+    const parts = hhmm.split(':');
+    hh = Number(parts[0]); mm = Number(parts[1]);
+  } else if (digits.length >= 3) {
+    hh = Number(digits.slice(0, digits.length - 2));
+    mm = Number(digits.slice(-2));
+  }
+  if (hh === undefined || mm === undefined || isNaN(hh) || isNaN(mm) || hh > 23 || mm > 59) return;
+
+  // Pick the most recent past moment with this clock time (today, or yesterday if it's still ahead)
+  const now = Date.now();
+  const d = new Date(now);
+  d.setHours(hh, mm, 0, 0);
+  if (d.getTime() > now) d.setDate(d.getDate() - 1);
+  let newStart = d.getTime();
+  // Never go earlier than what makes sense before the original start by more than a day
+  if (t.sessionStart - newStart > 24 * 3600000) newStart = t.sessionStart - 24 * 3600000;
+
+  const deltaMs = t.sessionStart - newStart; // positive if corrected to an earlier time
+  if (deltaMs === 0) return;
+
+  t.sessionStart = newStart;
+  t.totalElapsedMs = Math.max(0, t.totalElapsedMs + deltaMs);
+  t.elapsedMs = Math.max(0, t.elapsedMs + deltaMs);
+  persistAndRender();
+}
+
+function editStartTime(id) {
+  ui.editingStartId = id;
+  render();
+  setTimeout(() => {
+    const inp = document.getElementById(`start-input-${id}`);
+    if (inp) inp.focus();
+  }, 10);
+}
+function confirmStartTime(id) {
+  const input = document.getElementById(`start-input-${id}`);
+  if (input && input.value) {
+    ui.editingStartId = null;
+    adjustStartTime(id, input.value);
+  } else {
+    ui.editingStartId = null;
+    render();
+  }
+}
+
+function editPrice(id) {
+  ui.editingPriceId = id;
+  render();
+  setTimeout(() => {
+    const inp = document.getElementById(`price-input-${id}`);
+    if (inp) inp.focus();
+  }, 10);
+}
+function confirmPrice(id) {
+  const input = document.getElementById(`price-input-${id}`);
+  if (input && input.value) {
+    ui.editingPriceId = null;
+    const val = Number(input.value) || 0;
+    changePrice(id, val);
+  } else {
+    ui.editingPriceId = null;
+    render();
+  }
+}
+
+function renderTablesGrid(containerId, group) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const list = state.tables.filter(t => t.group === group);
+  el.innerHTML = list.map(tableCardHtml).join('');
+  el.style.display = list.length ? '' : 'none';
+  const title = document.getElementById('title-' + group);
+  if (title) title.style.display = list.length ? '' : 'none';
+}
+
+function renderBarPanel() {
+  const el = document.getElementById('bar-panel-items');
+  if (state.barItems.length === 0) {
+    el.innerHTML = `<p class="bar-empty">Mahsulot yoʻq. Yuqoridan qoʻshing — narxini oʻzingiz belgilaysiz.</p>`;
+    return;
+  }
+  el.innerHTML = `<div class="bar-items">${state.barItems.map(item => `
+    <div class="bar-item-row">
+      <div><div class="nm">${escapeHtml(item.name)}</div><div class="pr">${fmt(item.price)}</div></div>
+      <button class="rm" onclick="removeBarItem('${item.id}')">oʻchirish</button>
+    </div>
+  `).join('')}</div>`;
+}
+
+function handleAddBarItem() {
+  const nameInput = document.getElementById('bar-new-name');
+  const priceInput = document.getElementById('bar-new-price');
+  const name = nameInput.value.trim();
+  const price = Number(priceInput.value);
+  if (!name || !price) return;
+  addBarItem(name, price);
+  nameInput.value = ''; priceInput.value = '';
+  nameInput.focus();
+}
+
+function openBarModal(tableId) {
+  ui.barModalId = tableId;
+  render();
+}
+function closeBarModal() {
+  ui.barModalId = null;
+  render();
+}
+function openSettleModal(tableId) {
+  ui.settleModalId = tableId;
+  render();
+}
+function closeSettleModal() {
+  ui.settleModalId = null;
+  render();
+}
+function openHistoryModal(tableId) {
+  ui.historyModalId = tableId;
+  render();
+}
+function closeHistoryModal() {
+  ui.historyModalId = null;
+  render();
+}
+function tableHistory(tableId) {
+  return state.salesLog.filter(r => r.tableId === tableId).sort((a, b) => b.timestamp - a.timestamp);
+}
+function formatDateTime(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  return `${day}.${month} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function renderModals() {
+  const el = document.getElementById('modals');
+  let html = '';
+
+  if (ui.barModalId) {
+    const t = findTable(ui.barModalId);
+    if (t) {
+      html += `
+        <div class="overlay" onclick="closeBarModal()">
+          <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-top">
+              <h3>${escapeHtml(t.name)} — bardan buyurtma</h3>
+              <button onclick="closeBarModal()">✕</button>
+            </div>
+            ${state.barItems.length === 0
+              ? `<p class="bar-empty">Hali bar mahsulotlari qoʻshilmagan. "Bar" boʻlimidan qoʻshing.</p>`
+              : state.barItems.map(item => `
+                <div class="modal-item">
+                  <div><div class="nm">${escapeHtml(item.name)}</div><div class="pr">${fmt(item.price)}</div></div>
+                  <button class="add" onclick="addBarOrderToTable('${t.id}', '${item.id}')">Qoʻshish</button>
+                </div>
+              `).join('')}
+            ${t.barOrders.length > 0 ? `
+              <div class="order-summary">
+                <div class="lbl">Shu safargi buyurtmalar</div>
+                ${t.barOrders.map(o => `
+                  <div class="row order-edit-row">
+                    <span>${escapeHtml(o.name)} × ${o.qty}</span>
+                    <span class="order-ctrls">
+                      <button class="qty-btn" onclick="changeBarOrderQty('${t.id}', '${o.id}', -1)">−</button>
+                      <button class="qty-btn" onclick="changeBarOrderQty('${t.id}', '${o.id}', 1)">+</button>
+                      <button class="qty-btn del" onclick="removeBarOrder('${t.id}', '${o.id}')">×</button>
+                      <span class="order-sum">${fmt(o.price * o.qty)}</span>
+                    </span>
+                  </div>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  if (ui.settleModalId) {
+    const t = findTable(ui.settleModalId);
+    if (t) {
+      const cost = tableCost(t);
+      const bar = barTotal(t);
+      html += `
+        <div class="overlay" onclick="closeSettleModal()">
+          <div class="modal" onclick="event.stopPropagation()">
+            <h3>${escapeHtml(t.name)} — hisob-kitob</h3>
+            <p style="color:var(--muted2); font-size:12px; margin:2px 0 14px;">Davomiylik: ${formatDuration(t.totalElapsedMs)}</p>
+            <div class="costs">
+              <div class="row"><span>Vaqt narxi</span><span>${fmt(cost)}</span></div>
+              ${t.barOrders.map(o => `<div class="row"><span>${escapeHtml(o.name)} × ${o.qty}</span><span>${fmt(o.price * o.qty)}</span></div>`).join('')}
+            </div>
+            <div class="settle-total"><span>Jami toʻlov</span><span>${fmt(cost + bar)}</span></div>
+            <div class="settle-actions">
+              <button class="cancel" onclick="closeSettleModal()">Bekor qilish</button>
+              <button class="confirm" onclick="settleTable('${t.id}')">Toʻlandi, yakunlash</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  if (ui.historyModalId) {
+    const t = findTable(ui.historyModalId);
+    if (t) {
+      const records = tableHistory(t.id);
+      html += `
+        <div class="overlay" onclick="closeHistoryModal()">
+          <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-top">
+              <h3>${escapeHtml(t.name)} — tarix</h3>
+              <button onclick="closeHistoryModal()">✕</button>
+            </div>
+            ${records.length === 0
+              ? `<p class="bar-empty">Hali bu stol boʻyicha tarix yoʻq.</p>`
+              : records.map(r => `
+                <div class="hist-row">
+                  <div class="hist-times">${formatDateTime(r.startedAt)} — ${formatDateTime(r.endedAt)}</div>
+                  <div class="hist-detail">
+                    <span>${r.startedAt ? formatDuration(r.endedAt - r.startedAt) : 'faqat bar'}</span>
+                  </div>
+                  ${r.timeCost > 0 ? `<div class="hist-cost"><span>Vaqt:</span><span>${fmt(r.timeCost)}</span></div>` : ''}
+                  ${r.barOrders && r.barOrders.length > 0 ? `
+                    <div class="hist-bar">
+                      ${r.barOrders.map(o => `<div class="hist-cost"><span>${escapeHtml(o.name)} × ${o.qty}</span><span>${fmt(o.price * o.qty)}</span></div>`).join('')}
+                      <div class="hist-cost" style="border-top:1px solid rgba(255,255,255,0.1); padding-top:4px;"><span>Bar:</span><span>${fmt(r.barCost)}</span></div>
+                    </div>
+                  ` : ''}
+                  <div class="hist-cost" style="font-weight:600; color:var(--brass); border-top:1px solid rgba(255,255,255,0.2); padding-top:6px; margin-top:6px;"><span>Jami:</span><span class="hist-amount">${fmt(r.total)}</span></div>
+                </div>
+              `).join('')}
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  if (ui.moveModalId) {
+    const t = findTable(ui.moveModalId);
+    if (t) {
+      const freeTables = state.tables.filter(x => x.id !== t.id && x.status === 'free');
+      html += `
+        <div class="overlay" onclick="closeMoveModal()">
+          <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-top">
+              <h3>${escapeHtml(t.name)} — boshqa stolga koʻchirish</h3>
+              <button onclick="closeMoveModal()">✕</button>
+            </div>
+            <p style="color:var(--muted2); font-size:12px; margin:-4px 0 12px;">
+              Oʻtgan vaqt (${formatDuration(currentElapsed(t))}) va bar buyurtmalari tanlangan stolga toʻliq koʻchadi.
+            </p>
+            ${freeTables.length === 0
+              ? `<p class="bar-empty">Hozircha boʻsh stol yoʻq.</p>`
+              : freeTables.map(x => `
+                <div class="modal-item">
+                  <div><div class="nm">${escapeHtml(x.name)}</div><div class="pr">${x.group === 'tennis' ? 'Tennis' : 'Bilyard'} · ${fmt(x.price)}/soat</div></div>
+                  <button class="add" onclick="moveTableTo('${t.id}', '${x.id}')">Tanlash</button>
+                </div>
+              `).join('')}
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  if (ui.reportOpen) html += reportModalHtml();
+  if (ui.notesOpen) html += notesModalHtml();
+
+  if (ui.settingsOpen) {
+    html += `
+      <div class="overlay" onclick="closeSettings()">
+        <div class="modal" style="max-width:480px" onclick="event.stopPropagation()">
+          <div class="modal-top">
+            <h3>Sozlamalar — stollar</h3>
+            <button onclick="closeSettings()">✕</button>
+          </div>
+          <p style="color:var(--muted2); font-size:12px; margin:-4px 0 12px;">Nomi va soatlik narxini oʻzgartirish mumkin. Stollar sonini ilova egasi belgilaydi.</p>
+          ${[...state.tables.filter(t => t.group === 'billiard'), ...state.tables.filter(t => t.group === 'tennis')].map(t => {
+            return `
+            <div class="set-row">
+              <input class="set-name" type="text" maxlength="24" value="${escapeHtml(t.name)}" onchange="renameTable('${t.id}', this.value)" />
+              <input class="set-price" type="number" inputmode="numeric" value="${t.price}" onchange="setTablePrice('${t.id}', this.value)" />
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  const prevModal = el.querySelector('.modal');
+  const prevScroll = prevModal ? prevModal.scrollTop : 0;
+  el.innerHTML = html;
+  const newModal = el.querySelector('.modal');
+  if (newModal && prevScroll) newModal.scrollTop = prevScroll;
+}
+
+function renderApp() {
+  if (!ui.loaded) {
+    document.getElementById('root').innerHTML = `<div class="loading">Yuklanmoqda…</div>`;
+    return;
+  }
+  if (state.tables.length === 0) { renderNoTables(); return; }
+  const root = document.getElementById('root');
+  if (!document.getElementById('header-status')) {
+    root.innerHTML = `
+      <header>
+        <div>
+          <div class="eyebrow">Klub nazorati</div>
+          <h1 id="club-title">Bilyard klubi</h1>
+          <div id="sub-days"></div>
+        </div>
+        <div class="right" id="header-status"></div>
+      </header>
+      <main>
+        <div class="stats-bar" style="display:none;">
+        </div>
+
+        <div class="section-title" id="title-billiard">Bilyard stollari</div>
+        <div class="grid" id="grid-billiard"></div>
+        <div class="section-title" id="title-tennis">Tennis stollari</div>
+        <div class="grid" id="grid-tennis"></div>
+        <div class="section-title">Bar</div>
+        <div class="bar-panel">
+          <h3>Bar mahsulotlari</h3>
+          <div class="bar-add">
+            <input class="name" id="bar-new-name" type="text" placeholder="Mahsulot nomi" />
+            <input class="price" id="bar-new-price" type="number" placeholder="Narxi (soʻm)" />
+            <button onclick="handleAddBarItem()">Qoʻshish</button>
+          </div>
+          <div id="bar-panel-items"></div>
+        </div>
+      </main>
+      <div id="modals"></div>
+    `;
+  }
+  renderHeaderStatus();
+  updateClubTitle();
+  renderTablesGrid('grid-billiard', 'billiard');
+  renderTablesGrid('grid-tennis', 'tennis');
+  renderBarPanel();
+  renderModals();
+  renderReport();
+}
+
+async function hardReset() {
+  try { await storageDelete(STORAGE_KEY); } catch (err) {}
+  // Stollar sozlamasi (nom, narx) va bar mahsulotlari saqlanadi, faqat ochiq hisoblar bo'shatiladi
+  let tables = [];
+  try {
+    tables = (state.tables || []).filter(t => t && t.id && (t.group === 'billiard' || t.group === 'tennis')).map(clearedTable);
+  } catch (err) { tables = []; }
+  state = { tables, barItems: Array.isArray(state.barItems) ? state.barItems : [], salesLog: state.salesLog || [], notes: Array.isArray(state.notes) ? state.notes : [] };
+  ui.barModalId = null; ui.settleModalId = null; ui.historyModalId = null; ui.moveModalId = null; ui.settingsOpen = false;
+  scheduleSave();
+  render();
+}
+
+function render() {
+  try {
+    renderApp();
+  } catch (err) {
+    const root = document.getElementById('root');
+    if (root) {
+      root.innerHTML = `
+        <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;">
+          <div style="max-width:360px; text-align:center;">
+            <div class="display" style="font-size:20px; color:#F2EFE6; margin-bottom:10px;">Kichik nosozlik yuz berdi</div>
+            <p style="color:rgba(242,239,230,0.6); font-size:14px; margin-bottom:18px;">
+              Stollar va bar mahsulotlarini boshlang'ich holatga qaytarib, ilovani qayta ishga tushiramiz.
+              Har bir xonaning toʻlov tarixi saqlanib qoladi.
+            </p>
+            <button onclick="hardReset()" style="background:#C9A227; color:#000; border:none; border-radius:10px; padding:12px 20px; font-weight:600; font-size:14px; cursor:pointer;">
+              Tiklash
+            </button>
+          </div>
+        </div>
+      `;
+    }
+  }
+}
+
+// Tick every second to update visible timers on playing/unpaid tables
+setInterval(() => {
+  if (!ui.loaded) return;
+  if (ui.editingPriceId || ui.editingStartId) return; // don't interrupt editing
+  if (state.tables.some(t => t.status === 'playing')) {
+    renderTablesGrid('grid-billiard', 'billiard');
+    renderTablesGrid('grid-tennis', 'tennis');
+  }
+}, 1000);
+
+window.onerror = function() {
+  const root = document.getElementById('root');
+  if (root && ui.loaded) render();
+  return false;
+};
+
+// =====================================================================
+//  LITSENZIYA (OBUNA) TEKSHIRUVI
+//  Har bir klubning o'z kodi bor. Ilova ochilganda Firebase bazasidan
+//  faqat shu kodning holati o'qiladi. Egasi holatni o'z telefonidan o'zgartiradi.
+// =====================================================================
+const LICENSE_DB_URL = 'https://bilyard-pro-default-rtdb.europe-west1.firebasedatabase.app';              // <-- Firebase Realtime Database havolasi (keyingi qadamda to'ldiramiz)
+const OWNER_CONTACT = "+998 90 222 23 30"; // <-- egasining telefon/Telegram'i (blok ekranida chiqadi)
+const LICENSE_KEY = 'billiard-license-v1';
+const LICENSE_ENABLED = LICENSE_DB_URL.length > 0;
+const LICENSE_GRACE_MS = 7 * 24 * 3600 * 1000;  // internet bo'lmasa, oxirgi muvaffaqiyatli tekshiruvdan 7 kun ishlaydi
+const LICENSE_RECHECK_MS = 10 * 60 * 1000;      // ochiq turgan ilova har 10 daqiqada qayta tekshiradi
+const LICENSE_WARN_DAYS = 7;                    // muddat tugashiga shuncha kun qolganda ogohlantirish
+
+const DEVICE_KEY = 'billiard-device-v1';
+let deviceId = null;   // shu qurilmaning tasodifiy identifikatori (kodni bitta qurilmaga bog'lash uchun)
+let license = { code: null, name: '', paidUntil: null, lastOkAt: null, lastStatus: null, tablesCfg: null, pricesCfg: null };
+
+function newDeviceId() {
+  try {
+    const a = new Uint8Array(12);
+    crypto.getRandomValues(a);
+    return 'd' + Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+  } catch (err) {
+    return 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+  }
+}
+let licenseChecking = false;
+let licenseLastCheckAt = 0;
+
+async function loadLicense() {
+  try {
+    const r = await storageGet(LICENSE_KEY);
+    if (r && r.value) {
+      const s = JSON.parse(r.value);
+      if (s && typeof s === 'object') {
+        license.code = typeof s.code === 'string' ? s.code : null;
+        license.name = typeof s.name === 'string' ? s.name : '';
+        license.paidUntil = typeof s.paidUntil === 'number' ? s.paidUntil : null;
+        license.lastOkAt = typeof s.lastOkAt === 'number' ? s.lastOkAt : null;
+        license.lastStatus = typeof s.lastStatus === 'string' ? s.lastStatus : null;
+        license.tablesCfg = (s.tablesCfg && typeof s.tablesCfg === 'object') ? s.tablesCfg : null;
+        license.pricesCfg = (s.pricesCfg && typeof s.pricesCfg === 'object') ? s.pricesCfg : null;
+      }
+    }
+  } catch (err) {}
+  try {
+    const r2 = await storageGet(DEVICE_KEY);
+    if (r2 && typeof r2.value === 'string' && /^d[a-z0-9]{8,40}$/.test(r2.value)) deviceId = r2.value;
+  } catch (err) {}
+  if (!deviceId) {
+    deviceId = newDeviceId();
+    try { await storageSet(DEVICE_KEY, deviceId); } catch (err) {}
+  }
+}
+async function saveLicense() {
+  try { await storageSet(LICENSE_KEY, JSON.stringify(license)); } catch (err) {}
+}
+
+async function fetchClub(code) {
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 8000);
+  try {
+    const url = LICENSE_DB_URL.replace(/\/+$/, '') + '/clubs/' + encodeURIComponent(code) + '.json';
+    const resp = await fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+    if (!resp.ok) return { ok: false };
+    const data = await resp.json();
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Bu qurilma kodga bog'langanmi? Bog'lanmagan bo'lsa va joy bo'lsa — bog'laydi.
+// Natija: 'ok' | 'limit' (kod boshqa qurilma(lar)da band) | 'error' (aloqa muammosi)
+// Har bir kodda "o'rinlar" bor: devices/s1, s2, ... Qurilma bitta bo'sh o'rinni egallaydi.
+// O'rinlar soni = maxDevices (standart 1, ko'pi bilan 5). Cheklovni Firebase qoidalari ham tekshiradi.
+let deviceDebug = '';   // texnik tekshiruv yozuvi (qurilma ekranida kichik harfda chiqadi)
+async function ensureDevice(d) {
+  const devs = (d.devices && typeof d.devices === 'object') ? d.devices : {};
+  const max = (typeof d.maxDevices === 'number' && d.maxDevices > 0) ? Math.min(5, Math.floor(d.maxDevices)) : 1;
+  const taken = Object.keys(devs).join(',') || 'yoq';
+  deviceDebug = 'max=' + max + '; band orinlar: ' + taken + '; qurilma: ' + String(deviceId).slice(0, 7);
+  if (Object.values(devs).includes(deviceId)) return 'ok';
+  let sawError = false;
+  for (let i = 1; i <= max; i++) {
+    const slot = 's' + i;
+    if (devs[slot]) continue;   // o'rin band
+    try {
+      const url = LICENSE_DB_URL.replace(/\/+$/, '') + '/clubs/' + encodeURIComponent(license.code) + '/devices/' + slot + '.json';
+      const resp = await fetch(url, { method: 'PUT', body: JSON.stringify(deviceId) });
+      let body = '';
+      try { body = (await resp.text()).slice(0, 90); } catch (e) {}
+      deviceDebug += '; ' + slot + ' -> ' + resp.status + ' ' + body;
+      if (resp.ok) return 'ok';
+      if (resp.status === 401 || resp.status === 403) continue;   // o'rin shu orada band bo'lib qoldi, keyingisini sinaymiz
+      sawError = true;
+    } catch (err) {
+      deviceDebug += '; ' + slot + ' -> xato: ' + String(err).slice(0, 60);
+      sawError = true;
+    }
+  }
+  return sawError ? 'error' : 'limit';
+}
+
+function cleanCounts(obj, min, max) {
+  if (!obj || typeof obj !== 'object') return null;
+  const out = {};
+  for (const g of ['billiard', 'tennis']) {
+    const v = obj[g];
+    out[g] = (typeof v === 'number' && isFinite(v)) ? Math.max(min, Math.min(max, Math.floor(v))) : null;
+  }
+  return out;
+}
+
+// Natija: { state: 'active' | 'blocked' | 'expired' | 'deviceLimit' | 'invalid' | 'nocode' | 'offline' }
+async function verifyLicense() {
+  if (!license.code) return { state: 'nocode' };
+  const r = await fetchClub(license.code);
+  const now = Date.now();
+  let devError = false;
+  if (r.ok) {
+    const d = r.data;
+    if (!d || typeof d !== 'object') return { state: 'invalid' };
+    license.name = typeof d.name === 'string' ? d.name : '';
+    license.paidUntil = typeof d.paidUntil === 'number' ? d.paidUntil : null;
+    license.tablesCfg = cleanCounts(d.tables, 0, 60);
+    license.pricesCfg = cleanCounts(d.prices, 0, 100000000);
+    let st = 'blocked';                       // faqat status aynan "active" bo'lsa ochiladi
+    if (d.status === 'active') st = 'active';
+    if (st === 'active' && license.paidUntil !== null && license.paidUntil < now) st = 'expired';
+    if (st === 'active') {
+      const dev = await ensureDevice(d);
+      if (dev === 'limit') st = 'deviceLimit';
+      else if (dev === 'error') devError = true;
+    }
+    if (!devError) {
+      license.lastOkAt = now;
+      license.lastStatus = st;
+      await saveLicense();
+      return { state: st };
+    }
+  }
+  // Server bilan aloqa yo'q — oxirgi ma'lum holatga qaraymiz
+  if (license.lastStatus === 'blocked' || license.lastStatus === 'expired' || license.lastStatus === 'deviceLimit') return { state: license.lastStatus };
+  if (license.paidUntil !== null && license.paidUntil < now) return { state: 'expired' };
+  const clockBack = license.lastOkAt && now < license.lastOkAt - 3600000; // soat orqaga surilgan
+  const inGrace = license.lastOkAt && (now - license.lastOkAt) < LICENSE_GRACE_MS;
+  if (!clockBack && inGrace && license.lastStatus === 'active') return { state: 'active', offline: true };
+  return { state: 'offline' };
+}
+
+function licCodeScreen(errorText) {
+  return `
+    <div class="lic-overlay"><div class="lic-box">
+      <h2>Klub kodini kiriting</h2>
+      <p>Kodni ilova egasidan oling. Faqat bir marta kiritiladi.</p>
+      ${errorText ? `<div class="lic-error">${escapeHtml(errorText)}</div>` : ''}
+      <input id="lic-code" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="KLUB-XXXX"
+             onkeydown="if(event.key==='Enter')submitLicenseCode()" />
+      <button class="lic-btn" id="lic-submit" onclick="submitLicenseCode()">Kirish</button>
+    </div></div>`;
+}
+function licBlockedScreen() {
+  return `
+    <div class="lic-overlay"><div class="lic-box">
+      ${license.name ? `<div class="lic-club">${escapeHtml(license.name)}</div>` : ''}
+      <h2>Obuna muddati tugagan</h2>
+      <p>Ilovadan foydalanishni davom ettirish uchun to'lovni amalga oshiring. Ma'lumotlaringiz (tarix, hisobotlar) saqlanib turibdi va to'lovdan so'ng qaytadi.</p>
+      <div class="lic-contact">Murojaat: <b>${escapeHtml(OWNER_CONTACT)}</b></div>
+      <button class="lic-btn" id="lic-retry" onclick="recheckLicense(true)">To'lov qildim, qayta tekshirish</button>
+      <button class="lic-link" onclick="exportData()">Ma'lumotlarimni yuklab olish</button>
+    </div></div>`;
+}
+function licOfflineScreen() {
+  return `
+    <div class="lic-overlay"><div class="lic-box">
+      <h2>Internetga ulanib bo'lmadi</h2>
+      <p>Obunani tekshirish uchun internet kerak. Wi-Fi yoki mobil internetni yoqib, qayta urinib ko'ring.</p>
+      <button class="lic-btn" id="lic-retry" onclick="recheckLicense(true)">Qayta urinish</button>
+    </div></div>`;
+}
+function licDeviceScreen() {
+  return `
+    <div class="lic-overlay"><div class="lic-box">
+      ${license.name ? `<div class="lic-club">${escapeHtml(license.name)}</div>` : ''}
+      <h2>Kod boshqa qurilmada ishlatilgan</h2>
+      <p>Har bir kod faqat bitta klub uchun beriladi. Boshqa klub uchun alohida kod oling. Qurilmani almashtirgan boʻlsangiz, ilova egasiga murojaat qiling.</p>
+      <div class="lic-contact">Murojaat: <b>${escapeHtml(OWNER_CONTACT)}</b></div>
+      <button class="lic-btn" id="lic-retry" onclick="recheckLicense(true)">Qayta tekshirish</button>
+      <button class="lic-link" onclick="changeLicenseCode()">Boshqa kod kiritish</button>
+      ${deviceDebug ? `<div style="margin-top:14px; font-size:11px; color:var(--muted2); word-break:break-all; text-align:left;">Texnik: ${escapeHtml(deviceDebug)}</div>` : ''}
+    </div></div>`;
+}
+async function changeLicenseCode() {
+  license.code = null; license.name = ''; license.lastOkAt = null; license.lastStatus = null;
+  license.paidUntil = null; license.tablesCfg = null; license.pricesCfg = null;
+  await saveLicense();
+  applyLicense({ state: 'nocode' });
+}
+function licCoverScreen() {
+  return `<div class="lic-overlay"><div class="lic-box"><p>Tekshirilmoqda…</p></div></div>`;
+}
+
+function renderSubDays() {
+  const el = document.getElementById('sub-days');
+  if (!el) return;
+  el.className = '';
+  el.textContent = '';
+  if (typeof license === 'undefined' || license.paidUntil === null || license.lastStatus !== 'active') return;
+  const days = Math.ceil((license.paidUntil - Date.now()) / 86400000);
+  if (days < 0) return;
+  el.textContent = days === 0 ? 'Obuna: bugun tugaydi' : `Obuna: ${days} kun qoldi`;
+  if (days <= 2) el.className = 'urgent';
+  else if (days <= LICENSE_WARN_DAYS) el.className = 'warn';
+}
+
+function renderLicenseBanner() {
+  const el = document.getElementById('license-banner');
+  if (!el) return;
+  if (license.paidUntil !== null && license.lastStatus === 'active') {
+    const days = Math.ceil((license.paidUntil - Date.now()) / 86400000);
+    if (days <= LICENSE_WARN_DAYS && days >= 0) {
+      el.textContent = `Obuna muddati ${days <= 0 ? 'bugun' : days + ' kundan keyin'} tugaydi. To'lov uchun: ${OWNER_CONTACT}`;
+      el.classList.toggle('urgent', days <= 2);
+      el.classList.add('show');
+      return;
+    }
+  }
+  el.classList.remove('show');
+}
+
+function applyLicense(res) {
+  const layer = document.getElementById('license-layer');
+  if (!layer) return;
+  if (res.state === 'active') {
+    layer.innerHTML = '';
+    renderLicenseBanner();
+    updateClubTitle();
+    if (reconcileTables()) render();
+    flushArchive();
+    notesSync();
+    return;
+  }
+  const banner = document.getElementById('license-banner');
+  if (banner) banner.classList.remove('show');
+  if (res.state === 'deviceLimit') {
+    layer.innerHTML = licDeviceScreen();
+  } else if (res.state === 'blocked' || res.state === 'expired') {
+    layer.innerHTML = licBlockedScreen();
+  } else if (res.state === 'offline') {
+    layer.innerHTML = licOfflineScreen();
+  } else {
+    layer.innerHTML = licCodeScreen(res.state === 'invalid' ? "Bunday kod topilmadi. Tekshirib, qayta kiriting." : '');
+    const inp = document.getElementById('lic-code');
+    if (inp) setTimeout(() => inp.focus(), 50);
+  }
+}
+
+async function recheckLicense(manual) {
+  if (!LICENSE_ENABLED || licenseChecking) return;
+  if (!license.code) return;
+  licenseChecking = true;
+  const btn = document.getElementById('lic-retry');
+  if (manual && btn) { btn.textContent = 'Tekshirilmoqda…'; btn.disabled = true; }
+  try {
+    const res = await verifyLicense();
+    licenseLastCheckAt = Date.now();
+    if (res.state === 'invalid') { license.code = null; license.lastStatus = null; await saveLicense(); }
+    applyLicense(res);
+  } finally {
+    licenseChecking = false;
+  }
+}
+
+async function submitLicenseCode() {
+  if (licenseChecking) return;
+  const inp = document.getElementById('lic-code');
+  const code = inp ? inp.value.trim().toUpperCase() : '';
+  if (!/^[A-Z0-9-]{4,24}$/.test(code)) {
+    const layer = document.getElementById('license-layer');
+    layer.innerHTML = licCodeScreen("Kod noto'g'ri formatda. Faqat harf, raqam va chiziqcha.");
+    const i2 = document.getElementById('lic-code'); if (i2) i2.focus();
+    return;
+  }
+  const btn = document.getElementById('lic-submit');
+  if (btn) { btn.textContent = 'Tekshirilmoqda…'; btn.disabled = true; }
+  license.code = code; license.lastOkAt = null; license.lastStatus = null; license.paidUntil = null; license.name = '';
+  licenseChecking = true;
+  try {
+    const res = await verifyLicense();
+    licenseLastCheckAt = Date.now();
+    if (res.state === 'invalid') { license.code = null; await saveLicense(); }
+    applyLicense(res);
+  } finally {
+    licenseChecking = false;
+  }
+}
+
+
+// ---- Doimiy arxiv (Firebase): har bir yakunlangan to'lov serverga bir marta yoziladi, keyin o'zgartirib ham, o'chirib ham bo'lmaydi ----
+const ARCHIVE_Q_KEY = 'billiard-archive-q-v1';
+const ARCHIVE_SEED_KEY = 'billiard-archive-seeded-v1';
+let archiveQ = null;        // [{k, v}] hali serverga yetib bormagan yozuvlar
+let archiveSeeded = false;
+let archiveFlushing = false;
+const MONTHS_UZ = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'];
+
+function archiveKeyOf(r) { return bizDay(r.timestamp) + '_' + String(r.id || r.timestamp).replace(/[^A-Za-z0-9_-]/g, ''); }
+function archiveValOf(r) {
+  return { t: r.timestamp, a: Math.round(r.total), n: String(r.tableName || '').slice(0, 24), g: r.group === 'tennis' ? 'tennis' : 'billiard',
+           tc: Math.round(r.timeCost || 0), bc: Math.round(r.barCost || 0), s: r.startedAt || 0 };
+}
+async function archiveLoadQ() {
+  if (archiveQ) return;
+  archiveQ = [];
+  try {
+    const r = await storageGet(ARCHIVE_Q_KEY);
+    if (r && r.value) { const a = JSON.parse(r.value); if (Array.isArray(a)) archiveQ = a.filter(x => x && typeof x.k === 'string' && x.v); }
+  } catch (e) {}
+  try { const r2 = await storageGet(ARCHIVE_SEED_KEY); archiveSeeded = !!(r2 && r2.value === '1'); } catch (e) {}
+}
+async function archiveSaveQ() { try { await storageSet(ARCHIVE_Q_KEY, JSON.stringify(archiveQ || [])); } catch (e) {} }
+function archiveEnqueue(r) {
+  if (!LICENSE_ENABLED || !r) return;
+  archiveLoadQ().then(() => {
+    const k = archiveKeyOf(r);
+    if (!archiveQ.some(x => x.k === k)) archiveQ.push({ k, v: archiveValOf(r) });
+    return archiveSaveQ();
+  }).then(() => flushArchive());
+}
+async function flushArchive() {
+  if (!LICENSE_ENABLED || !license.code || archiveFlushing) return;
+  if (license.lastStatus !== 'active') return;
+  archiveFlushing = true;
+  try {
+    await archiveLoadQ();
+    if (!archiveSeeded && ui.loaded) {      // eski (shu telefondagi) to'lovlarni bir martalik arxivga ko'chirish
+      for (const r of state.salesLog) { const k = archiveKeyOf(r); if (!archiveQ.some(x => x.k === k)) archiveQ.push({ k, v: archiveValOf(r) }); }
+      archiveSeeded = true;
+      try { await storageSet(ARCHIVE_SEED_KEY, '1'); } catch (e) {}
+      await archiveSaveQ();
+    }
+    const base = LICENSE_DB_URL.replace(/\/+$/, '') + '/clubs/' + encodeURIComponent(license.code) + '/archive/';
+    let changed = false;
+    while (archiveQ.length) {
+      const it = archiveQ[0];
+      const url = base + encodeURIComponent(it.k) + '.json';
+      try {
+        const g = await fetch(url, { cache: 'no-store' });
+        if (!g.ok) break;
+        const cur = await g.json();
+        if (cur === null) {
+          const p = await fetch(url, { method: 'PUT', body: JSON.stringify(it.v) });
+          if (!p.ok) break;           // qoidalar hali yangilanmagan yoki aloqa yo'q — keyinroq qayta uriniladi
+        }
+        archiveQ.shift(); changed = true;
+      } catch (e) { break; }
+    }
+    if (changed) await archiveSaveQ();
+  } finally { archiveFlushing = false; }
+}
+
+async function fetchArchiveMonth(month) {
+  const base = LICENSE_DB_URL.replace(/\/+$/, '') + '/clubs/' + encodeURIComponent(license.code) + '/archive.json';
+  const q = '?orderBy=' + encodeURIComponent('"$key"') + '&startAt=' + encodeURIComponent('"' + month + '"') + '&endAt=' + encodeURIComponent('"' + month + '~"');
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 12000);
+  try {
+    const resp = await fetch(base + q, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+    if (!resp.ok) return null;
+    return (await resp.json()) || {};
+  } catch (e) { return null; } finally { clearTimeout(timer); }
+}
+
+// ---- Daftar (oddiy qaydlar: kim qancha qarz va h.k.) ----
+function openNotes() { ui.notesOpen = true; render(); notesSync(); }
+function closeNotes() { ui.notesOpen = false; render(); }
+function addNote() {
+  const inp = document.getElementById('note-new');
+  const text = inp ? inp.value.trim() : '';
+  if (!text) return;
+  if (!Array.isArray(state.notes)) state.notes = [];
+  const nn = { id: uid(), text: text.slice(0, 300), ts: Date.now() };
+  state.notes.unshift(nn);
+  noteEnqueue({ op: 'put', id: nn.id, v: { x: nn.text, t: nn.ts } });
+  persistAndRender();
+  const i2 = document.getElementById('note-new'); if (i2) i2.focus();
+}
+function editNote(id, text) {
+  const n = (state.notes || []).find(x => x.id === id);
+  if (!n) return;
+  n.text = String(text).trim().slice(0, 300);
+  if (!n.text) { state.notes = state.notes.filter(x => x.id !== id); noteEnqueue({ op: 'del', id }); }
+  else noteEnqueue({ op: 'put', id, v: { x: n.text, t: n.ts } });
+  persistAndRender();
+}
+function deleteNote(id) {
+  if (!confirm("Bu yozuv o'chirilsinmi?")) return;
+  state.notes = (state.notes || []).filter(x => x.id !== id);
+  noteEnqueue({ op: 'del', id });
+  persistAndRender();
+}
+// Daftar serverda ham saqlanadi (clubs/KOD/notes). Offlayn o'zgarishlar navbatda turadi va internet kelganda yuboriladi.
+const NOTEQ_KEY = 'billiard-notes-q-v1';
+const NOTESEED_KEY = 'billiard-notes-seeded-v1';
+let noteQ = null, notesSyncing = false;
+async function noteLoadQ() {
+  if (noteQ) return;
+  noteQ = [];
+  try { const r = await storageGet(NOTEQ_KEY); if (r && r.value) { const a = JSON.parse(r.value); if (Array.isArray(a)) noteQ = a.filter(x => x && x.id && (x.op === 'put' || x.op === 'del')); } } catch (e) {}
+}
+async function noteSaveQ() { try { await storageSet(NOTEQ_KEY, JSON.stringify(noteQ || [])); } catch (e) {} }
+function noteEnqueue(item) {
+  if (!LICENSE_ENABLED) return;
+  noteLoadQ().then(() => {
+    noteQ = noteQ.filter(x => x.id !== item.id);   // bitta yozuv uchun faqat oxirgi o'zgarish kerak
+    noteQ.push(item);
+    return noteSaveQ();
+  }).then(() => notesSync());
+}
+async function notesSync() {
+  if (!LICENSE_ENABLED || !license.code || notesSyncing || license.lastStatus !== 'active' || !ui.loaded) return;
+  notesSyncing = true;
+  try {
+    await noteLoadQ();
+    const base = LICENSE_DB_URL.replace(/\/+$/, '') + '/clubs/' + encodeURIComponent(license.code) + '/notes';
+    // 1) navbatdagi o'zgarishlarni yuborish
+    let changed = false;
+    while (noteQ.length) {
+      const it = noteQ[0];
+      const url = base + '/' + encodeURIComponent(it.id) + '.json';
+      try {
+        const resp = it.op === 'put' ? await fetch(url, { method: 'PUT', body: JSON.stringify(it.v) }) : await fetch(url, { method: 'DELETE' });
+        if (!resp.ok) break;
+        noteQ.shift(); changed = true;
+      } catch (e) { break; }
+    }
+    if (changed) await noteSaveQ();
+    if (noteQ.length) return;
+    // 2) serverdagi holatni olish
+    let srv = null;
+    try { const g = await fetch(base + '.json', { cache: 'no-store' }); if (g.ok) srv = (await g.json()) || {}; } catch (e) {}
+    if (srv === null) return;
+    // bir martalik: shu telefondagi eski yozuvlarni serverga ko'chirish
+    let seeded = false;
+    try { const r = await storageGet(NOTESEED_KEY); seeded = !!(r && r.value === '1'); } catch (e) {}
+    if (!seeded) {
+      for (const n of (state.notes || [])) {
+        if (!srv[n.id]) {
+          try { const pr = await fetch(base + '/' + encodeURIComponent(n.id) + '.json', { method: 'PUT', body: JSON.stringify({ x: n.text, t: n.ts }) }); if (!pr.ok) return; srv[n.id] = { x: n.text, t: n.ts }; } catch (e) { return; }
+        }
+      }
+      try { await storageSet(NOTESEED_KEY, '1'); } catch (e) {}
+    }
+    const list = Object.keys(srv).filter(k => srv[k] && typeof srv[k].x === 'string')
+      .map(k => ({ id: k, text: srv[k].x.slice(0, 300), ts: +srv[k].t || 0 })).sort((a, b) => b.ts - a.ts);
+    const before = JSON.stringify(state.notes || []);
+    if (JSON.stringify(list) !== before) {
+      const ae = document.activeElement;
+      const typing = ae && ae.tagName === 'INPUT' && ui.notesOpen;
+      state.notes = list;
+      scheduleSave();
+      if (!typing) render();
+    }
+  } finally { notesSyncing = false; }
+}
+function notesModalHtml() {
+  const list = Array.isArray(state.notes) ? state.notes : [];
+  return `
+    <div class="overlay" onclick="closeNotes()">
+      <div class="modal" style="max-width:480px" onclick="event.stopPropagation()">
+        <div class="modal-top"><h3>Daftar</h3><button onclick="closeNotes()">✕</button></div>
+        <div class="bar-add" style="margin-bottom:12px;">
+          <input class="name" id="note-new" type="text" maxlength="300" placeholder="Masalan: Aziz — 80 000 qarz" onkeydown="if(event.key==='Enter')addNote()" />
+          <button onclick="addNote()">Qoʻshish</button>
+        </div>
+        ${list.length === 0 ? `<p class="bar-empty">Hali yozuv yoʻq.</p>` : list.map(n => `
+          <div class="set-row">
+            <input class="set-name" style="flex:1" type="text" maxlength="300" value="${escapeHtml(n.text)}" onchange="editNote('${n.id}', this.value)" />
+            <button class="qty-btn del" onclick="deleteNote('${n.id}')">×</button>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function openReport() {
+  ui.reportOpen = true;
+  ui.report = { month: bizDay(Date.now()).slice(0, 7), status: 'loading', recs: [], openDay: null };
+  render();
+  loadReportMonth();
+}
+function closeReport() { ui.reportOpen = false; render(); }
+function shiftReportMonth(delta) {
+  const [y, m] = ui.report.month.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  ui.report.month = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  ui.report.status = 'loading'; ui.report.recs = []; ui.report.openDay = null;
+  render();
+  loadReportMonth();
+}
+function toggleReportDay(day) { ui.report.openDay = ui.report.openDay === day ? null : day; render(); }
+async function loadReportMonth() {
+  const month = ui.report.month;
+  const map = {};
+  let online = false;
+  if (LICENSE_ENABLED && license.code) {
+    try { await flushArchive(); } catch (e) {}
+    const srv = await fetchArchiveMonth(month);
+    if (srv) { online = true; for (const k of Object.keys(srv)) if (srv[k] && typeof srv[k].a === 'number') map[k] = srv[k]; }
+  }
+  // shu telefondagi va hali yuborilmagan yozuvlar ham qo'shiladi (takrorlanmaydi)
+  for (const r of state.salesLog) { const k = archiveKeyOf(r); if (k.startsWith(month) && !map[k]) map[k] = archiveValOf(r); }
+  try { await archiveLoadQ(); for (const it of archiveQ) if (it.k.startsWith(month) && !map[it.k]) map[it.k] = it.v; } catch (e) {}
+  if (!ui.report || ui.report.month !== month) return;
+  ui.report.recs = Object.keys(map).map(k => Object.assign({ k }, map[k]));
+  ui.report.status = online ? 'ok' : 'offline';
+  if (ui.reportOpen) render();
+}
+function tableBreakdownHtml(list) {
+  const by = {};
+  let bar = 0;
+  for (const r of list) {
+    const k = r.n || '—';
+    by[k] = by[k] || { sum: 0, cnt: 0, time: 0 };
+    by[k].sum += r.a; by[k].cnt += 1; by[k].time += (r.tc || 0);
+    bar += r.bc || 0;
+  }
+  const rows = Object.keys(by).sort((x, y) => by[y].sum - by[x].sum).map(k =>
+    `<div class="rp-rec" style="color:#F2EFE6;"><span class="nm">${escapeHtml(k)}</span><b>${fmt(by[k].sum)}</b></div>`).join('');
+  return `<div style="background:rgba(255,255,255,0.05); border-radius:8px; padding:6px 0; margin:4px 0 8px;">
+    <div class="rp-rec" style="color:var(--brass); font-size:12px;"><span class="nm">Stollar bo'yicha</span></div>${rows}
+    ${bar > 0 ? `<div class="rp-rec"><span class="nm">Shundan bar</span><span class="am">${fmt(bar)}</span></div>` : ''}
+  </div>
+  <div class="rp-rec" style="color:var(--brass); font-size:12px;"><span class="nm">Barcha to'lovlar</span></div>`;
+}
+function reportModalHtml() {
+  const R = ui.report; if (!R) return '';
+  const [y, m] = R.month.split('-').map(Number);
+  const days = {};
+  let total = 0, tc = 0, bc = 0;
+  for (const r of R.recs) {
+    const day = r.k.slice(0, 10);
+    (days[day] = days[day] || { sum: 0, list: [] });
+    days[day].sum += r.a; days[day].list.push(r);
+    total += r.a; tc += r.tc || 0; bc += r.bc || 0;
+  }
+  const dayKeys = Object.keys(days).sort().reverse();
+  const note = R.status === 'loading' ? 'Yuklanmoqda…'
+    : R.status === 'offline' ? "Internet yo'q yoki server javob bermadi — faqat shu telefondagi ma'lumot ko'rsatilmoqda." : '';
+  const dayRows = dayKeys.map(dk => {
+    const d = days[dk];
+    const open = R.openDay === dk;
+    const [yy, mm, dd] = dk.split('-');
+    return `<div class="rp-day" onclick="toggleReportDay('${dk}')"><span>${dd}.${mm}</span><b>${fmt(d.sum)}</b></div>` +
+      (open ? tableBreakdownHtml(d.list) + d.list.sort((a, b) => a.t - b.t).map(r => `<div class="rp-rec"><span>${formatTime(r.t)}</span><span class="nm">${escapeHtml(r.n || '')}</span><span class="am">${fmt(r.a)}</span></div>`).join('') : '');
+  }).join('');
+  return `
+    <div class="overlay" onclick="closeReport()">
+      <div class="modal" style="max-width:480px" onclick="event.stopPropagation()">
+        <div class="modal-top"><h3>Hisobot</h3><button onclick="closeReport()">✕</button></div>
+        <div class="rp-nav">
+          <button onclick="shiftReportMonth(-1)">‹</button>
+          <b>${MONTHS_UZ[m - 1]} ${y}</b>
+          <button onclick="shiftReportMonth(1)">›</button>
+        </div>
+        <div class="rp-sum">
+          <div class="sm">Oy bo'yicha jami</div>
+          <div class="big">${fmt(total)}</div>
+          <div class="sm">Stollardan: ${fmt(tc)} · Bardan: ${fmt(bc)}</div>
+        </div>
+        ${note ? `<p class="bar-empty">${note}</p>` : ''}
+        ${dayRows || (R.status === 'loading' ? '' : `<p class="bar-empty">Bu oyda to'lov yo'q.</p>`)}
+        <p style="color:var(--muted2); font-size:11px; margin-top:12px;">Ish kuni ertalab 06:00 dan ertasi 06:00 gacha hisoblanadi. Arxiv serverda doimiy saqlanadi.</p>
+      </div>
+    </div>`;
+}
+
+function exportData() {
+  try {
+    const json = JSON.stringify({ exportedAt: new Date().toISOString(), tables: state.tables, barItems: state.barItems, salesLog: state.salesLog }, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const d = new Date();
+    a.href = url;
+    a.download = 'klub-malumot-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  } catch (err) {
+    alert("Yuklab olishda xatolik yuz berdi.");
+  }
+}
+
+async function boot() {
+  if (!LICENSE_ENABLED) { loadState(); return; }   // sinov rejimi: Firebase havolasi qo'yilmaguncha tekshiruvsiz ishlaydi
+  await loadLicense();
+  const now = Date.now();
+  const freshOk = license.code && license.lastStatus === 'active' && license.lastOkAt
+    && (now - license.lastOkAt) < LICENSE_GRACE_MS && now >= license.lastOkAt - 3600000;
+  if (!freshOk) document.getElementById('license-layer').innerHTML = licCoverScreen();
+  loadState();
+  if (!license.code) applyLicense({ state: 'nocode' });
+  else await recheckLicense(false);
+  setInterval(() => recheckLicense(false), LICENSE_RECHECK_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - licenseLastCheckAt > 60000) recheckLicense(false);
+  });
+  window.addEventListener('online', () => recheckLicense(false));
+}
+
+// Internetsiz ishlash va yangilanish uchun service worker (faqat http/https da)
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+
+boot();
+</script>
+</body>
+</html>
