@@ -151,11 +151,14 @@ async function ensureToken() {
   if (auth.expiresAt - Date.now() < 120000) await refreshAuth(auth.refreshToken);
 }
 function signOut() {
-  auth = null; clubs = {}; modal = null; store(REFRESH_KEY, null); render();
+  auth = null; clubs = {}; modal = null; offlineMode = false; store(REFRESH_KEY, null); try { localStorage.removeItem(CACHE_KEY); } catch (e) {} render();
 }
 
 // ---- Baza (Realtime Database, REST) ----
+let offlineMode = false;
+const CACHE_KEY = 'bp-admin-cache-v1';
 async function api(method, path, body) {
+  if (offlineMode) throw new Error("Internet yo'q — bu amal hozir ishlamaydi.");
   await ensureToken();
   let r;
   try {
@@ -166,7 +169,12 @@ async function api(method, path, body) {
   const t = await r.text();
   return t ? JSON.parse(t) : null;
 }
-async function loadClubs() { clubs = (await api('GET', '/clubs')) || {}; }
+async function loadClubs() {
+  const all = (await api('GET', '/clubs')) || {};
+  clubs = {};
+  for (const k of Object.keys(all)) { if (all[k] && (all[k].status || all[k].name)) clubs[k] = all[k]; }
+  try { const slim = {}; for (const k of Object.keys(clubs)) { const c = Object.assign({}, clubs[k]); delete c.archive; delete c.notes; slim[k] = c; } localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), clubs: slim })); } catch (e) {}   // faqat arxivi qolgan (o'chirilgan) klublar ko'rinmaydi
+}
 
 // ---- Klub holati ----
 function stateOf(c) {
@@ -177,6 +185,7 @@ function stateOf(c) {
 function daysLeft(c) { return typeof c.paidUntil === 'number' ? Math.ceil((c.paidUntil - Date.now()) / DAY) : null; }
 function fmtDate(ts) { if (typeof ts !== 'number') return '—'; const d = new Date(ts); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); }
 function dateInput(ts) { if (typeof ts !== 'number') return ''; const d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function digitsOf(v) { return String(v || '').replace(/\D/g, ''); }
 function devCount(c) { return c && c.devices && typeof c.devices === 'object' ? Object.keys(c.devices).length : 0; }
 function intIn(v, min, max, d) { const n = Math.floor(Number(v)); return isNaN(n) ? d : Math.max(min, Math.min(max, n)); }
 function genCode() {
@@ -218,7 +227,7 @@ function deleteClub(code) {
   if (typed === null) return;
   if (typed.trim().toUpperCase() !== code.toUpperCase()) { toast("Kod mos kelmadi, o'chirilmadi.", true); return; }
   modal = null;
-  act(() => api('DELETE', '/clubs/' + code), "Klub o'chirildi");
+  act(() => api('PATCH', '/clubs/' + code, { name: null, status: null, paidUntil: null, maxDevices: null, tables: null, prices: null, devices: null }), "Klub o'chirildi (hisobot arxivi saqlanadi)");
 }
 async function copyText(text, okMsg) {
   try { await navigator.clipboard.writeText(text); toast(okMsg || 'Nusxalandi'); }
@@ -231,12 +240,15 @@ function shareText(code) {
 
 // ---- Yangi klub / Tahrirlash ----
 function openNew() { modal = { type: 'new' }; renderModal(); }
+function openShare(code) { modal = { type: 'created', code, text: shareText(code), title: 'Havola va kod' }; renderModal(); }
 function openEdit(code) { modal = { type: 'edit', code }; renderModal(); }
 function closeModal() { modal = null; renderModal(); }
 
 async function submitNew() {
   const name = $('f-name').value.trim();
   if (!name) { toast('Klub nomini kiriting.', true); return; }
+  const phone = $('f-phone').value.trim();
+  if (digitsOf(phone).length < 7) { toast('Telefon raqamini kiriting.', true); return; }
   const bc = intIn($('f-bc').value, 0, 60, 0), tc = intIn($('f-tc').value, 0, 60, 0);
   if (bc + tc === 0) { toast('Kamida bitta stol kiriting.', true); return; }
   const bp = intIn($('f-bp').value, 0, 100000000, 45000), tp = intIn($('f-tp').value, 0, 100000000, 30000);
@@ -247,7 +259,7 @@ async function submitNew() {
     let code = null;
     for (let i = 0; i < 5 && !code; i++) { const c = genCode(); if (!clubs[c]) code = c; }
     if (!code) throw new Error('Kod yaratib bo\'lmadi, qayta urinib ko\'ring.');
-    const rec = { name: name.slice(0, 40), status: 'active', paidUntil: Date.now() + days * DAY, maxDevices: maxDev,
+    const rec = { name: name.slice(0, 40), phone: phone.slice(0, 20), status: 'active', paidUntil: Date.now() + days * DAY, maxDevices: maxDev,
                   tables: { billiard: bc, tennis: tc }, prices: { billiard: bp, tennis: tp } };
     await api('PUT', '/clubs/' + code, rec);
     await loadClubs();
@@ -263,7 +275,9 @@ async function submitEdit() {
   const bc = intIn($('f-bc').value, 0, 60, 0), tc = intIn($('f-tc').value, 0, 60, 0);
   if (bc + tc === 0) { toast('Kamida bitta stol kiriting.', true); return; }
   const maxDev = intIn($('f-md').value, 1, 5, 1);
-  const patch = { name: name.slice(0, 40), maxDevices: maxDev, tables: { billiard: bc, tennis: tc } };
+  const phoneE = $('f-phone').value.trim();
+  if (phoneE && digitsOf(phoneE).length < 7) { toast('Telefon raqami noto\'g\'ri.', true); return; }
+  const patch = { name: name.slice(0, 40), phone: phoneE ? phoneE.slice(0, 20) : null, maxDevices: maxDev, tables: { billiard: bc, tennis: tc } };
   const dv = $('f-date').value;
   if (dv) { const t = new Date(dv + 'T23:59:59').getTime(); if (!isNaN(t)) patch.paidUntil = t; }
   modal = null;
@@ -302,16 +316,25 @@ function renderMain() {
         <div><div class="eyebrow">Admin</div><h1>Bilyard klublar</h1></div>
         <div><button class="linkbtn" onclick="refresh()">Yangilash</button><button class="linkbtn" onclick="signOut()">Chiqish</button></div>
       </header>
+      <div id="offnote" style="display:none;background:#8a5a00;color:#fff;font-size:13px;padding:8px 12px;border-radius:8px;margin-bottom:10px;"></div>
       <div class="chips" id="summary"></div>
       <div class="toolbar">
-        <input id="search" type="search" placeholder="Nom yoki kod bo'yicha qidirish" oninput="filter=this.value;renderList()" />
+        <input id="search" type="search" placeholder="Nom, kod yoki telefon (oxirgi 4 raqam)" oninput="filter=this.value;renderList()" />
         <button class="btn gold" onclick="openNew()">+ Yangi klub</button>
       </div>
       <div id="list"></div>
     </div>`;
   $('search').value = filter;
 }
-function refresh() { act(() => Promise.resolve(), 'Yangilandi'); }
+async function refresh() {
+  if (offlineMode) {
+    const rt = load(REFRESH_KEY);
+    try { await refreshAuth(rt); await loadClubs(); offlineMode = false; toast('Internet bor — yangilandi'); }
+    catch (e) { offlineMode = true; toast("Hali internet yo'q", true); }
+    render(); return;
+  }
+  act(() => Promise.resolve(), 'Yangilandi');
+}
 
 function renderSummary() {
   const codes = Object.keys(clubs).filter(validCode);
@@ -330,9 +353,10 @@ function renderSummary() {
 
 function renderList() {
   const q = filter.trim().toLowerCase();
-  const rank = { expired: 0, active: 1, blocked: 2 };
+  const qd = digitsOf(q);
+  const rank = { blocked: 0, expired: 1, active: 2 };   // bloklanganlar eng tepada
   const codes = Object.keys(clubs).filter(validCode)
-    .filter(k => !q || k.toLowerCase().includes(q) || String(clubs[k].name || '').toLowerCase().includes(q))
+    .filter(k => !q || k.toLowerCase().includes(q) || String(clubs[k].name || '').toLowerCase().includes(q) || (qd.length >= 2 && digitsOf(clubs[k].phone).includes(qd)))
     .sort((x, y) => {
       const sx = stateOf(clubs[x]), sy = stateOf(clubs[y]);
       if (rank[sx] !== rank[sy]) return rank[sx] - rank[sy];
@@ -352,6 +376,7 @@ function renderList() {
         <div class="club-top">
           <div>
             <div class="club-name">${esc(c.name || '(nomsiz)')}</div>
+            ${c.phone ? `<div class="club-code" style="color:var(--text,#F2EFE6)">${esc(c.phone)}</div>` : '<div class="club-code" style="opacity:.6">telefon yozilmagan</div>'}
             <div class="club-code">${esc(code)} <button class="mini" onclick="copyCode('${code}')">nusxa</button></div>
           </div>
           <span class="badge ${st}">${labels[st]}</span>
@@ -364,6 +389,7 @@ function renderList() {
         <div class="club-actions">
           <button class="btn gold" onclick="paid30('${code}')">To'landi +30 kun</button>
           <button class="btn ${c.status === 'active' ? 'red' : 'green'}" onclick="toggleBlock('${code}')">${c.status === 'active' ? 'Bloklash' : 'Ochish'}</button>
+          <button class="btn ghost" onclick="openShare('${code}')">Havola</button>
           <button class="btn ghost" onclick="openEdit('${code}')">Tahrirlash</button>
         </div>
       </div>`;
@@ -378,6 +404,7 @@ function renderModal() {
       <div class="overlay" onclick="closeModal()"><div class="modal" onclick="event.stopPropagation()">
         <h3>Yangi klub</h3>
         <div class="field"><label for="f-name">Klub nomi</label><input id="f-name" type="text" maxlength="40" /></div>
+        <div class="field"><label for="f-phone">Klub egasining telefon raqami</label><input id="f-phone" type="tel" inputmode="tel" maxlength="20" placeholder="+998 90 123 45 67" /></div>
         <div class="row2">
           <div class="field"><label for="f-bc">Bilyard stollari soni</label><input id="f-bc" type="number" inputmode="numeric" value="6" /></div>
           <div class="field"><label for="f-bp">Bilyard narxi (so'm/soat)</label><input id="f-bp" type="number" inputmode="numeric" value="45000" /></div>
@@ -392,10 +419,11 @@ function renderModal() {
   } else if (modal.type === 'created') {
     el.innerHTML = `
       <div class="overlay" onclick="closeModal()"><div class="modal" onclick="event.stopPropagation()">
-        <h3>Klub yaratildi</h3>
+        <h3>${esc(modal.title || 'Klub yaratildi')}</h3>
         <div class="club-code" style="font-size:20px">${esc(modal.code)}</div>
         <div class="msgbox" id="share-text">${esc(modal.text)}</div>
-        <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Yopish</button><button class="btn gold" onclick="copyText(modal.text,'Xabar nusxalandi')">Xabarni nusxalash</button></div>
+        <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Yopish</button><button class="btn gold" onclick="copyText(modal.text,'Xabar nusxalandi')">Xabarni nusxalash</button>
+        ${navigator.share ? `<button class="btn ghost" onclick="navigator.share({text: modal.text}).catch(()=>{})">Yuborish</button>` : ''}</div>
       </div></div>`;
   } else if (modal.type === 'edit') {
     const c = clubs[modal.code]; if (!c) { modal = null; el.innerHTML = ''; return; }
@@ -404,6 +432,7 @@ function renderModal() {
       <div class="overlay" onclick="closeModal()"><div class="modal" onclick="event.stopPropagation()">
         <h3>${esc(modal.code)}</h3>
         <div class="field"><label for="f-name">Klub nomi</label><input id="f-name" type="text" maxlength="40" value="${esc(c.name || '')}" /></div>
+        <div class="field"><label for="f-phone">Klub egasining telefon raqami</label><input id="f-phone" type="tel" inputmode="tel" maxlength="20" value="${esc(c.phone || '')}" placeholder="+998 90 123 45 67" /></div>
         <div class="row2">
           <div class="field"><label for="f-bc">Bilyard stollari soni</label><input id="f-bc" type="number" inputmode="numeric" value="${intIn(t.billiard, 0, 60, 0)}" /></div>
           <div class="field"><label for="f-tc">Tennis stollari soni</label><input id="f-tc" type="number" inputmode="numeric" value="${intIn(t.tennis, 0, 60, 0)}" /></div>
@@ -424,14 +453,26 @@ function render() {
   if (!auth) { renderLogin(); renderModal(); return; }
   if (!$('list')) renderMain();
   renderSummary(); renderList(); renderModal();
+  const on = $('offnote');
+  if (on) {
+    on.style.display = offlineMode ? 'block' : 'none';
+    if (offlineMode) { let t = ''; try { t = fmtDate(JSON.parse(localStorage.getItem(CACHE_KEY)).t); } catch (e) {} on.textContent = "Internet yo'q. Oxirgi saqlangan ro'yxat ko'rsatilmoqda (" + t + "). Bloklash va to'lov qo'shish uchun internet kerak."; }
+  }
 }
 
 // ---- Ishga tushirish ----
 (async function boot() {
   const rt = load(REFRESH_KEY);
   if (rt) {
-    try { await refreshAuth(rt); } catch (e) { auth = null; }
+    let netFail = false;
+    try { await refreshAuth(rt); } catch (e) { auth = null; netFail = (e instanceof TypeError) || !navigator.onLine; }
     if (auth) { try { await loadClubs(); } catch (e) { toast(e.message, true); } }
+    else if (netFail) {
+      try {
+        const c = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (c && c.clubs) { clubs = c.clubs; auth = { idToken: null, offline: true }; offlineMode = true; }
+      } catch (e) {}
+    }
   }
   render();
 })();
