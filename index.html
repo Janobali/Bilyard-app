@@ -247,6 +247,28 @@
 
 const STORAGE_KEY = 'billiard-club-state-v2';
 
+// Server vaqtiga moslangan soat: qurilmaning soati noto'g'ri bo'lsa ham hamma qurilmada vaqt bir xil hisoblanadi
+let clockOffset = 0;
+const CLOCK_KEY = 'billiard-clock-v1';
+function nowMs() { return Date.now() + clockOffset; }
+async function loadClockOffset() {
+  try { const r = await storageGet(CLOCK_KEY); if (r && r.value) { const v = parseInt(r.value, 10); if (!isNaN(v) && Math.abs(v) < 7 * 86400000) clockOffset = v; } } catch (e) {}
+}
+let clockSyncing = false;
+async function syncClock() {
+  if (!LICENSE_ENABLED || !license.code || clockSyncing) return;
+  clockSyncing = true;
+  try {
+    const t0 = Date.now();
+    const r = await fetch(liveBase() + '/clock.json', { method: 'PUT', body: JSON.stringify({ '.sv': 'timestamp' }) });
+    const t1 = Date.now();
+    if (!r.ok || t1 - t0 > 4000) return;
+    const sv = await r.json();
+    if (typeof sv !== 'number') return;
+    clockOffset = Math.round(sv - (t0 + t1) / 2);
+    try { await storageSet(CLOCK_KEY, String(clockOffset)); } catch (e) {}
+  } catch (e) {} finally { clockSyncing = false; }
+}
 const fmt = n => Math.round(n).toLocaleString('en-US').replace(/,/g, ' ') + " so'm";
 
 function formatDuration(ms) {
@@ -258,7 +280,7 @@ function formatDuration(ms) {
 }
 
 function uid() {
-  return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  return 'id-' + nowMs().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
 }
 
 // ---- State ----
@@ -424,7 +446,7 @@ function scheduleSave() {
 // ---- Table cost helpers ----
 function runningDelta(t) {
   if (t.status !== 'playing' || t.paused || !t.startTime) return 0;
-  const delta = Date.now() - t.startTime;
+  const delta = nowMs() - t.startTime;
   return Math.max(0, isNaN(delta) ? 0 : delta);
 }
 // Total combined duration across all tables (for the timer display / history)
@@ -453,19 +475,23 @@ function barTotal(t) {
 function findTable(id) { return state.tables.find(t => t.id === id); }
 // Ish kuni: ertalab 06:00 dan keyingi ertalab 06:00 gacha (kechasi 03-04 gacha ishlasa ham bitta kunga yoziladi)
 const DAY_CUTOFF_H = 6;
+// Hamma vaqt O'zbekiston vaqti (UTC+5) bo'yicha ko'rsatiladi va hisoblanadi, qurilmaning vaqt zonasi qanday bo'lishidan qat'i nazar
+const UZ_OFFSET_MS = 5 * 3600000;
+function uz(ts) { return new Date(ts + UZ_OFFSET_MS); }   // getUTC* metodlari O'zbekiston vaqtini beradi
+function p2(n) { return String(n).padStart(2, '0'); }
 function bizDay(ts) {
-  const d = new Date(ts - DAY_CUTOFF_H * 3600000);
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const d = uz(ts - DAY_CUTOFF_H * 3600000);
+  return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate());
 }
 function isSameDay(ts, ref) {
   return bizDay(ts) === bizDay(ref);
 }
 function isSameDayCalendar(ts, ref) {
-  const d1 = new Date(ts), d2 = new Date(ref);
-  return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
+  const d1 = uz(ts), d2 = uz(ref);
+  return d1.getUTCFullYear() === d2.getUTCFullYear() && d1.getUTCMonth() === d2.getUTCMonth() && d1.getUTCDate() === d2.getUTCDate();
 }
 function todayRecords() {
-  const now = Date.now();
+  const now = nowMs();
   return state.salesLog.filter(r => isSameDay(r.timestamp, now)).sort((a, b) => b.timestamp - a.timestamp);
 }
 function todayTotal() {
@@ -475,8 +501,8 @@ function allTimeTotal() {
   return state.salesLog.reduce((s, r) => s + r.total, 0);
 }
 function formatTime(ts) {
-  const d = new Date(ts);
-  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const d = uz(ts);
+  return p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes());
 }
 
 function renderReport() {
@@ -504,10 +530,10 @@ function renderReport() {
 
 function startTable(id) {
   const t = findTable(id);
-  t.status = 'playing'; t.startTime = Date.now();
+  t.status = 'playing'; t.startTime = nowMs();
   t.elapsedMs = 0; t.totalElapsedMs = 0; t.carriedCost = 0;
   t.barOrders = []; t.paused = false;
-  t.sessionStart = Date.now(); t.sessionEnd = null;
+  t.sessionStart = nowMs(); t.sessionEnd = null;
   persistAndRender();
 }
 function pauseTable(id) {
@@ -523,13 +549,13 @@ function resumeTable(id) {
   const t = findTable(id);
   if (t.status === 'playing' && t.paused) {
     // Resuming from pause — restart the timer from NOW
-    t.startTime = Date.now();
+    t.startTime = nowMs();
     t.paused = false;
     persistAndRender();
   } else if (t.status === 'unpaid') {
     // Resuming from stopped state — reset timer and go back to playing
     t.status = 'playing';
-    t.startTime = Date.now();
+    t.startTime = nowMs();
     t.paused = false;
     t.sessionEnd = null;
     persistAndRender();
@@ -540,13 +566,13 @@ function stopTable(id) {
   t.elapsedMs = currentSegmentElapsed(t);
   t.totalElapsedMs = currentElapsed(t);
   t.status = 'unpaid'; t.startTime = null; t.paused = false;
-  t.sessionEnd = Date.now();
+  t.sessionEnd = nowMs();
   persistAndRender();
 }
 function settleTable(id) {
   const t = findTable(id);
-  const timeCost = tableCost(t);
-  const barCost = barTotal(t);
+  const timeCost = Math.round(tableCost(t));   // aniq so'mga yaxlitlanadi, hamma qurilmada bir xil
+  const barCost = Math.round(barTotal(t));
   const total = timeCost + barCost;
   if (total > 0) {
     state.salesLog.push({
@@ -556,8 +582,8 @@ function settleTable(id) {
       group: t.group,
       timeCost, barCost, total,
       startedAt: t.sessionStart || null,
-      endedAt: t.sessionEnd || Date.now(),
-      timestamp: Date.now(),
+      endedAt: t.sessionEnd || nowMs(),
+      timestamp: nowMs(),
       barOrders: t.barOrders.slice(),
     });
     archiveEnqueue(state.salesLog[state.salesLog.length - 1]);
@@ -585,13 +611,13 @@ function moveTableTo(fromId, toId) {
 
   to.status = from.status;
   to.paused = from.paused || false;
-  to.startTime = (from.status === 'playing' && !to.paused) ? Date.now() : null;
+  to.startTime = (from.status === 'playing' && !to.paused) ? nowMs() : null;
   to.carriedCost = costSoFar;
   to.totalElapsedMs = totalDurationSoFar;
   to.elapsedMs = 0; // fresh pricing segment at the new table's rate
   to.barOrders = from.barOrders;
   to.sessionStart = from.sessionStart;
-  to.sessionEnd = from.status === 'unpaid' ? Date.now() : null;
+  to.sessionEnd = from.status === 'unpaid' ? nowMs() : null;
 
   from.status = 'free'; from.startTime = null; from.elapsedMs = 0; from.totalElapsedMs = 0; from.carriedCost = 0;
   from.barOrders = []; from.paused = false;
@@ -780,9 +806,9 @@ function tableCardHtml(t) {
       <div class="started-at" id="started-row-${t.id}">
         ${ui.editingStartId === t.id
           ? (() => {
-              const d = new Date(t.sessionStart);
-              const hh = String(d.getHours()).padStart(2, '0');
-              const mm = String(d.getMinutes()).padStart(2, '0');
+              const d = uz(t.sessionStart);
+              const hh = p2(d.getUTCHours());
+              const mm = p2(d.getUTCMinutes());
               return `<input type="time" id="start-input-${t.id}" value="${hh}:${mm}" /><button onclick="confirmStartTime('${t.id}')">OK</button>`;
             })()
           : `<button class="price-edit" onclick="editStartTime('${t.id}')">Boshlangan: ${formatTime(t.sessionStart)} · tuzatish</button>`}
@@ -817,11 +843,10 @@ function adjustStartTime(id, hhmm) {
   if (hh === undefined || mm === undefined || isNaN(hh) || isNaN(mm) || hh > 23 || mm > 59) return;
 
   // Pick the most recent past moment with this clock time (today, or yesterday if it's still ahead)
-  const now = Date.now();
-  const d = new Date(now);
-  d.setHours(hh, mm, 0, 0);
-  if (d.getTime() > now) d.setDate(d.getDate() - 1);
-  let newStart = d.getTime();
+  const now = nowMs();
+  const un = uz(now);
+  let newStart = Date.UTC(un.getUTCFullYear(), un.getUTCMonth(), un.getUTCDate(), hh, mm, 0, 0) - UZ_OFFSET_MS;
+  if (newStart > now) newStart -= 24 * 3600000;
   // Never go earlier than what makes sense before the original start by more than a day
   if (t.sessionStart - newStart > 24 * 3600000) newStart = t.sessionStart - 24 * 3600000;
 
@@ -937,10 +962,8 @@ function tableHistory(tableId) {
 }
 function formatDateTime(ts) {
   if (!ts) return '—';
-  const d = new Date(ts);
-  const day = String(d.getDate()).padStart(2, '0');
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  return `${day}.${month} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const d = uz(ts);
+  return `${p2(d.getUTCDate())}.${p2(d.getUTCMonth() + 1)} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`;
 }
 
 function renderModals() {
@@ -1085,7 +1108,7 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v45</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v47</p>
           <p style="color:var(--muted2); font-size:12px; margin:-4px 0 12px;">Nomi va soatlik narxini oʻzgartirish mumkin. Stollar sonini ilova egasi belgilaydi.</p>
           ${[...state.tables.filter(t => t.group === 'billiard'), ...state.tables.filter(t => t.group === 'tennis')].map(t => {
             return `
@@ -1216,7 +1239,7 @@ const LICENSE_DB_URL = 'https://bilyard-pro-default-rtdb.europe-west1.firebaseda
 const OWNER_CONTACT = "+998 90 222 23 30"; // <-- egasining telefon/Telegram'i (blok ekranida chiqadi)
 const LICENSE_KEY = 'billiard-license-v1';
 const LICENSE_ENABLED = LICENSE_DB_URL.length > 0;
-const LICENSE_GRACE_MS = 7 * 24 * 3600 * 1000;  // internet bo'lmasa, oxirgi muvaffaqiyatli tekshiruvdan 7 kun ishlaydi
+const LICENSE_GRACE_MS = 3 * 24 * 3600 * 1000;  // internet bo'lmasa, oxirgi muvaffaqiyatli tekshiruvdan 3 kun ishlaydi
 const LICENSE_RECHECK_MS = 10 * 60 * 1000;      // ochiq turgan ilova har 10 daqiqada qayta tekshiradi
 const LICENSE_WARN_DAYS = 7;                    // muddat tugashiga shuncha kun qolganda ogohlantirish
 
@@ -1230,7 +1253,7 @@ function newDeviceId() {
     crypto.getRandomValues(a);
     return 'd' + Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
   } catch (err) {
-    return 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+    return 'd' + Math.random().toString(36).slice(2, 12) + nowMs().toString(36);
   }
 }
 let licenseChecking = false;
@@ -1327,7 +1350,7 @@ function cleanCounts(obj, min, max) {
 async function verifyLicense() {
   if (!license.code) return { state: 'nocode' };
   const r = await fetchClub(license.code);
-  const now = Date.now();
+  const now = nowMs();
   let devError = false;
   if (r.ok) {
     const d = r.data;
@@ -1419,7 +1442,7 @@ function renderSubDays() {
   el.className = '';
   el.textContent = '';
   if (typeof license === 'undefined' || license.paidUntil === null || license.lastStatus !== 'active') return;
-  const days = Math.ceil((license.paidUntil - Date.now()) / 86400000);
+  const days = Math.ceil((license.paidUntil - nowMs()) / 86400000);
   if (days < 0) return;
   el.textContent = days === 0 ? 'Obuna: bugun tugaydi' : `Obuna: ${days} kun qoldi`;
   if (days <= 2) el.className = 'urgent';
@@ -1430,7 +1453,7 @@ function renderLicenseBanner() {
   const el = document.getElementById('license-banner');
   if (!el) return;
   if (license.paidUntil !== null && license.lastStatus === 'active') {
-    const days = Math.ceil((license.paidUntil - Date.now()) / 86400000);
+    const days = Math.ceil((license.paidUntil - nowMs()) / 86400000);
     if (days <= LICENSE_WARN_DAYS && days >= 0) {
       el.textContent = `Obuna muddati ${days <= 0 ? 'bugun' : days + ' kundan keyin'} tugaydi. To'lov uchun: ${OWNER_CONTACT}`;
       el.classList.toggle('urgent', days <= 2);
@@ -1452,6 +1475,7 @@ function applyLicense(res) {
     flushArchive();
     notesSync();
     liveStart();
+    syncClock();
     return;
   }
   liveStop();
@@ -1478,7 +1502,7 @@ async function recheckLicense(manual) {
   if (manual && btn) { btn.textContent = 'Tekshirilmoqda…'; btn.disabled = true; }
   try {
     const res = await verifyLicense();
-    licenseLastCheckAt = Date.now();
+    licenseLastCheckAt = nowMs();
     if (res.state === 'invalid') { license.code = null; license.lastStatus = null; await saveLicense(); }
     applyLicense(res);
   } finally {
@@ -1502,7 +1526,7 @@ async function submitLicenseCode() {
   licenseChecking = true;
   try {
     const res = await verifyLicense();
-    licenseLastCheckAt = Date.now();
+    licenseLastCheckAt = nowMs();
     if (res.state === 'invalid') { license.code = null; await saveLicense(); }
     applyLicense(res);
   } finally {
@@ -1521,7 +1545,8 @@ const MONTHS_UZ = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust'
 
 function archiveKeyOf(r) { return bizDay(r.timestamp) + '_' + String(r.id || r.timestamp).replace(/[^A-Za-z0-9_-]/g, ''); }
 function archiveValOf(r) {
-  return { t: r.timestamp, a: Math.round(r.total), n: String(r.tableName || '').slice(0, 24), g: r.group === 'tennis' ? 'tennis' : 'billiard',
+  const tcR = Math.round(r.timeCost || 0), bcR = Math.round(r.barCost || 0);
+  return { t: r.timestamp, a: (typeof r.timeCost === 'number' || typeof r.barCost === 'number') ? tcR + bcR : Math.round(r.total), n: String(r.tableName || '').slice(0, 24), g: r.group === 'tennis' ? 'tennis' : 'billiard',
            tc: Math.round(r.timeCost || 0), bc: Math.round(r.barCost || 0), s: r.startedAt || 0,
            ti: String(r.tableId || ''), bo: (Array.isArray(r.barOrders) && r.barOrders.length) ? r.barOrders.slice(0, 40) : null };
 }
@@ -1595,7 +1620,7 @@ function addNote() {
   const text = inp ? inp.value.trim() : '';
   if (!text) return;
   if (!Array.isArray(state.notes)) state.notes = [];
-  const nn = { id: uid(), text: text.slice(0, 300), ts: Date.now() };
+  const nn = { id: uid(), text: text.slice(0, 300), ts: nowMs() };
   state.notes.unshift(nn);
   noteEnqueue({ op: 'put', id: nn.id, v: { x: nn.text, t: nn.ts } });
   persistAndRender();
@@ -1708,7 +1733,7 @@ function notesModalHtml() {
 
 function openReport() {
   ui.reportOpen = true;
-  ui.report = { month: bizDay(Date.now()).slice(0, 7), status: 'loading', recs: [], openDay: null };
+  ui.report = { month: bizDay(nowMs()).slice(0, 7), status: 'loading', recs: [], openDay: null };
   render();
   loadReportMonth();
 }
@@ -1740,7 +1765,7 @@ async function loadReportMonth() {
   ui.report.recs = Object.keys(map).map(k => Object.assign({ k }, map[k]));
   ui.report.status = online ? 'ok' : 'offline';
   ui.report.pending = pending;
-  ui.report.at = Date.now();
+  ui.report.at = nowMs();
   if (ui.reportOpen) render();
 }
 function tableBreakdownHtml(list) {
@@ -1768,7 +1793,7 @@ function reportModalHtml() {
   for (const r of R.recs) {
     const day = r.k.slice(0, 10);
     (days[day] = days[day] || { sum: 0, list: [] });
-    days[day].sum += r.a; days[day].list.push(r);
+    days[day].sum += r.a; days[day].tc = (days[day].tc || 0) + (r.tc || 0); days[day].bc = (days[day].bc || 0) + (r.bc || 0); days[day].list.push(r);
     total += r.a; tc += r.tc || 0; bc += r.bc || 0;
   }
   const dayKeys = Object.keys(days).sort().reverse();
@@ -1780,7 +1805,7 @@ function reportModalHtml() {
     const d = days[dk];
     const open = R.openDay === dk;
     const [yy, mm, dd] = dk.split('-');
-    return `<div class="rp-day" onclick="toggleReportDay('${dk}')"><span>${dd}.${mm}</span><b>${fmt(d.sum)}</b></div>` +
+    return `<div class="rp-day" onclick="toggleReportDay('${dk}')"><span>${dd}.${mm}<div class="cnt">Stollar: ${fmt(d.tc || 0)} · Bar: ${fmt(d.bc || 0)}</div></span><b>${fmt(d.sum)}</b></div>` +
       (open ? tableBreakdownHtml(d.list) + d.list.sort((a, b) => a.t - b.t).map(r => `<div class="rp-rec"><span>${formatTime(r.t)}</span><span class="nm">${escapeHtml(r.n || '')}</span><span class="am">${fmt(r.a)}</span></div>`).join('') : '');
   }).join('');
   return `
@@ -1968,7 +1993,7 @@ function liveBumpSales() {
 async function salesPull() {
   if (!LICENSE_ENABLED || !license.code) return;
   try {
-    const startKey = bizDay(Date.now() - 2 * 86400000);
+    const startKey = bizDay(nowMs() - 2 * 86400000);
     const url = LICENSE_DB_URL.replace(/\/+$/, '') + '/clubs/' + encodeURIComponent(license.code) + '/archive.json?orderBy=' +
       encodeURIComponent('"$key"') + '&startAt=' + encodeURIComponent('"' + startKey + '"');
     const resp = await fetch(url, { cache: 'no-store' });
@@ -2010,7 +2035,8 @@ function exportData() {
 async function boot() {
   if (!LICENSE_ENABLED) { loadState(); return; }   // sinov rejimi: Firebase havolasi qo'yilmaguncha tekshiruvsiz ishlaydi
   await loadLicense();
-  const now = Date.now();
+  await loadClockOffset();
+  const now = nowMs();
   const freshOk = license.code && license.lastStatus === 'active' && license.lastOkAt
     && (now - license.lastOkAt) < LICENSE_GRACE_MS && now >= license.lastOkAt - 3600000;
   if (!freshOk) document.getElementById('license-layer').innerHTML = licCoverScreen();
@@ -2019,7 +2045,7 @@ async function boot() {
   else await recheckLicense(false);
   setInterval(() => recheckLicense(false), LICENSE_RECHECK_MS);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && Date.now() - licenseLastCheckAt > 60000) recheckLicense(false);
+    if (!document.hidden && nowMs() - licenseLastCheckAt > 60000) recheckLicense(false);
   });
   window.addEventListener('online', () => recheckLicense(false));
 }
