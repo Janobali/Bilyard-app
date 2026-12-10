@@ -1085,7 +1085,7 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v44</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v45</p>
           <p style="color:var(--muted2); font-size:12px; margin:-4px 0 12px;">Nomi va soatlik narxini oʻzgartirish mumkin. Stollar sonini ilova egasi belgilaydi.</p>
           ${[...state.tables.filter(t => t.group === 'billiard'), ...state.tables.filter(t => t.group === 'tennis')].map(t => {
             return `
@@ -1731,12 +1731,16 @@ async function loadReportMonth() {
     const srv = await fetchArchiveMonth(month);
     if (srv) { online = true; for (const k of Object.keys(srv)) if (srv[k] && typeof srv[k].a === 'number') map[k] = srv[k]; }
   }
-  // shu telefondagi va hali yuborilmagan yozuvlar ham qo'shiladi (takrorlanmaydi)
-  for (const r of state.salesLog) { const k = archiveKeyOf(r); if (k.startsWith(month) && !map[k]) map[k] = archiveValOf(r); }
-  try { await archiveLoadQ(); for (const it of archiveQ) if (it.k.startsWith(month) && !map[it.k]) map[it.k] = it.v; } catch (e) {}
+  // Internet bor bo'lsa hisobot FAQAT server arxividan olinadi (hamma qurilmada bir xil bo'lishi uchun).
+  // Hali yuborilmagan to'lovlar (navbat) qo'shiladi. Internet yo'q bo'lsa — shu telefondagi ma'lumot.
+  let pending = 0;
+  try { await archiveLoadQ(); pending = archiveQ.length; for (const it of archiveQ) if (it.k.startsWith(month) && !map[it.k]) map[it.k] = it.v; } catch (e) {}
+  if (!online) { for (const r of state.salesLog) { const k = archiveKeyOf(r); if (k.startsWith(month) && !map[k]) map[k] = archiveValOf(r); } }
   if (!ui.report || ui.report.month !== month) return;
   ui.report.recs = Object.keys(map).map(k => Object.assign({ k }, map[k]));
   ui.report.status = online ? 'ok' : 'offline';
+  ui.report.pending = pending;
+  ui.report.at = Date.now();
   if (ui.reportOpen) render();
 }
 function tableBreakdownHtml(list) {
@@ -1769,7 +1773,9 @@ function reportModalHtml() {
   }
   const dayKeys = Object.keys(days).sort().reverse();
   const note = R.status === 'loading' ? 'Yuklanmoqda…'
-    : R.status === 'offline' ? "Internet yo'q yoki server javob bermadi — faqat shu telefondagi ma'lumot ko'rsatilmoqda." : '';
+    : R.status === 'offline' ? "Internet yo'q yoki server javob bermadi — faqat shu telefondagi ma'lumot ko'rsatilmoqda. Internet kelgach yangilang."
+    : (R.pending ? `${R.pending} ta to'lov serverga yuborilmoqda. Yuborilgach hisobot hamma qurilmada bir xil bo'ladi.` : '');
+  const syncLine = (R.status === 'ok' && !R.pending && R.at) ? `Server bilan sinxron ✓ ${formatTime(R.at)}` : '';
   const dayRows = dayKeys.map(dk => {
     const d = days[dk];
     const open = R.openDay === dk;
@@ -1792,6 +1798,7 @@ function reportModalHtml() {
           <div class="sm">Stollardan: ${fmt(tc)} · Bardan: ${fmt(bc)}</div>
         </div>
         ${note ? `<p class="bar-empty">${note}</p>` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted2);margin:-4px 0 8px;"><span>${syncLine}</span><button class="price-edit" onclick="ui.report.status='loading';render();loadReportMonth()">yangilash</button></div>
         ${dayRows || (R.status === 'loading' ? '' : `<p class="bar-empty">Bu oyda to'lov yo'q.</p>`)}
         <p style="color:var(--muted2); font-size:11px; margin-top:12px;">Ish kuni ertalab 06:00 dan ertasi 06:00 gacha hisoblanadi. Arxiv serverda doimiy saqlanadi.</p>
       </div>
@@ -1978,6 +1985,7 @@ async function salesPull() {
       added++;
     }
     if (added) { state.salesLog.sort((a, b) => a.timestamp - b.timestamp); scheduleSaveLocalOnly(); render(); }
+    if (ui.reportOpen && ui.report && ui.report.status !== 'loading') loadReportMonth();   // ochiq hisobot yangi to'lovdan keyin o'zi yangilanadi
   } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) liveStop(); else liveStart(); });
