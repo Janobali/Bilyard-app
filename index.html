@@ -343,6 +343,18 @@ function sanitizeTable(saved, fallback) {
   return t;
 }
 
+// Stol identifikatori: tur + tartib raqami (billiard-1, billiard-2, tennis-1 ...). Bir klubning hamma qurilmalarida bir xil bo'ladi.
+function normalizeTableIds() {
+  const cnt = {}, map = {};
+  for (const t of state.tables) {
+    cnt[t.group] = (cnt[t.group] || 0) + 1;
+    const nid = t.group + '-' + cnt[t.group];
+    if (t.id !== nid) { map[t.id] = nid; t.id = nid; }
+  }
+  if (Object.keys(map).length) {
+    for (const r of state.salesLog) if (map[r.tableId]) r.tableId = map[r.tableId];
+  }
+}
 function makeTable(group, name, price) {
   return { id: uid(), group, name, price, status: 'free', startTime: null, elapsedMs: 0, totalElapsedMs: 0,
            carriedCost: 0, paused: false, barOrders: [], sessionStart: null, sessionEnd: null };
@@ -382,6 +394,7 @@ async function loadState() {
       state.barItems = clean.barItems;
       state.salesLog = clean.salesLog;
       state.notes = clean.notes;
+      normalizeTableIds();
     }
   } catch (err) {
     // no saved data yet, storage unavailable, corrupted data, or it didn't respond in time — start fresh
@@ -389,6 +402,7 @@ async function loadState() {
     ui.loaded = true;
     reconcileTables();
     render();
+    liveStart();
   }
 }
 
@@ -404,6 +418,7 @@ function scheduleSave() {
     }
     renderHeaderStatus();
   }, 150);
+  livePushSoon();
 }
 
 // ---- Table cost helpers ----
@@ -674,7 +689,7 @@ function reconcileTables() {
       }
     }
   }
-  if (changed) scheduleSave();
+  if (changed) { normalizeTableIds(); scheduleSave(); }
   return changed;
 }
 
@@ -1070,7 +1085,7 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v43</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v44</p>
           <p style="color:var(--muted2); font-size:12px; margin:-4px 0 12px;">Nomi va soatlik narxini oʻzgartirish mumkin. Stollar sonini ilova egasi belgilaydi.</p>
           ${[...state.tables.filter(t => t.group === 'billiard'), ...state.tables.filter(t => t.group === 'tennis')].map(t => {
             return `
@@ -1436,8 +1451,10 @@ function applyLicense(res) {
     if (reconcileTables()) render();
     flushArchive();
     notesSync();
+    liveStart();
     return;
   }
+  liveStop();
   const banner = document.getElementById('license-banner');
   if (banner) banner.classList.remove('show');
   if (res.state === 'deviceLimit') {
@@ -1505,7 +1522,8 @@ const MONTHS_UZ = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust'
 function archiveKeyOf(r) { return bizDay(r.timestamp) + '_' + String(r.id || r.timestamp).replace(/[^A-Za-z0-9_-]/g, ''); }
 function archiveValOf(r) {
   return { t: r.timestamp, a: Math.round(r.total), n: String(r.tableName || '').slice(0, 24), g: r.group === 'tennis' ? 'tennis' : 'billiard',
-           tc: Math.round(r.timeCost || 0), bc: Math.round(r.barCost || 0), s: r.startedAt || 0 };
+           tc: Math.round(r.timeCost || 0), bc: Math.round(r.barCost || 0), s: r.startedAt || 0,
+           ti: String(r.tableId || ''), bo: (Array.isArray(r.barOrders) && r.barOrders.length) ? r.barOrders.slice(0, 40) : null };
 }
 async function archiveLoadQ() {
   if (archiveQ) return;
@@ -1553,7 +1571,7 @@ async function flushArchive() {
         archiveQ.shift(); changed = true;
       } catch (e) { break; }
     }
-    if (changed) await archiveSaveQ();
+    if (changed) { await archiveSaveQ(); liveBumpSales(); }
   } finally { archiveFlushing = false; }
 }
 
@@ -1779,6 +1797,191 @@ function reportModalHtml() {
       </div>
     </div>`;
 }
+
+// ---- Jonli sinxronlash: bir klubning hamma qurilmalarida stollar, bar va to'lovlar bir xil ko'rinadi ----
+// Firebase: clubs/KOD/live/{tables/<id>, bar, salesVer}. Oqim (EventSource) orqali o'zgarish bo'lganda darhol keladi.
+const LIVE_META_KEY = 'billiard-live-meta-v1';
+let liveES = null, liveMirror = null, liveRetryTimer = null, livePollTimer = null;
+let liveLastJson = {}, liveU = {}, liveBarJson = null, liveBarU = 0, liveMetaLoaded = false;
+let livePushing = false, livePushAgain = false, livePushTimer = null, liveApplyTimer = null, liveSalesVerSeen = null, liveMetaTimer = null;
+
+function canon(v) {
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  return JSON.stringify(v === undefined ? null : v);
+}
+function cleanTableForSync(t) {
+  const fb = makeTable(t.group, 'Stol', 0); fb.id = t.id;
+  const c = sanitizeTable(t, fb);
+  return { id: c.id, group: c.group, name: c.name, price: c.price, status: c.status, startTime: c.startTime, elapsedMs: c.elapsedMs,
+           totalElapsedMs: c.totalElapsedMs, carriedCost: c.carriedCost, paused: c.paused, barOrders: c.barOrders,
+           sessionStart: c.sessionStart, sessionEnd: c.sessionEnd };
+}
+function tcanon(t) { return canon(cleanTableForSync(t)); }
+function barCanon(a) { return canon((a || []).map(i => ({ id: i.id, name: i.name, price: i.price }))); }
+function liveBase() { return LICENSE_DB_URL.replace(/\/+$/, '') + '/clubs/' + encodeURIComponent(license.code) + '/live'; }
+function liveOn() { return LICENSE_ENABLED && license.code && license.lastStatus === 'active' && ui.loaded; }
+function isBusy(t) { return t.status !== 'free' || (t.barOrders || []).length > 0; }
+
+async function liveLoadMeta() {
+  if (liveMetaLoaded) return;
+  liveMetaLoaded = true;
+  try {
+    const r = await storageGet(LIVE_META_KEY);
+    if (r && r.value) { const m = JSON.parse(r.value); if (m && m.code === license.code) { liveLastJson = m.lj || {}; liveU = m.u || {}; liveBarJson = m.bj || null; liveBarU = m.bu || 0; } }
+  } catch (e) {}
+}
+function liveSaveMetaSoon() {
+  clearTimeout(liveMetaTimer);
+  liveMetaTimer = setTimeout(async () => {
+    try { await storageSet(LIVE_META_KEY, JSON.stringify({ code: license.code, lj: liveLastJson, u: liveU, bj: liveBarJson, bu: liveBarU })); } catch (e) {}
+  }, 400);
+}
+
+async function liveStart() {
+  if (!liveOn() || liveES || livePollTimer || document.hidden) return;
+  await liveLoadMeta();
+  if (!liveOn() || liveES || livePollTimer) return;
+  liveMirror = null; liveSalesVerSeen = null;
+  const url = liveBase() + '.json';
+  if (typeof EventSource === 'undefined') { livePoll(); return; }
+  try {
+    const es = new EventSource(url);
+    liveES = es;
+    es.addEventListener('put', e => { try { const m = JSON.parse(e.data); livePut(m.path, m.data); } catch (x) {} });
+    es.addEventListener('patch', e => {
+      try { const m = JSON.parse(e.data); const base = (m.path || '/').replace(/\/$/, '');
+        for (const k of Object.keys(m.data || {})) livePut(base + '/' + k, m.data[k]); } catch (x) {}
+    });
+    es.onerror = () => { if (es.readyState === 2) { liveStop(); liveRetrySoon(); } };
+  } catch (e) { liveES = null; liveRetrySoon(); }
+}
+function liveStop() {
+  if (liveES) { try { liveES.close(); } catch (e) {} liveES = null; }
+  clearTimeout(livePollTimer); livePollTimer = null;
+  clearTimeout(liveRetryTimer); liveRetryTimer = null;
+  liveMirror = null;
+}
+function liveRetrySoon() { clearTimeout(liveRetryTimer); liveRetryTimer = setTimeout(() => { liveRetryTimer = null; liveStart(); }, 8000); }
+async function livePoll() {
+  if (!liveOn() || document.hidden) { livePollTimer = null; return; }
+  try { const r = await fetch(liveBase() + '.json', { cache: 'no-store' }); if (r.ok) livePut('/', await r.json()); } catch (e) {}
+  livePollTimer = setTimeout(livePoll, 8000);
+}
+function livePut(path, data) {
+  if (path === '/' || path === '' || path == null) liveMirror = (data && typeof data === 'object') ? data : {};
+  else {
+    if (!liveMirror) liveMirror = {};
+    const parts = path.split('/').filter(Boolean);
+    let o = liveMirror;
+    for (let i = 0; i < parts.length - 1; i++) { if (!o[parts[i]] || typeof o[parts[i]] !== 'object') o[parts[i]] = {}; o = o[parts[i]]; }
+    if (data === null || data === undefined) delete o[parts[parts.length - 1]]; else o[parts[parts.length - 1]] = data;
+  }
+  clearTimeout(liveApplyTimer);
+  liveApplyTimer = setTimeout(() => { liveApply(); livePush(); }, 40);
+}
+
+function liveApply() {
+  if (!liveMirror || !ui.loaded || !liveOn()) return;
+  let changed = false;
+  const tbl = (liveMirror.tables && typeof liveMirror.tables === 'object') ? liveMirror.tables : {};
+  for (let i = 0; i < state.tables.length; i++) {
+    const loc = state.tables[i], k = loc.id, r = tbl[k];
+    if (!r || typeof r !== 'object' || !r.v || typeof r.u !== 'number' || r.v.group !== loc.group) continue;
+    const known = liveU[k];
+    if (typeof known === 'number' && r.u <= known) continue;           // eskirgan yoki o'zimiz yozgan versiya
+    // bu qurilmadagi hali yuborilmagan (yoki yuborilayotgan) o'zgarish ustidan yozmaymiz
+    if (typeof liveLastJson[k] === 'string' && liveLastJson[k] !== tcanon(loc)) continue;
+    const fb = makeTable(loc.group, 'Stol', 0); fb.id = k;
+    const rem = sanitizeTable(Object.assign({}, r.v, { id: k }), fb);
+    // birinchi sinxronlashda: bu qurilmada band stol bo'lsa va serverda bo'sh bo'lsa, o'zimiznikini saqlaymiz
+    if (typeof known !== 'number' && isBusy(loc) && !isBusy(rem)) { liveU[k] = r.u; continue; }
+    liveU[k] = r.u;
+    if (tcanon(rem) === tcanon(loc)) { liveLastJson[k] = tcanon(loc); continue; }
+    state.tables[i] = rem; liveLastJson[k] = tcanon(rem); changed = true;
+  }
+  const bar = liveMirror.bar;
+  if (bar && typeof bar === 'object' && typeof bar.u === 'number' && bar.u > liveBarU) {
+    const rv = bar.v;
+    const arr = Array.isArray(rv) ? rv : (rv && typeof rv === 'object' ? Object.values(rv) : []);
+    const items = arr.filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && typeof x.price === 'number').map(x => ({ id: x.id, name: x.name, price: x.price }));
+    liveBarU = bar.u;
+    if (barCanon(items) !== barCanon(state.barItems)) { state.barItems = items; changed = true; }
+    liveBarJson = barCanon(state.barItems);
+  }
+  const sv = typeof liveMirror.salesVer === 'number' ? liveMirror.salesVer : 0;
+  if (sv !== liveSalesVerSeen) {
+    liveSalesVerSeen = sv;
+    salesPull();
+  }
+  liveSaveMetaSoon();
+  if (changed) { scheduleSaveLocalOnly(); render(); }
+}
+function scheduleSaveLocalOnly() { scheduleSave(); }
+
+function livePushSoon() {
+  if (!LICENSE_ENABLED) return;
+  clearTimeout(livePushTimer);
+  livePushTimer = setTimeout(livePush, 250);
+}
+async function livePush() {
+  if (!liveOn() || !liveMirror) return;          // serverdagi holatni olmasdan turib yozmaymiz
+  if (livePushing) { livePushAgain = true; return; }
+  livePushing = true;
+  try {
+    const base = liveBase();
+    for (const t of state.tables) {
+      const k = t.id, j = tcanon(t);
+      if (liveLastJson[k] === j) continue;
+      const resp = await fetch(base + '/tables/' + encodeURIComponent(k) + '.json', { method: 'PUT', body: JSON.stringify({ u: { '.sv': 'timestamp' }, v: cleanTableForSync(t) }) });
+      if (!resp.ok) throw new Error('push');
+      const out = await resp.json();
+      liveLastJson[k] = j; if (out && typeof out.u === 'number') liveU[k] = out.u;
+    }
+    const bj = barCanon(state.barItems);
+    if (bj !== liveBarJson) {
+      const resp = await fetch(base + '/bar.json', { method: 'PUT', body: JSON.stringify({ u: { '.sv': 'timestamp' }, v: state.barItems.map(i => ({ id: i.id, name: i.name, price: i.price })) }) });
+      if (!resp.ok) throw new Error('push');
+      const out = await resp.json();
+      liveBarJson = bj; if (out && typeof out.u === 'number') liveBarU = out.u;
+    }
+    liveSaveMetaSoon();
+  } catch (e) {
+    clearTimeout(livePushTimer); livePushTimer = setTimeout(livePush, 10000);   // aloqa yo'q — keyinroq qayta uriniladi
+  } finally {
+    livePushing = false;
+    if (livePushAgain) { livePushAgain = false; livePushSoon(); }
+  }
+}
+function liveBumpSales() {
+  if (!liveOn()) return;
+  fetch(liveBase() + '/salesVer.json', { method: 'PUT', body: JSON.stringify({ '.sv': 'timestamp' }) }).catch(() => {});
+}
+// Boshqa qurilmada yakunlangan to'lovlarni (oxirgi 3 kun) arxivdan olib, shu qurilma tarixiga qo'shadi
+async function salesPull() {
+  if (!LICENSE_ENABLED || !license.code) return;
+  try {
+    const startKey = bizDay(Date.now() - 2 * 86400000);
+    const url = LICENSE_DB_URL.replace(/\/+$/, '') + '/clubs/' + encodeURIComponent(license.code) + '/archive.json?orderBy=' +
+      encodeURIComponent('"$key"') + '&startAt=' + encodeURIComponent('"' + startKey + '"');
+    const resp = await fetch(url, { cache: 'no-store' });
+    if (!resp.ok) return;
+    const data = (await resp.json()) || {};
+    const have = new Set(state.salesLog.map(r => archiveKeyOf(r)));
+    let added = 0;
+    for (const k of Object.keys(data)) {
+      const v = data[k];
+      if (have.has(k) || !v || typeof v.a !== 'number' || typeof v.t !== 'number') continue;
+      state.salesLog.push({ id: k.slice(11), tableId: String(v.ti || ''), tableName: String(v.n || ''), group: v.g === 'tennis' ? 'tennis' : 'billiard',
+        timeCost: v.tc || 0, barCost: v.bc || 0, total: v.a, startedAt: v.s || null, endedAt: v.t, timestamp: v.t,
+        barOrders: Array.isArray(v.bo) ? v.bo.filter(o => o && typeof o.price === 'number' && typeof o.qty === 'number') : [] });
+      added++;
+    }
+    if (added) { state.salesLog.sort((a, b) => a.timestamp - b.timestamp); scheduleSaveLocalOnly(); render(); }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) liveStop(); else liveStart(); });
+window.addEventListener('online', () => { liveStop(); liveStart(); });
 
 function exportData() {
   try {
