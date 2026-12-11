@@ -226,6 +226,15 @@
   .lic-box label{ display:block; text-align:left; font-size:12px; color:var(--muted); margin-bottom:4px; }
   .lic-box input[type=number]{ letter-spacing:0; text-transform:none; }
 
+  .lic-box input.plain, .lic-box select.plain{ width:100%; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:12px; color:var(--cream); font-size:16px; letter-spacing:0; text-transform:none; text-align:left; font-family:inherit; margin-bottom:10px; }
+  .lic-box select.plain option{ color:#000; }
+  .ob-row{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .lic-info{ color:#9fd8a8; font-size:13px; margin-bottom:12px; }
+  .acct-box{ background:rgba(255,255,255,0.05); border-radius:10px; padding:12px; margin:0 0 12px; }
+  .acct-box label{ display:block; font-size:11px; color:var(--muted2); margin:6px 0 3px; }
+  .acct-box input{ background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:9px 10px; color:var(--cream); font-size:16px; font-family:inherit; min-width:0; box-sizing:border-box; }
+  .acct-mail{ font-size:12px; color:var(--brass); word-break:break-all; }
+  .acct-msg{ font-size:12px; min-height:16px; margin:6px 0; }
   .lang-sw{ display:flex; gap:6px; justify-content:center; margin:0 0 14px; flex-wrap:wrap; }
   .lang-sw button{ background:rgba(255,255,255,0.08); color:var(--cream); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:6px 10px; font-size:12px; font-family:inherit; cursor:pointer; }
   .lang-sw button.on{ background:var(--brass); color:#000; border-color:var(--brass); font-weight:600; }
@@ -417,6 +426,50 @@ const I18N_D = [
   ["Stollar bo'yicha", 'По столам', 'By table'], ['Shundan bar', 'Из них бар', 'of which bar'], ["Barcha to'lovlar", 'Все оплаты', 'All payments'],
   ['Yuklab olishda xatolik yuz berdi.', 'Не удалось скачать.', 'Download failed.'],
   ['Til', 'Язык', 'Language'],
+  ['Bu email bilan hisob allaqachon bor. Kirish tugmasini bosing.', 'Аккаунт с этим email уже существует. Нажмите «Войти».', 'An account with this email already exists. Tap Sign in.'],
+  ["Email yoki parol noto'g'ri.", 'Неверный email или пароль.', 'Wrong email or password.'],
+  ["Parol kamida 6 ta belgidan iborat bo'lsin.", 'Пароль должен содержать не менее 6 символов.', 'Password must be at least 6 characters.'],
+  ["Email noto'g'ri yozilgan.", 'Email указан неверно.', 'The email looks invalid.'],
+  ["Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring.", 'Слишком много попыток. Повторите позже.', 'Too many attempts. Please try again later.'],
+  ["Bu hisob o'chirib qo'yilgan.", 'Этот аккаунт отключён.', 'This account has been disabled.'],
+  ["Internetga ulanib bo'lmadi. Qayta urinib ko'ring.", 'Нет подключения к интернету. Повторите попытку.', 'Could not connect to the internet. Please try again.'],
+  ["Xatolik yuz berdi. Qayta urinib ko'ring.", 'Произошла ошибка. Повторите попытку.', 'Something went wrong. Please try again.'],
+  ["Ro'yxatdan o'tish", 'Регистрация', 'Sign up'],
+  ['Parolni tiklash', 'Восстановление пароля', 'Reset password'],
+  ["14 kun bepul sinab ko'ring. Karta kerak emas.", 'Попробуйте бесплатно 14 дней. Карта не нужна.', 'Try it free for 14 days. No card needed.'],
+  ["Emailingizni yozing, parolni tiklash havolasini yuboramiz.", 'Введите email — мы отправим ссылку для восстановления пароля.', 'Enter your email and we will send you a password reset link.'],
+  ['Email va parolingizni kiriting.', 'Введите email и пароль.', 'Enter your email and password.'],
+  ['Havola yuborish', 'Отправить ссылку', 'Send link'],
+  ['Parolni unutdim', 'Забыли пароль', 'Forgot password'],
+  ['Hisobim bor — Kirish', 'У меня есть аккаунт — Войти', 'I have an account — Sign in'],
+  ['Klub kodim bor', 'У меня есть код клуба', 'I have a club code'],
+  ['Email bilan kirish', 'Войти по email', 'Sign in with email'],
+  ['Email', 'Email', 'Email'], ['Parol', 'Пароль', 'Password'],
+  ['Parolni kiriting.', 'Введите пароль.', 'Enter your password.'],
+  ["Havola emailingizga yuborildi. Pochtangizni (Spam papkasini ham) tekshiring.", 'Ссылка отправлена на ваш email. Проверьте почту (и папку «Спам»).', 'The link was sent to your email. Check your inbox (and Spam folder).'],
+  ['Klubingizni sozlang', 'Настройте ваш клуб', 'Set up your club'],
+  ["Buni keyin sozlamalardan o'zgartirish mumkin.", 'Это можно изменить позже в настройках.', 'You can change this later in settings.'],
+  ['Klub nomi', 'Название клуба', 'Club name'],
+  ['Telefon raqamingiz', 'Ваш номер телефона', 'Your phone number'],
+  ['Bilyard stollari soni', 'Количество бильярдных столов', 'Number of billiard tables'],
+  ['Tennis stollari soni', 'Количество теннисных столов', 'Number of tennis tables'],
+  ['Bilyard narxi (soatiga)', 'Цена бильярда (за час)', 'Billiard price (per hour)'],
+  ['Tennis narxi (soatiga)', 'Цена тенниса (за час)', 'Tennis price (per hour)'],
+  ['Valyuta', 'Валюта', 'Currency'], ['Vaqt zonasi', 'Часовой пояс', 'Time zone'],
+  ['Klubni yaratish', 'Создать клуб', 'Create club'],
+  ['Boshqa hisob bilan kirish', 'Войти с другим аккаунтом', 'Sign in with another account'],
+  ['Klub nomini kiriting.', 'Введите название клуба.', 'Enter the club name.'],
+  ['Telefon raqamini kiriting.', 'Введите номер телефона.', 'Enter your phone number.'],
+  ['Kamida bitta stol kiriting.', 'Укажите хотя бы один стол.', 'Enter at least one table.'],
+  ['Stol narxini kiriting.', 'Укажите цену стола.', 'Enter the table price.'],
+  ["Telefoningiz sana va vaqti noto'g'ri bo'lishi mumkin. Sana va vaqtni to'g'rilab, qayta urinib ko'ring.", 'Возможно, на телефоне неверные дата и время. Исправьте их и повторите.', 'Your phone date and time may be wrong. Fix them and try again.'],
+  ["Klubni yaratib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.", 'Не удалось создать клуб. Проверьте интернет и повторите.', 'Could not create the club. Check your internet and try again.'],
+  ['Saqlash', 'Сохранить', 'Save'], ['Saqlandi ✓', 'Сохранено ✓', 'Saved ✓'],
+  ["Saqlab bo'lmadi. Qayta urinib ko'ring.", 'Не удалось сохранить. Повторите попытку.', 'Could not save. Please try again.'],
+  ['Hisobdan chiqish', 'Выйти из аккаунта', 'Sign out'],
+  ['Rostdan chiqasizmi? Ha', 'Точно выйти? Да', 'Really sign out? Yes'],
+  ["Yuborilmagan to'lovlar bor. Internetni yoqib, birozdan keyin qayta urinib ko'ring.", 'Есть неотправленные оплаты. Включите интернет и повторите позже.', 'There are unsent payments. Turn on the internet and try again shortly.'],
+  ["Nomi va soatlik narxini o'zgartirish mumkin.", 'Можно менять название и цену за час.', 'You can change the name and hourly price.'],
 ];
 const I18N_P = [
   [/^(\d+) \/ (\d+) stol band$/, (m, l) => l === 'ru' ? `${m[1]} / ${m[2]} столов занято` : `${m[1]} / ${m[2]} tables busy`],
@@ -1330,10 +1383,11 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v49</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v50</p>
           <p style="color:var(--muted2); font-size:11px; margin:-4px 0 8px;">${curCode()} · ${escapeHtml(tzName())}</p>
           ${langSwitchHtml()}
-          <p style="color:var(--muted2); font-size:12px; margin:-4px 0 12px;">Nomi va soatlik narxini oʻzgartirish mumkin. Stollar sonini ilova egasi belgilaydi.</p>
+          ${isOwnerClub() ? accountSettingsHtml() : ''}
+          <p style="color:var(--muted2); font-size:12px; margin:-4px 0 12px;">${isOwnerClub() ? 'Nomi va soatlik narxini oʻzgartirish mumkin.' : 'Nomi va soatlik narxini oʻzgartirish mumkin. Stollar sonini ilova egasi belgilaydi.'}</p>
           ${[...state.tables.filter(t => t.group === 'billiard'), ...state.tables.filter(t => t.group === 'tennis')].map(t => {
             return `
             <div class="set-row">
@@ -1469,7 +1523,7 @@ const LICENSE_WARN_DAYS = 7;                    // muddat tugashiga shuncha kun 
 
 const DEVICE_KEY = 'billiard-device-v1';
 let deviceId = null;   // shu qurilmaning tasodifiy identifikatori (kodni bitta qurilmaga bog'lash uchun)
-let license = { code: null, name: '', paidUntil: null, lastOkAt: null, lastStatus: null, tablesCfg: null, pricesCfg: null, cur: 'UZS', tz: 'Asia/Tashkent' };
+let license = { code: null, name: '', paidUntil: null, lastOkAt: null, lastStatus: null, tablesCfg: null, pricesCfg: null, cur: 'UZS', tz: 'Asia/Tashkent', owner: null };
 
 function newDeviceId() {
   try {
@@ -1497,6 +1551,7 @@ async function loadLicense() {
         license.tablesCfg = (s.tablesCfg && typeof s.tablesCfg === 'object') ? s.tablesCfg : null;
         license.pricesCfg = (s.pricesCfg && typeof s.pricesCfg === 'object') ? s.pricesCfg : null;
         license.cur = CURRENCIES[s.cur] ? s.cur : 'UZS';
+        license.owner = typeof s.owner === 'string' ? s.owner : null;
         license.tz = (typeof s.tz === 'string' && validTz(s.tz)) ? s.tz : 'Asia/Tashkent';
       }
     }
@@ -1586,6 +1641,7 @@ async function verifyLicense() {
     license.tablesCfg = cleanCounts(d.tables, 0, 60);
     license.pricesCfg = cleanCounts(d.prices, 0, 100000000);
     license.cur = CURRENCIES[d.cur] ? d.cur : 'UZS';
+    license.owner = typeof d.owner === 'string' ? d.owner : null;
     license.tz = (typeof d.tz === 'string' && validTz(d.tz)) ? d.tz : 'Asia/Tashkent';
     let st = 'blocked';                       // faqat status aynan "active" bo'lsa ochiladi
     if (d.status === 'active') st = 'active';
@@ -1621,6 +1677,7 @@ function licCodeScreen(errorText) {
       <input id="lic-code" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="KLUB-XXXX"
              onkeydown="if(event.key==='Enter')submitLicenseCode()" />
       <button class="lic-btn" id="lic-submit" onclick="submitLicenseCode()">Kirish</button>
+      <button class="lic-link" onclick="showCodeEntry=false;applyLicense({state:'nocode'})">Email bilan kirish</button>
     </div></div>`;
 }
 function licBlockedScreen() {
@@ -1657,7 +1714,7 @@ function licDeviceScreen() {
 }
 async function changeLicenseCode() {
   license.code = null; license.name = ''; license.lastOkAt = null; license.lastStatus = null;
-  license.paidUntil = null; license.tablesCfg = null; license.pricesCfg = null; license.cur = 'UZS'; license.tz = 'Asia/Tashkent';
+  license.paidUntil = null; license.tablesCfg = null; license.pricesCfg = null; license.cur = 'UZS'; license.tz = 'Asia/Tashkent'; license.owner = null;
   await saveLicense();
   applyLicense({ state: 'nocode' });
 }
@@ -1718,10 +1775,12 @@ function applyLicense(res) {
     layer.innerHTML = licBlockedScreen();
   } else if (res.state === 'offline') {
     layer.innerHTML = licOfflineScreen();
-  } else {
+  } else if (res.state === 'invalid' || showCodeEntry) {
     layer.innerHTML = licCodeScreen(res.state === 'invalid' ? "Bunday kod topilmadi. Tekshirib, qayta kiriting." : '');
     const inp = document.getElementById('lic-code');
     if (inp) setTimeout(() => inp.focus(), 50);
+  } else {
+    authFlowStart();
   }
 }
 
@@ -1763,6 +1822,299 @@ async function submitLicenseCode() {
   } finally {
     licenseChecking = false;
   }
+}
+
+
+// =====================================================================
+//  HISOB (email + parol): klub egasi o'zi ro'yxatdan o'tadi, klub o'zi yaratiladi
+//  Klub ma'lumoti avvalgidek clubs/KOD ostida turadi (hamma sinxronlash kodi o'zgarmagan).
+//  Hisob esa faqat "shu klub egasi" ekanini isbotlaydi va yangi qurilmada kodni qaytarib beradi.
+// =====================================================================
+const FB_API_KEY = 'AIzaSyCNmmb43jKVwFPBV2nHG01xInXqV1YMkus';
+const AUTH_BASE = 'https://identitytoolkit.googleapis.com/v1';
+const TOKEN_BASE = 'https://securetoken.googleapis.com/v1';
+const AUTH_KEY = 'ph-auth-v1';
+const TRIAL_DAYS = 14;
+let acct = { uid: null, email: null, refresh: null, idToken: null, exp: 0 };
+let authMode = 'signin', authEmail = '', showCodeEntry = false, acctBusy = false, signOutAsk = false;
+
+async function loadAuth() {
+  try {
+    const r = await storageGet(AUTH_KEY);
+    if (r && r.value) { const s = JSON.parse(r.value); if (s && s.uid && s.refresh) { acct.uid = s.uid; acct.email = s.email || ''; acct.refresh = s.refresh; } }
+  } catch (e) {}
+}
+async function saveAuth() {
+  try { await storageSet(AUTH_KEY, JSON.stringify({ uid: acct.uid, email: acct.email, refresh: acct.refresh })); } catch (e) {}
+}
+async function authPost(base, path, body) {
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 15000);
+  try {
+    const r = await fetch(base + path + '?key=' + FB_API_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const m = String((j.error && j.error.message) || 'ERROR'); const e = new Error(m); e.code = m; throw e; }
+    return j;
+  } catch (e) {
+    if (e && e.code) throw e;
+    const ne = new Error('NETWORK'); ne.code = 'NETWORK'; throw ne;
+  } finally { clearTimeout(timer); }
+}
+function authErrText(e) {
+  const c = String((e && e.code) || '');
+  if (c.startsWith('EMAIL_EXISTS')) return "Bu email bilan hisob allaqachon bor. Kirish tugmasini bosing.";
+  if (c.startsWith('INVALID_LOGIN_CREDENTIALS') || c.startsWith('INVALID_PASSWORD') || c.startsWith('EMAIL_NOT_FOUND')) return "Email yoki parol noto'g'ri.";
+  if (c.startsWith('WEAK_PASSWORD')) return "Parol kamida 6 ta belgidan iborat bo'lsin.";
+  if (c.startsWith('INVALID_EMAIL') || c.startsWith('MISSING_EMAIL')) return "Email noto'g'ri yozilgan.";
+  if (c.startsWith('TOO_MANY_ATTEMPTS')) return "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring.";
+  if (c.startsWith('USER_DISABLED')) return "Bu hisob o'chirib qo'yilgan.";
+  if (c === 'NETWORK') return "Internetga ulanib bo'lmadi. Qayta urinib ko'ring.";
+  return "Xatolik yuz berdi. Qayta urinib ko'ring.";
+}
+function setSession(j) {
+  acct.uid = j.localId || j.user_id || acct.uid;
+  acct.idToken = j.idToken || j.id_token;
+  acct.refresh = j.refreshToken || j.refresh_token || acct.refresh;
+  acct.exp = Date.now() + (parseInt(j.expiresIn || j.expires_in || '3600', 10) - 120) * 1000;
+}
+async function getIdToken() {
+  if (acct.idToken && Date.now() < acct.exp) return acct.idToken;
+  if (!acct.refresh) throw Object.assign(new Error('NOAUTH'), { code: 'NOAUTH' });
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 15000);
+  try {
+    const r = await fetch(TOKEN_BASE + '/token?key=' + FB_API_KEY, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(acct.refresh), signal: ctrl ? ctrl.signal : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const m = String((j.error && j.error.message) || 'ERROR'); throw Object.assign(new Error(m), { code: m.startsWith('TOKEN_EXPIRED') || m.startsWith('USER_NOT_FOUND') || m.startsWith('USER_DISABLED') || m.startsWith('INVALID_REFRESH_TOKEN') ? 'NOAUTH' : m }); }
+    setSession(j); await saveAuth();
+    return acct.idToken;
+  } catch (e) {
+    if (e && e.code) throw e;
+    throw Object.assign(new Error('NETWORK'), { code: 'NETWORK' });
+  } finally { clearTimeout(timer); }
+}
+function dbUrl(path, token) { return LICENSE_DB_URL.replace(/\/+$/, '') + path + '.json' + (token ? '?auth=' + encodeURIComponent(token) : ''); }
+async function dbPutAuth(path, val) {
+  const tok = await getIdToken();
+  const r = await fetch(dbUrl(path, tok), { method: 'PUT', body: JSON.stringify(val) });
+  if (!r.ok) throw Object.assign(new Error('DB' + r.status), { code: 'DB' + r.status });
+  return true;
+}
+
+// ---- Ekranlar ----
+function authScreen(mode, msg, info) {
+  const email = escapeHtml(authEmail);
+  const title = mode === 'signup' ? "Ro'yxatdan o'tish" : mode === 'reset' ? 'Parolni tiklash' : 'Kirish';
+  const sub = mode === 'signup' ? `${TRIAL_DAYS} kun bepul sinab ko'ring. Karta kerak emas.`
+    : mode === 'reset' ? "Emailingizni yozing, parolni tiklash havolasini yuboramiz."
+    : 'Email va parolingizni kiriting.';
+  const btn = mode === 'signup' ? "Ro'yxatdan o'tish" : mode === 'reset' ? 'Havola yuborish' : 'Kirish';
+  return `
+    <div class="lic-overlay"><div class="lic-box">
+      ${langSwitchHtml()}
+      <h2>${title}</h2>
+      <p>${sub}</p>
+      ${msg ? `<div class="lic-error">${escapeHtml(msg)}</div>` : ''}
+      ${info ? `<div class="lic-info">${escapeHtml(info)}</div>` : ''}
+      <input id="au-email" class="plain" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="Email" value="${email}" onkeydown="if(event.key==='Enter')authSubmit()" />
+      ${mode === 'reset' ? '' : `<input id="au-pass" class="plain" type="password" autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}" placeholder="Parol" onkeydown="if(event.key==='Enter')authSubmit()" />`}
+      <button class="lic-btn" id="au-btn" onclick="authSubmit()">${btn}</button>
+      ${mode === 'signin' ? `<button class="lic-link" onclick="authGo('reset')">Parolni unutdim</button>
+        <button class="lic-link" onclick="authGo('signup')">Ro'yxatdan o'tish</button>` : ''}
+      ${mode !== 'signin' ? `<button class="lic-link" onclick="authGo('signin')">Hisobim bor — Kirish</button>` : ''}
+      <button class="lic-link" onclick="showCodeEntry=true;applyLicense({state:'nocode'})">Klub kodim bor</button>
+    </div></div>`;
+}
+function showAuth(mode, msg, info) {
+  authMode = mode;
+  const layer = document.getElementById('license-layer');
+  if (!layer) return;
+  layer.innerHTML = authScreen(mode, msg, info);
+  const i = document.getElementById(mode === 'reset' || authEmail ? 'au-pass' : 'au-email') || document.getElementById('au-email');
+  if (i) setTimeout(() => i.focus(), 50);
+}
+function authGo(mode) {
+  const e = document.getElementById('au-email'); if (e) authEmail = e.value.trim();
+  showAuth(mode);
+}
+async function authSubmit() {
+  if (acctBusy) return;
+  const eEl = document.getElementById('au-email'), pEl = document.getElementById('au-pass');
+  const email = eEl ? eEl.value.trim() : '', pass = pEl ? pEl.value : '';
+  authEmail = email;
+  if (!/^\S+@\S+\.\S+$/.test(email)) { showAuth(authMode, "Email noto'g'ri yozilgan."); return; }
+  if (authMode !== 'reset' && !pass) { showAuth(authMode, 'Parolni kiriting.'); return; }
+  if (authMode === 'signup' && pass.length < 6) { showAuth(authMode, "Parol kamida 6 ta belgidan iborat bo'lsin."); return; }
+  acctBusy = true;
+  const btn = document.getElementById('au-btn'); if (btn) { btn.disabled = true; btn.textContent = 'Tekshirilmoqda…'; }
+  try {
+    if (authMode === 'reset') {
+      await authPost(AUTH_BASE, '/accounts:sendOobCode', { requestType: 'PASSWORD_RESET', email });
+      showAuth('signin', '', "Havola emailingizga yuborildi. Pochtangizni (Spam papkasini ham) tekshiring.");
+      return;
+    }
+    const j = await authPost(AUTH_BASE, authMode === 'signup' ? '/accounts:signUp' : '/accounts:signInWithPassword', { email, password: pass, returnSecureToken: true });
+    acct.email = email; setSession(j); await saveAuth();
+    acctBusy = false;
+    await resumeAccount();
+  } catch (e) {
+    showAuth(authMode === 'reset' ? 'reset' : authMode, authErrText(e));
+  } finally { acctBusy = false; }
+}
+// Hisob bor: shu hisobga tegishli klubni topamiz; yo'q bo'lsa — klub yaratish ekrani
+async function resumeAccount() {
+  const layer = document.getElementById('license-layer');
+  if (layer) layer.innerHTML = licCoverScreen();
+  try {
+    const tok = await getIdToken();
+    const r = await fetch(dbUrl('/owners/' + encodeURIComponent(acct.uid), tok), { cache: 'no-store' });
+    if (!r.ok) throw new Error('db');
+    const map = (await r.json()) || {};
+    for (const code of Object.keys(map)) {
+      const c = await fetchClub(code);
+      if (c.ok && c.data && typeof c.data === 'object' && c.data.status && c.data.owner === acct.uid) {
+        license.code = code; license.lastOkAt = null; license.lastStatus = null; license.paidUntil = null; license.name = '';
+        await recheckLicense(false);
+        return;
+      }
+    }
+    showOnboard();
+  } catch (e) {
+    if (e && e.code === 'NOAUTH') { acct = { uid: null, email: null, refresh: null, idToken: null, exp: 0 }; await saveAuth(); showAuth('signin'); return; }
+    if (layer) layer.innerHTML = licOfflineScreen();
+  }
+}
+function guessCurrency(tz) {
+  const m = { 'Asia/Tashkent': 'UZS', 'Asia/Samarkand': 'UZS', 'Asia/Almaty': 'KZT', 'Asia/Aqtobe': 'KZT', 'Asia/Aqtau': 'KZT', 'Asia/Oral': 'KZT', 'Asia/Bishkek': 'KGS', 'Europe/Istanbul': 'TRY' };
+  if (m[tz]) return m[tz];
+  if (/^Europe\/(Moscow|Samara|Kaliningrad|Volgograd|Kirov|Saratov|Ulyanovsk|Astrakhan)$/.test(tz) || /^Asia\/(Yekaterinburg|Omsk|Novosibirsk|Krasnoyarsk|Irkutsk|Yakutsk|Vladivostok|Magadan|Kamchatka)$/.test(tz)) return 'RUB';
+  if (/^Europe\//.test(tz)) return 'EUR';
+  return 'USD';
+}
+function deviceTz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Tashkent'; } catch (e) { return 'Asia/Tashkent'; } }
+function tzOptionsHtml(sel) {
+  let list = [];
+  try { if (Intl.supportedValuesOf) list = Intl.supportedValuesOf('timeZone'); } catch (e) {}
+  if (!list.length) list = ['Asia/Tashkent', 'Asia/Almaty', 'Asia/Bishkek', 'Europe/Moscow', 'Europe/Istanbul', 'Asia/Dubai', 'Europe/Berlin', 'Europe/London', 'America/New_York'];
+  if (!list.includes(sel)) list = [sel].concat(list);
+  return list.map(z => `<option value="${z}"${z === sel ? ' selected' : ''}>${z.replace(/_/g, ' ')}</option>`).join('');
+}
+function curOptionsHtml(sel) {
+  return Object.keys(CURRENCIES).map(c => `<option value="${c}"${c === sel ? ' selected' : ''}>${c}${CURRENCIES[c].sym ? ' ' + CURRENCIES[c].sym : ''}</option>`).join('');
+}
+function showOnboard(msg, keep) {
+  const layer = document.getElementById('license-layer'); if (!layer) return;
+  const tz = deviceTz(), cur = guessCurrency(tz);
+  const k = keep || {};
+  layer.innerHTML = `
+    <div class="lic-overlay"><div class="lic-box">
+      <h2>Klubingizni sozlang</h2>
+      <p>Buni keyin sozlamalardan o'zgartirish mumkin.</p>
+      ${msg ? `<div class="lic-error">${escapeHtml(msg)}</div>` : ''}
+      <label for="ob-name">Klub nomi</label><input id="ob-name" class="plain" type="text" maxlength="40" value="${escapeHtml(k.name || '')}" />
+      <label for="ob-phone">Telefon raqamingiz</label><input id="ob-phone" class="plain" type="tel" inputmode="tel" maxlength="20" placeholder="+998 90 123 45 67" value="${escapeHtml(k.phone || '')}" />
+      <div class="ob-row"><div><label for="ob-bc">Bilyard stollari soni</label><input id="ob-bc" class="plain" type="number" inputmode="numeric" min="0" max="60" value="${k.bc != null ? k.bc : 4}" /></div>
+      <div><label for="ob-bp">Bilyard narxi (soatiga)</label><input id="ob-bp" class="plain" type="number" step="any" inputmode="decimal" value="${k.bp || ''}" /></div></div>
+      <div class="ob-row"><div><label for="ob-tc">Tennis stollari soni</label><input id="ob-tc" class="plain" type="number" inputmode="numeric" min="0" max="60" value="${k.tc != null ? k.tc : 0}" /></div>
+      <div><label for="ob-tp">Tennis narxi (soatiga)</label><input id="ob-tp" class="plain" type="number" step="any" inputmode="decimal" value="${k.tp || ''}" /></div></div>
+      <div class="ob-row"><div><label for="ob-cur">Valyuta</label><select id="ob-cur" class="plain">${curOptionsHtml(k.cur || cur)}</select></div>
+      <div><label for="ob-tz">Vaqt zonasi</label><select id="ob-tz" class="plain">${tzOptionsHtml(k.tz || tz)}</select></div></div>
+      <button class="lic-btn" id="ob-btn" onclick="submitOnboard()">Klubni yaratish</button>
+      <button class="lic-link" onclick="signOutAccount(true)">Boshqa hisob bilan kirish</button>
+    </div></div>`;
+}
+function genClubCode() {
+  const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = '';
+  try { const a = new Uint8Array(6); crypto.getRandomValues(a); for (const b of a) s += ch[b % ch.length]; } catch (e) { for (let i = 0; i < 6; i++) s += ch[Math.floor(Math.random() * ch.length)]; }
+  return 'PH-' + s;
+}
+async function submitOnboard() {
+  if (acctBusy) return;
+  const v = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+  const k = { name: v('ob-name').trim(), phone: v('ob-phone').trim(), bc: parseInt(v('ob-bc'), 10) || 0, tc: parseInt(v('ob-tc'), 10) || 0,
+              bp: v('ob-bp'), tp: v('ob-tp'), cur: v('ob-cur'), tz: v('ob-tz') };
+  const err = m => showOnboard(m, k);
+  if (!k.name) return err('Klub nomini kiriting.');
+  if (k.phone.replace(/\D/g, '').length < 7) return err('Telefon raqamini kiriting.');
+  k.bc = Math.max(0, Math.min(60, k.bc)); k.tc = Math.max(0, Math.min(60, k.tc));
+  if (k.bc + k.tc === 0) return err('Kamida bitta stol kiriting.');
+  const bp = Number(k.bp), tp = Number(k.tp);
+  if ((k.bc > 0 && !(bp > 0)) || (k.tc > 0 && !(tp > 0))) return err('Stol narxini kiriting.');
+  if (!CURRENCIES[k.cur] || !validTz(k.tz)) return err('Xatolik yuz berdi. Qayta urinib ko\'ring.');
+  acctBusy = true;
+  const btn = document.getElementById('ob-btn'); if (btn) { btn.disabled = true; btn.textContent = 'Tekshirilmoqda…'; }
+  try {
+    let code = null;
+    for (let i = 0; i < 6 && !code; i++) { const c = genClubCode(); const g = await fetchClub(c); if (!g.ok) throw new Error('net'); if (g.data === null) code = c; }
+    if (!code) throw new Error('code');
+    const dec = CURRENCIES[k.cur].dec, f = Math.pow(10, dec), rp = x => Math.round(x * f) / f;
+    const rec = { name: k.name.slice(0, 40), phone: k.phone.slice(0, 20), status: 'active', paidUntil: Date.now() + TRIAL_DAYS * 86400000, maxDevices: 5,
+                  tables: { billiard: k.bc, tennis: k.tc }, prices: { billiard: k.bc > 0 ? rp(bp) : 0, tennis: k.tc > 0 ? rp(tp) : 0 },
+                  cur: k.cur, tz: k.tz, owner: acct.uid, trial: true };
+    await dbPutAuth('/clubs/' + encodeURIComponent(code), rec);
+    await dbPutAuth('/owners/' + encodeURIComponent(acct.uid) + '/' + encodeURIComponent(code), true);
+    license.code = code; license.lastOkAt = null; license.lastStatus = null; license.paidUntil = null; license.name = '';
+    acctBusy = false;
+    await recheckLicense(false);
+  } catch (e) {
+    acctBusy = false;
+    if (e && e.code === 'NOAUTH') { showAuth('signin'); return; }
+    showOnboard(e && e.code === 'DB401' || e && e.code === 'DB403' ? "Telefoningiz sana va vaqti noto'g'ri bo'lishi mumkin. Sana va vaqtni to'g'rilab, qayta urinib ko'ring." : "Klubni yaratib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.", k);
+  } finally { acctBusy = false; }
+}
+async function authFlowStart() {
+  if (acct.uid && acct.refresh) { await resumeAccount(); return; }
+  showAuth(authMode === 'reset' ? 'signin' : authMode);
+}
+
+// ---- Sozlamalardagi hisob bo'limi ----
+function isOwnerClub() { return !!(license.owner && acct.uid && license.owner === acct.uid); }
+function accountSettingsHtml() {
+  const t = license.tablesCfg || { billiard: 0, tennis: 0 };
+  return `
+    <div class="acct-box">
+      <div class="acct-mail">${escapeHtml(acct.email || '')}</div>
+      <label for="as-name">Klub nomi</label>
+      <input class="set-name" id="as-name" type="text" maxlength="40" value="${escapeHtml(license.name || '')}" style="width:100%;margin-bottom:8px;" />
+      <div class="ob-row"><div><label for="as-bc">Bilyard stollari soni</label><input class="set-name" id="as-bc" type="number" inputmode="numeric" min="0" max="60" value="${t.billiard || 0}" style="width:100%" /></div>
+      <div><label for="as-tc">Tennis stollari soni</label><input class="set-name" id="as-tc" type="number" inputmode="numeric" min="0" max="60" value="${t.tennis || 0}" style="width:100%" /></div></div>
+      <div id="as-msg" class="acct-msg"></div>
+      <button class="lic-btn" style="padding:10px;font-size:14px;" onclick="saveAccountSettings()">Saqlash</button>
+      <button class="lic-link" onclick="signOutAccount()">${signOutAsk ? 'Rostdan chiqasizmi? Ha' : 'Hisobdan chiqish'}</button>
+    </div>`;
+}
+function asMsg(t, bad) { const e = document.getElementById('as-msg'); if (e) { e.textContent = t; e.style.color = bad ? '#E8A79C' : '#9fd8a8'; } }
+async function saveAccountSettings() {
+  if (!isOwnerClub() || acctBusy) return;
+  const name = (document.getElementById('as-name').value || '').trim();
+  const bc = Math.max(0, Math.min(60, parseInt(document.getElementById('as-bc').value, 10) || 0));
+  const tc = Math.max(0, Math.min(60, parseInt(document.getElementById('as-tc').value, 10) || 0));
+  if (!name) { asMsg('Klub nomini kiriting.', true); return; }
+  if (bc + tc === 0) { asMsg('Kamida bitta stol kiriting.', true); return; }
+  acctBusy = true;
+  try {
+    const base = '/clubs/' + encodeURIComponent(license.code);
+    if (name !== license.name) { await dbPutAuth(base + '/name', name.slice(0, 40)); license.name = name.slice(0, 40); }
+    const cur = license.tablesCfg || {};
+    if (cur.billiard !== bc || cur.tennis !== tc) { await dbPutAuth(base + '/tables', { billiard: bc, tennis: tc }); license.tablesCfg = { billiard: bc, tennis: tc }; }
+    await saveLicense();
+    updateClubTitle();
+    if (reconcileTables()) render();
+    asMsg('Saqlandi ✓', false);
+  } catch (e) {
+    asMsg(e && e.code === 'NETWORK' ? "Internetga ulanib bo'lmadi. Qayta urinib ko'ring." : "Saqlab bo'lmadi. Qayta urinib ko'ring.", true);
+  } finally { acctBusy = false; }
+}
+let signOutTimer = null;
+async function signOutAccount(force) {
+  if (!force && !signOutAsk) { signOutAsk = true; render(); clearTimeout(signOutTimer); signOutTimer = setTimeout(() => { signOutAsk = false; render(); }, 3500); return; }
+  signOutAsk = false;
+  try { await flushArchive(); } catch (e) {}
+  try { await archiveLoadQ(); } catch (e) {}
+  if (!force && archiveQ && archiveQ.length) { asMsg("Yuborilmagan to'lovlar bor. Internetni yoqib, birozdan keyin qayta urinib ko'ring.", true); return; }
+  liveStop();
+  for (const key of [STORAGE_KEY, LIVE_META_KEY, ARCHIVE_Q_KEY, ARCHIVE_SEED_KEY, NOTEQ_KEY, NOTESEED_KEY, LICENSE_KEY, AUTH_KEY]) { try { await storageDelete(key); } catch (e) {} }
+  location.reload();
 }
 
 
@@ -2266,6 +2618,7 @@ function exportData() {
 async function boot() {
   if (!LICENSE_ENABLED) { loadState(); return; }   // sinov rejimi: Firebase havolasi qo'yilmaguncha tekshiruvsiz ishlaydi
   await loadLicense();
+  await loadAuth();
   await loadClockOffset();
   const now = nowMs();
   const freshOk = license.code && license.lastStatus === 'active' && license.lastOkAt

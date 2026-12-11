@@ -287,7 +287,7 @@ function confirmDelete() {
   const typed = ($('f-del').value || '').trim().toUpperCase();
   if (typed !== code.toUpperCase()) { toast("Kod mos kelmadi, o'chirilmadi.", true); return; }
   modal = null;
-  act(() => api('PATCH', '/clubs/' + code, { name: null, status: null, paidUntil: null, maxDevices: null, tables: null, prices: null, devices: null }), "Klub o'chirildi (hisobot arxivi saqlanadi)");
+  act(() => api('PATCH', '/clubs/' + code, { name: null, status: null, paidUntil: null, maxDevices: null, tables: null, prices: null, devices: null, phone: null, cur: null, tz: null, owner: null, trial: null }), "Klub o'chirildi (hisobot arxivi saqlanadi)");
 }
 async function copyText(text, okMsg) {
   try { await navigator.clipboard.writeText(text); toast(okMsg || 'Nusxalandi'); }
