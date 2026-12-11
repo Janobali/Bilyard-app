@@ -1,7 +1,7 @@
 {
-  "name": "Bilyard klub",
-  "short_name": "Bilyard klub",
-  "description": "Bilyard va tennis klubi uchun hisob-kitob ilovasi",
+  "name": "PlayHour",
+  "short_name": "PlayHour",
+  "description": "Club timer and billing for billiard, pool, PlayStation and game clubs",
   "lang": "uz",
   "start_url": "./",
   "scope": "./",

@@ -1,7 +1,7 @@
 // Bilyard klub — service worker.
 // Internet bor bo'lsa har doim eng yangi versiyani oladi, yo'q bo'lsa saqlangan nusxadan ochadi.
 // Har yangi versiyada CACHE nomini o'zgartiring.
-const CACHE = 'klub-v48';
+const CACHE = 'klub-v49';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
