@@ -226,6 +226,10 @@
   .lic-box label{ display:block; text-align:left; font-size:12px; color:var(--muted); margin-bottom:4px; }
   .lic-box input[type=number]{ letter-spacing:0; text-transform:none; }
 
+  .lang-sw{ display:flex; gap:6px; justify-content:center; margin:0 0 14px; flex-wrap:wrap; }
+  .lang-sw button{ background:rgba(255,255,255,0.08); color:var(--cream); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:6px 10px; font-size:12px; font-family:inherit; cursor:pointer; }
+  .lang-sw button.on{ background:var(--brass); color:#000; border-color:var(--brass); font-weight:600; }
+
   /* ---- Stollar sozlamasi ---- */
   .set-row{ display:flex; gap:8px; align-items:center; margin-bottom:8px; }
   .set-row input{ background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:9px 10px; color:var(--cream); font-size:16px; font-family:inherit; min-width:0; }
@@ -269,7 +273,227 @@ async function syncClock() {
     try { await storageSet(CLOCK_KEY, String(clockOffset)); } catch (e) {}
   } catch (e) {} finally { clockSyncing = false; }
 }
-const fmt = n => Math.round(n).toLocaleString('en-US').replace(/,/g, ' ') + " so'm";
+// =====================================================================
+//  TIL (uz / ru / en), VALYUTA va VAQT ZONASI
+//  Ilovadagi matnlar o'zbekcha yozilgan; ruscha/inglizcha ko'rinish tarjima lug'ati orqali (DOM ga) qo'llanadi.
+// =====================================================================
+const LANG_KEY = 'bp-lang';
+const LANGS = [['uz', "O'zbekcha"], ['ru', 'Русский'], ['en', 'English']];
+function detectLang() {
+  try { const s = localStorage.getItem(LANG_KEY); if (s === 'uz' || s === 'ru' || s === 'en') return s; } catch (e) {}
+  const n = String((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
+  if (n.startsWith('uz')) return 'uz';
+  if (n.startsWith('ru')) return 'ru';
+  return 'en';
+}
+const LANG = detectLang();
+function setLang(l) {
+  try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+  location.reload();
+}
+function langSwitchHtml() {
+  return `<div class="lang-sw">${LANGS.map(x => `<button class="${x[0] === LANG ? 'on' : ''}" onclick="setLang('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
+}
+function L3(uzS, ruS, enS) { return LANG === 'ru' ? ruS : LANG === 'en' ? enS : uzS; }
+
+// ---- Valyuta ----
+const CURRENCIES = {
+  UZS: { dec: 0 }, KZT: { dec: 0, sym: '₸' }, RUB: { dec: 0, sym: '₽' }, KGS: { dec: 0 },
+  USD: { dec: 2, sym: '$', pre: true }, TRY: { dec: 0, sym: '₺' }, EUR: { dec: 2, sym: '€', pre: true },
+};
+function curCode() { try { const c = license && license.cur; return CURRENCIES[c] ? c : 'UZS'; } catch (e) { return 'UZS'; } }
+function curDec() { return CURRENCIES[curCode()].dec; }
+function curName() {
+  const c = curCode(), d = CURRENCIES[c];
+  if (d.sym) return d.sym;
+  if (c === 'UZS') return L3("so'm", 'сум', 'UZS');
+  if (c === 'KGS') return L3('som', 'сом', 'KGS');
+  return c;
+}
+function rnd(x) { const f = Math.pow(10, curDec()); const v = Math.round((+x || 0) * f) / f; return isNaN(v) ? 0 : v; }
+function fmtNum(n) {
+  const dec = curDec();
+  const v = rnd(n);
+  const neg = v < 0; const a = Math.abs(v);
+  let s = dec ? a.toFixed(2) : String(Math.round(a));
+  let [ip, fp] = s.split('.');
+  ip = ip.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  if (fp && /^0+$/.test(fp)) fp = '';
+  return (neg ? '-' : '') + ip + (fp ? '.' + fp : '');
+}
+const fmt = n => {
+  const d = CURRENCIES[curCode()];
+  const s = fmtNum(n);
+  return d.pre ? d.sym + s : s + ' ' + curName();
+};
+
+// ---- Vaqt zonasi ----
+const _tzFmt = {}, _tzCache = {};
+function tzName() { try { return (license && license.tz) || 'Asia/Tashkent'; } catch (e) { return 'Asia/Tashkent'; } }
+function validTz(z) { try { new Intl.DateTimeFormat('en-US', { timeZone: z }); return true; } catch (e) { return false; } }
+function tzOffset(ts) {
+  const name = tzName();
+  const bucket = Math.floor(ts / 900000);
+  const ck = name + '|' + bucket;
+  if (_tzCache[ck] !== undefined) return _tzCache[ck];
+  let off = 5 * 3600000;
+  try {
+    const f = _tzFmt[name] || (_tzFmt[name] = new Intl.DateTimeFormat('en-US', { timeZone: name, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }));
+    const p = {}; for (const x of f.formatToParts(new Date(bucket * 900000))) p[x.type] = x.value;
+    off = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - bucket * 900000;
+  } catch (e) {}
+  if (Object.keys(_tzCache).length > 500) for (const k in _tzCache) delete _tzCache[k];
+  _tzCache[ck] = off;
+  return off;
+}
+function uz(ts) { return new Date(ts + tzOffset(ts)); }   // getUTC* metodlari klub vaqt zonasidagi vaqtni beradi
+
+const MONTH_NAMES = {
+  uz: ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'],
+  ru: ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],
+  en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+};
+function monthName(i) { return MONTH_NAMES[LANG][i]; }
+
+// ---- Tarjima lug'ati: [o'zbekcha, ruscha, inglizcha] ----
+const I18N_D = [
+  ['Yuklanmoqda…', 'Загрузка…', 'Loading…'],
+  ["Bugun hali to'lov qabul qilinmagan.", 'Сегодня оплат ещё не было.', 'No payments received today yet.'],
+  ['Saqlashda xatolik', 'Ошибка сохранения', 'Save error'],
+  ['hisobot', 'отчёт', 'report'], ['daftar', 'блокнот', 'notes'], ['sozlamalar', 'настройки', 'settings'],
+  ['Bugun:', 'Сегодня:', 'Today:'],
+  ['Boshlash', 'Старт', 'Start'], ["Bardan qo'shish", 'Добавить из бара', 'Add from bar'], ["To'landi", 'Оплачено', 'Paid'],
+  ["Ko'chirish", 'Перенести', 'Move'], ['Davom ettirish', 'Продолжить', 'Resume'], ['Pauza', 'Пауза', 'Pause'],
+  ["To'xtatish", 'Стоп', 'Stop'], ['Tarixi', 'История', 'History'],
+  ['Tennis', 'Теннис', 'Tennis'], ['Bilyard', 'Бильярд', 'Billiard'],
+  ['Vaqt narxi', 'Время', 'Time cost'], ['Bar buyurtmasi', 'Заказ бара', 'Bar order'], ['Jami', 'Итого', 'Total'],
+  ["Mahsulot yo'q. Yuqoridan qo'shing — narxini o'zingiz belgilaysiz.", 'Товаров нет. Добавьте выше — цену задаёте вы.', 'No items yet. Add them above — you set the price.'],
+  ["o'chirish", 'удалить', 'delete'], ["Qo'shish", 'Добавить', 'Add'],
+  ['Hali bar mahsulotlari qo\'shilmagan. "Bar" bo\'limidan qo\'shing.', 'Товары бара ещё не добавлены. Добавьте их в разделе «Бар».', 'No bar items yet. Add them in the "Bar" section.'],
+  ['Shu safargi buyurtmalar', 'Заказы этого визита', "This visit's orders"],
+  ['Jami to\'lov', 'Итого к оплате', 'Total to pay'], ['Bekor qilish', 'Отмена', 'Cancel'],
+  ["To'landi, yakunlash", 'Оплачено, завершить', 'Paid, finish'],
+  ["Hali bu stol bo'yicha tarix yo'q.", 'Истории по этому столу пока нет.', 'No history for this table yet.'],
+  ['faqat bar', 'только бар', 'bar only'], ['Vaqt:', 'Время:', 'Time:'], ['Bar:', 'Бар:', 'Bar:'], ['Jami:', 'Итого:', 'Total:'],
+  ["Hozircha bo'sh stol yo'q.", 'Свободных столов пока нет.', 'No free tables right now.'], ['Tanlash', 'Выбрать', 'Select'],
+  ['Sozlamalar — stollar', 'Настройки — столы', 'Settings — tables'],
+  ["Nomi va soatlik narxini o'zgartirish mumkin. Stollar sonini ilova egasi belgilaydi.", 'Можно менять название и цену за час. Количество столов задаёт владелец приложения.', 'You can change the name and hourly price. The number of tables is set by the app owner.'],
+  ['Klub nazorati', 'Управление клубом', 'Club management'], ['Bilyard klubi', 'Бильярд-клуб', 'Billiard club'],
+  ['Bilyard stollari', 'Бильярдные столы', 'Billiard tables'], ['Tennis stollari', 'Теннисные столы', 'Tennis tables'],
+  ['Bar', 'Бар', 'Bar'], ['Bar mahsulotlari', 'Товары бара', 'Bar items'], ['Mahsulot nomi', 'Название товара', 'Item name'],
+  ['Klub sozlanmoqda', 'Клуб настраивается', 'Club is being set up'],
+  ['Stollar soni hali belgilanmagan. Iltimos, ilova egasiga murojaat qiling:', 'Количество столов ещё не задано. Обратитесь к владельцу приложения:', 'The number of tables has not been set yet. Please contact the app owner:'],
+  ['Qayta tekshirish', 'Проверить снова', 'Check again'],
+  ['Kichik nosozlik yuz berdi', 'Произошёл небольшой сбой', 'A small error occurred'],
+  ["Stollar va bar mahsulotlarini boshlang'ich holatga qaytarib, ilovani qayta ishga tushiramiz. Har bir xonaning to'lov tarixi saqlanib qoladi.", 'Мы вернём столы и товары бара в исходное состояние и перезапустим приложение. История оплат сохранится.', 'We will reset tables and bar items to their initial state and restart the app. Payment history is kept.'],
+  ['Tiklash', 'Восстановить', 'Restore'],
+  ['Klub kodini kiriting', 'Введите код клуба', 'Enter your club code'],
+  ['Kodni ilova egasidan oling. Faqat bir marta kiritiladi.', 'Получите код у владельца приложения. Вводится только один раз.', 'Get the code from the app owner. You only enter it once.'],
+  ['Kirish', 'Войти', 'Sign in'],
+  ['Obuna muddati tugagan', 'Срок подписки истёк', 'Subscription expired'],
+  ["Ilovadan foydalanishni davom ettirish uchun to'lovni amalga oshiring. Ma'lumotlaringiz (tarix, hisobotlar) saqlanib turibdi va to'lovdan so'ng qaytadi.", 'Чтобы продолжить пользоваться приложением, оплатите подписку. Ваши данные (история, отчёты) сохранены и вернутся после оплаты.', 'Please pay to keep using the app. Your data (history, reports) is safe and will be back after payment.'],
+  ['Murojaat:', 'Контакт:', 'Contact:'],
+  ["To'lov qildim, qayta tekshirish", 'Я оплатил, проверить снова', "I've paid, check again"],
+  ["Ma'lumotlarimni yuklab olish", 'Скачать мои данные', 'Download my data'],
+  ['Boshqa kod kiritish', 'Ввести другой код', 'Enter another code'],
+  ["Internetga ulanib bo'lmadi", 'Нет подключения к интернету', 'Could not connect to the internet'],
+  ["Obunani tekshirish uchun internet kerak. Wi-Fi yoki mobil internetni yoqib, qayta urinib ko'ring.", 'Для проверки подписки нужен интернет. Включите Wi-Fi или мобильный интернет и повторите.', 'Internet is needed to check your subscription. Turn on Wi-Fi or mobile data and try again.'],
+  ["Qayta urinish", 'Повторить', 'Try again'],
+  ['Kod boshqa qurilmada ishlatilgan', 'Код используется на другом устройстве', 'Code is used on another device'],
+  ["Har bir kod faqat bitta klub uchun beriladi. Boshqa klub uchun alohida kod oling. Qurilmani almashtirgan bo'lsangiz, ilova egasiga murojaat qiling.", 'Каждый код выдаётся только для одного клуба. Для другого клуба получите отдельный код. Если вы сменили устройство, обратитесь к владельцу приложения.', 'Each code is for one club only. Get a separate code for another club. If you changed your device, contact the app owner.'],
+  ['Tekshirilmoqda…', 'Проверка…', 'Checking…'],
+  ['Obuna: bugun tugaydi', 'Подписка: заканчивается сегодня', 'Subscription: ends today'],
+  ["Bunday kod topilmadi. Tekshirib, qayta kiriting.", 'Такой код не найден. Проверьте и введите снова.', 'Code not found. Please check and try again.'],
+  ["Kod noto'g'ri formatda. Faqat harf, raqam va chiziqcha.", 'Неверный формат кода. Только буквы, цифры и дефис.', 'Invalid code format. Letters, digits and hyphens only.'],
+  ['Daftar', 'Блокнот', 'Notes'],
+  ['Masalan: Aziz — 80 000 qarz', 'Например: Азиз — долг 80 000', 'E.g. Aziz — owes 80 000'],
+  ["Hali yozuv yo'q.", 'Записей пока нет.', 'No notes yet.'],
+  ["O'chirilsinmi? Ha", 'Удалить? Да', 'Delete? Yes'],
+  ['Hisobot', 'Отчёт', 'Report'], ["Oy bo'yicha jami", 'Итого за месяц', 'Month total'],
+  ["Internet yo'q yoki server javob bermadi — faqat shu telefondagi ma'lumot ko'rsatilmoqda. Internet kelgach yangilang.", 'Нет интернета или сервер не отвечает — показаны только данные этого устройства. Обновите, когда появится интернет.', 'No internet or the server did not respond — only data from this device is shown. Refresh when you are online.'],
+  ['yangilash', 'обновить', 'refresh'],
+  ["Bu oyda to'lov yo'q.", 'В этом месяце оплат нет.', 'No payments this month.'],
+  ["Ish kuni ertalab 06:00 dan ertasi 06:00 gacha hisoblanadi. Arxiv serverda doimiy saqlanadi.", 'Рабочий день считается с 06:00 до 06:00 следующего дня. Архив хранится на сервере постоянно.', 'The business day runs from 06:00 to 06:00 the next day. The archive is stored permanently on the server.'],
+  ["Stollar bo'yicha", 'По столам', 'By table'], ['Shundan bar', 'Из них бар', 'of which bar'], ["Barcha to'lovlar", 'Все оплаты', 'All payments'],
+  ['Yuklab olishda xatolik yuz berdi.', 'Не удалось скачать.', 'Download failed.'],
+  ['Til', 'Язык', 'Language'],
+];
+const I18N_P = [
+  [/^(\d+) \/ (\d+) stol band$/, (m, l) => l === 'ru' ? `${m[1]} / ${m[2]} столов занято` : `${m[1]} / ${m[2]} tables busy`],
+  [/^Boshlangan: (.*) · tuzatish$/, (m, l) => l === 'ru' ? `Начато: ${m[1]} · изменить` : `Started: ${m[1]} · edit`],
+  [/^(.*) \/ soat · narxni o'zgartirish$/, (m, l) => l === 'ru' ? `${m[1]} / час · изменить цену` : `${m[1]} / hour · change price`],
+  [/^(.*) — bardan buyurtma$/, (m, l) => l === 'ru' ? `${m[1]} — заказ из бара` : `${m[1]} — bar order`],
+  [/^(.*) — hisob-kitob$/, (m, l) => l === 'ru' ? `${m[1]} — расчёт` : `${m[1]} — checkout`],
+  [/^Davomiylik: (.*)$/, (m, l) => l === 'ru' ? `Длительность: ${m[1]}` : `Duration: ${m[1]}`],
+  [/^(.*) — tarix$/, (m, l) => l === 'ru' ? `${m[1]} — история` : `${m[1]} — history`],
+  [/^(.*) — boshqa stolga ko'chirish$/, (m, l) => l === 'ru' ? `${m[1]} — перенос на другой стол` : `${m[1]} — move to another table`],
+  [/^O'tgan vaqt \((.*)\) va bar buyurtmalari tanlangan stolga to'liq ko'chadi\.$/, (m, l) => l === 'ru' ? `Прошедшее время (${m[1]}) и заказы бара полностью перейдут на выбранный стол.` : `Elapsed time (${m[1]}) and bar orders will move in full to the selected table.`],
+  [/^(Tennis|Bilyard) · (.*)\/soat$/, (m, l) => (m[1] === 'Tennis' ? (l === 'ru' ? 'Теннис' : 'Tennis') : (l === 'ru' ? 'Бильярд' : 'Billiard')) + ` · ${m[2]}/` + (l === 'ru' ? 'час' : 'hour')],
+  [/^Obuna: (\d+) kun qoldi$/, (m, l) => l === 'ru' ? `Подписка: осталось ${m[1]} дн.` : `Subscription: ${m[1]} day${m[1] === '1' ? '' : 's'} left`],
+  [/^Obuna muddati (bugun|(\d+) kundan keyin) tugaydi\. To'lov uchun: (.*)$/, (m, l) => l === 'ru' ? `Подписка заканчивается ${m[1] === 'bugun' ? 'сегодня' : 'через ' + m[2] + ' дн.'}. Для оплаты: ${m[3]}` : `Subscription ends ${m[1] === 'bugun' ? 'today' : 'in ' + m[2] + ' day' + (m[2] === '1' ? '' : 's')}. To pay: ${m[3]}`],
+  [/^Stollardan: (.*) · Bardan: (.*)$/, (m, l) => l === 'ru' ? `Столы: ${m[1]} · Бар: ${m[2]}` : `Tables: ${m[1]} · Bar: ${m[2]}`],
+  [/^Stollar: (.*) · Bar: (.*)$/, (m, l) => l === 'ru' ? `Столы: ${m[1]} · Бар: ${m[2]}` : `Tables: ${m[1]} · Bar: ${m[2]}`],
+  [/^(\d+) ta to'lov serverga yuborilmoqda\. Yuborilgach hisobot hamma qurilmada bir xil bo'ladi\.$/, (m, l) => l === 'ru' ? `Оплат отправляется на сервер: ${m[1]}. После отправки отчёт будет одинаковым на всех устройствах.` : `${m[1]} payment(s) are being sent to the server. Once sent, the report will be identical on all devices.`],
+  [/^Server bilan sinxron ✓ (.*)$/, (m, l) => l === 'ru' ? `Синхронизировано с сервером ✓ ${m[1]}` : `Synced with server ✓ ${m[1]}`],
+  [/^Narxi \((.*)\)$/, (m, l) => l === 'ru' ? `Цена (${m[1]})` : `Price (${m[1]})`],
+  [/^Ilova versiyasi: (.*)$/, (m, l) => l === 'ru' ? `Версия приложения: ${m[1]}` : `App version: ${m[1]}`],
+];
+const _I18N_MAP = new Map(), _I18N_CACHE = new Map();
+function i18nNorm(s) { return String(s).replace(/[ʻʼ’‘`]/g, "'").replace(/\s+/g, ' ').trim(); }
+(function () {
+  const idx = LANG === 'ru' ? 1 : 2;
+  for (const row of I18N_D) _I18N_MAP.set(i18nNorm(row[0]), row[idx]);
+})();
+function tr(s) {
+  if (LANG === 'uz' || s == null) return s;
+  const str = String(s);
+  const key = i18nNorm(str);
+  if (!key) return str;
+  let out = _I18N_CACHE.get(key);
+  if (out === undefined) {
+    out = _I18N_MAP.get(key);
+    if (out === undefined) {
+      for (const p of I18N_P) { const m = key.match(p[0]); if (m) { out = p[1](m, LANG); break; } }
+    }
+    if (out === undefined) out = null;
+    if (_I18N_CACHE.size > 3000) _I18N_CACHE.clear();
+    if (!/\d/.test(key) || out === null || _I18N_MAP.has(key)) _I18N_CACHE.set(key, out);
+  }
+  if (out === null) return str;
+  const lead = (str.match(/^\s*/) || [''])[0], trail = (str.match(/\s*$/) || [''])[0];
+  return lead + out + trail;
+}
+function trTextNode(n) {
+  const p = n.parentNode;
+  if (!p || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE' || p.nodeName === 'TEXTAREA') return;
+  const v = n.nodeValue;
+  if (!v || !v.trim()) return;
+  const o = tr(v);
+  if (o !== v) n.nodeValue = o;
+}
+function trTree(root) {
+  if (LANG === 'uz' || !root) return;
+  if (root.nodeType === 3) { trTextNode(root); return; }
+  if (root.nodeType !== 1) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n; const list = [];
+  while ((n = w.nextNode())) list.push(n);
+  for (const x of list) trTextNode(x);
+  const els = root.matches && root.matches('[placeholder]') ? [root] : [];
+  for (const e of root.querySelectorAll ? root.querySelectorAll('[placeholder]') : []) els.push(e);
+  for (const e of els) { const v = e.getAttribute('placeholder'), o = tr(v); if (o !== v) e.setAttribute('placeholder', o); }
+}
+if (LANG !== 'uz') {
+  document.documentElement.lang = LANG;
+  trTree(document.body);
+  new MutationObserver(muts => {
+    for (const m of muts) {
+      if (m.type === 'childList') m.addedNodes.forEach(trTree);
+      else if (m.type === 'characterData') trTextNode(m.target);
+      else if (m.type === 'attributes') { const v = m.target.getAttribute('placeholder'), o = tr(v); if (o !== v) m.target.setAttribute('placeholder', o); }
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder'] });
+}
 
 function formatDuration(ms) {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
@@ -476,8 +700,6 @@ function findTable(id) { return state.tables.find(t => t.id === id); }
 // Ish kuni: ertalab 06:00 dan keyingi ertalab 06:00 gacha (kechasi 03-04 gacha ishlasa ham bitta kunga yoziladi)
 const DAY_CUTOFF_H = 6;
 // Hamma vaqt O'zbekiston vaqti (UTC+5) bo'yicha ko'rsatiladi va hisoblanadi, qurilmaning vaqt zonasi qanday bo'lishidan qat'i nazar
-const UZ_OFFSET_MS = 5 * 3600000;
-function uz(ts) { return new Date(ts + UZ_OFFSET_MS); }   // getUTC* metodlari O'zbekiston vaqtini beradi
 function p2(n) { return String(n).padStart(2, '0'); }
 function bizDay(ts) {
   const d = uz(ts - DAY_CUTOFF_H * 3600000);
@@ -571,9 +793,9 @@ function stopTable(id) {
 }
 function settleTable(id) {
   const t = findTable(id);
-  const timeCost = Math.round(tableCost(t));   // aniq so'mga yaxlitlanadi, hamma qurilmada bir xil
-  const barCost = Math.round(barTotal(t));
-  const total = timeCost + barCost;
+  const timeCost = rnd(tableCost(t));   // aniq so'mga yaxlitlanadi, hamma qurilmada bir xil
+  const barCost = rnd(barTotal(t));
+  const total = rnd(timeCost + barCost);
   if (total > 0) {
     state.salesLog.push({
       id: uid(),
@@ -678,11 +900,11 @@ function setTablePrice(id, v) {
   const t = findTable(id);
   const p = Number(v);
   if (!t || isNaN(p) || p < 0) { render(); return; }
-  t.price = Math.round(p);
+  t.price = rnd(p);
   persistAndRender();
 }
 function nextTableName(group) {
-  const base = group === 'tennis' ? 'Tennis' : 'Bilyard';
+  const base = group === 'tennis' ? L3('Tennis', 'Теннис', 'Tennis') : L3('Bilyard', 'Бильярд', 'Billiard');
   const used = new Set(state.tables.map(t => t.name));
   let i = 1;
   while (used.has(base + ' ' + i)) i++;
@@ -815,7 +1037,7 @@ function tableCardHtml(t) {
       </div>` : ''}
       <div class="price-row" id="price-row-${t.id}">
         ${ui.editingPriceId === t.id
-          ? `<input type="number" id="price-input-${t.id}" value="${t.price}" /><button onclick="confirmPrice('${t.id}')">OK</button>`
+          ? `<input type="number" step="any" id="price-input-${t.id}" value="${t.price}" /><button onclick="confirmPrice('${t.id}')">OK</button>`
           : `<button class="price-edit" onclick="editPrice('${t.id}')">${fmt(t.price)} / soat · narxni oʻzgartirish</button>`}
       </div>
       <div class="costs">
@@ -845,7 +1067,7 @@ function adjustStartTime(id, hhmm) {
   // Pick the most recent past moment with this clock time (today, or yesterday if it's still ahead)
   const now = nowMs();
   const un = uz(now);
-  let newStart = Date.UTC(un.getUTCFullYear(), un.getUTCMonth(), un.getUTCDate(), hh, mm, 0, 0) - UZ_OFFSET_MS;
+  let newStart = Date.UTC(un.getUTCFullYear(), un.getUTCMonth(), un.getUTCDate(), hh, mm, 0, 0) - tzOffset(now);
   if (newStart > now) newStart -= 24 * 3600000;
   // Never go earlier than what makes sense before the original start by more than a day
   if (t.sessionStart - newStart > 24 * 3600000) newStart = t.sessionStart - 24 * 3600000;
@@ -1108,13 +1330,15 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v47</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v48</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 8px;">${curCode()} · ${escapeHtml(tzName())}</p>
+          ${langSwitchHtml()}
           <p style="color:var(--muted2); font-size:12px; margin:-4px 0 12px;">Nomi va soatlik narxini oʻzgartirish mumkin. Stollar sonini ilova egasi belgilaydi.</p>
           ${[...state.tables.filter(t => t.group === 'billiard'), ...state.tables.filter(t => t.group === 'tennis')].map(t => {
             return `
             <div class="set-row">
               <input class="set-name" type="text" maxlength="24" value="${escapeHtml(t.name)}" onchange="renameTable('${t.id}', this.value)" />
-              <input class="set-price" type="number" inputmode="numeric" value="${t.price}" onchange="setTablePrice('${t.id}', this.value)" />
+              <input class="set-price" type="number" step="any" inputmode="decimal" value="${t.price}" onchange="setTablePrice('${t.id}', this.value)" />
             </div>`;
           }).join('')}
         </div>
@@ -1159,7 +1383,7 @@ function renderApp() {
           <h3>Bar mahsulotlari</h3>
           <div class="bar-add">
             <input class="name" id="bar-new-name" type="text" placeholder="Mahsulot nomi" />
-            <input class="price" id="bar-new-price" type="number" placeholder="Narxi (soʻm)" />
+            <input class="price" id="bar-new-price" type="number" placeholder="Narxi (${curName()})" step="any" />
             <button onclick="handleAddBarItem()">Qoʻshish</button>
           </div>
           <div id="bar-panel-items"></div>
@@ -1245,7 +1469,7 @@ const LICENSE_WARN_DAYS = 7;                    // muddat tugashiga shuncha kun 
 
 const DEVICE_KEY = 'billiard-device-v1';
 let deviceId = null;   // shu qurilmaning tasodifiy identifikatori (kodni bitta qurilmaga bog'lash uchun)
-let license = { code: null, name: '', paidUntil: null, lastOkAt: null, lastStatus: null, tablesCfg: null, pricesCfg: null };
+let license = { code: null, name: '', paidUntil: null, lastOkAt: null, lastStatus: null, tablesCfg: null, pricesCfg: null, cur: 'UZS', tz: 'Asia/Tashkent' };
 
 function newDeviceId() {
   try {
@@ -1272,6 +1496,8 @@ async function loadLicense() {
         license.lastStatus = typeof s.lastStatus === 'string' ? s.lastStatus : null;
         license.tablesCfg = (s.tablesCfg && typeof s.tablesCfg === 'object') ? s.tablesCfg : null;
         license.pricesCfg = (s.pricesCfg && typeof s.pricesCfg === 'object') ? s.pricesCfg : null;
+        license.cur = CURRENCIES[s.cur] ? s.cur : 'UZS';
+        license.tz = (typeof s.tz === 'string' && validTz(s.tz)) ? s.tz : 'Asia/Tashkent';
       }
     }
   } catch (err) {}
@@ -1359,6 +1585,8 @@ async function verifyLicense() {
     license.paidUntil = typeof d.paidUntil === 'number' ? d.paidUntil : null;
     license.tablesCfg = cleanCounts(d.tables, 0, 60);
     license.pricesCfg = cleanCounts(d.prices, 0, 100000000);
+    license.cur = CURRENCIES[d.cur] ? d.cur : 'UZS';
+    license.tz = (typeof d.tz === 'string' && validTz(d.tz)) ? d.tz : 'Asia/Tashkent';
     let st = 'blocked';                       // faqat status aynan "active" bo'lsa ochiladi
     if (d.status === 'active') st = 'active';
     if (st === 'active' && license.paidUntil !== null && license.paidUntil < now) st = 'expired';
@@ -1386,6 +1614,7 @@ async function verifyLicense() {
 function licCodeScreen(errorText) {
   return `
     <div class="lic-overlay"><div class="lic-box">
+      ${langSwitchHtml()}
       <h2>Klub kodini kiriting</h2>
       <p>Kodni ilova egasidan oling. Faqat bir marta kiritiladi.</p>
       ${errorText ? `<div class="lic-error">${escapeHtml(errorText)}</div>` : ''}
@@ -1428,7 +1657,7 @@ function licDeviceScreen() {
 }
 async function changeLicenseCode() {
   license.code = null; license.name = ''; license.lastOkAt = null; license.lastStatus = null;
-  license.paidUntil = null; license.tablesCfg = null; license.pricesCfg = null;
+  license.paidUntil = null; license.tablesCfg = null; license.pricesCfg = null; license.cur = 'UZS'; license.tz = 'Asia/Tashkent';
   await saveLicense();
   applyLicense({ state: 'nocode' });
 }
@@ -1471,7 +1700,9 @@ function applyLicense(res) {
     layer.innerHTML = '';
     renderLicenseBanner();
     updateClubTitle();
-    if (reconcileTables()) render();
+    const fk = curCode() + '|' + tzName();
+    if (reconcileTables() || fk !== applyLicense._fk) render();
+    applyLicense._fk = fk;
     flushArchive();
     notesSync();
     liveStart();
@@ -1545,9 +1776,9 @@ const MONTHS_UZ = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust'
 
 function archiveKeyOf(r) { return bizDay(r.timestamp) + '_' + String(r.id || r.timestamp).replace(/[^A-Za-z0-9_-]/g, ''); }
 function archiveValOf(r) {
-  const tcR = Math.round(r.timeCost || 0), bcR = Math.round(r.barCost || 0);
-  return { t: r.timestamp, a: (typeof r.timeCost === 'number' || typeof r.barCost === 'number') ? tcR + bcR : Math.round(r.total), n: String(r.tableName || '').slice(0, 24), g: r.group === 'tennis' ? 'tennis' : 'billiard',
-           tc: Math.round(r.timeCost || 0), bc: Math.round(r.barCost || 0), s: r.startedAt || 0,
+  const tcR = rnd(r.timeCost || 0), bcR = rnd(r.barCost || 0);
+  return { t: r.timestamp, a: (typeof r.timeCost === 'number' || typeof r.barCost === 'number') ? rnd(tcR + bcR) : rnd(r.total), n: String(r.tableName || '').slice(0, 24), g: r.group === 'tennis' ? 'tennis' : 'billiard',
+           tc: tcR, bc: bcR, s: r.startedAt || 0,
            ti: String(r.tableId || ''), bo: (Array.isArray(r.barOrders) && r.barOrders.length) ? r.barOrders.slice(0, 40) : null };
 }
 async function archiveLoadQ() {
@@ -1814,7 +2045,7 @@ function reportModalHtml() {
         <div class="modal-top"><h3>Hisobot</h3><button onclick="closeReport()">✕</button></div>
         <div class="rp-nav">
           <button onclick="shiftReportMonth(-1)">‹</button>
-          <b>${MONTHS_UZ[m - 1]} ${y}</b>
+          <b>${monthName(m - 1)} ${y}</b>
           <button onclick="shiftReportMonth(1)">›</button>
         </div>
         <div class="rp-sum">
@@ -2028,7 +2259,7 @@ function exportData() {
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   } catch (err) {
-    alert("Yuklab olishda xatolik yuz berdi.");
+    alert(tr("Yuklab olishda xatolik yuz berdi."));
   }
 }
 

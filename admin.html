@@ -304,6 +304,13 @@ function openShare(code) { modal = { type: 'created', code, text: shareText(code
 function openEdit(code) { modal = { type: 'edit', code }; renderModal(); }
 function closeModal() { modal = null; renderModal(); }
 
+const CUR_LIST = [['UZS',"So'm (UZS)"],['KZT','Tenge (KZT)'],['RUB','Rubl (RUB)'],['KGS','Som (KGS)'],['USD','Dollar (USD)'],['TRY','Lira (TRY)'],['EUR','Yevro (EUR)']];
+const TZ_LIST = [['Asia/Tashkent','Toshkent UTC+5'],['Asia/Almaty','Almaty UTC+5'],['Asia/Bishkek','Bishkek UTC+6'],['Europe/Moscow','Moskva UTC+3'],['Europe/Istanbul','Istanbul UTC+3'],['Asia/Dubai','Dubay UTC+4'],['Europe/Berlin','Berlin'],['Europe/London','London'],['America/New_York','Nyu-York']];
+function curTzFields(cur, tz) {
+  const o = (list, v) => list.map(x => `<option value="${x[0]}"${x[0] === v ? ' selected' : ''}>${x[1]}</option>`).join('');
+  return `<div class="row2"><div class="field"><label for="f-cur">Valyuta</label><select id="f-cur">${o(CUR_LIST, cur || 'UZS')}</select></div>
+          <div class="field"><label for="f-tz">Vaqt zonasi</label><select id="f-tz">${o(TZ_LIST, tz || 'Asia/Tashkent')}</select></div></div>`;
+}
 async function submitNew() {
   const name = $('f-name').value.trim();
   if (!name) { toast('Klub nomini kiriting.', true); return; }
@@ -319,7 +326,7 @@ async function submitNew() {
     let code = null;
     for (let i = 0; i < 5 && !code; i++) { const c = genCode(); if (!clubs[c]) code = c; }
     if (!code) throw new Error('Kod yaratib bo\'lmadi, qayta urinib ko\'ring.');
-    const rec = { name: name.slice(0, 40), phone: phone.slice(0, 20), status: 'active', paidUntil: Date.now() + days * DAY, maxDevices: maxDev,
+    const rec = { name: name.slice(0, 40), phone: phone.slice(0, 20), status: 'active', paidUntil: Date.now() + days * DAY, maxDevices: maxDev, cur: $('f-cur').value, tz: $('f-tz').value,
                   tables: { billiard: bc, tennis: tc }, prices: { billiard: bp, tennis: tp } };
     await api('PUT', '/clubs/' + code, rec);
     await loadClubs();
@@ -337,7 +344,7 @@ async function submitEdit() {
   const maxDev = intIn($('f-md').value, 1, 5, 1);
   const phoneE = $('f-phone').value.trim();
   if (phoneE && digitsOf(phoneE).length < 7) { toast('Telefon raqami noto\'g\'ri.', true); return; }
-  const patch = { name: name.slice(0, 40), phone: phoneE ? phoneE.slice(0, 20) : null, maxDevices: maxDev, tables: { billiard: bc, tennis: tc } };
+  const patch = { name: name.slice(0, 40), phone: phoneE ? phoneE.slice(0, 20) : null, maxDevices: maxDev, cur: $('f-cur').value, tz: $('f-tz').value, tables: { billiard: bc, tennis: tc } };
   const dv = $('f-date').value;
   if (dv) { const t = new Date(dv + 'T23:59:59').getTime(); if (!isNaN(t)) patch.paidUntil = t; }
   modal = null;
@@ -373,7 +380,7 @@ function renderMain() {
   $('app').innerHTML = `
     <div class="wrap">
       <header class="top">
-        <div><div class="eyebrow">Admin</div><h1>Bilyard klublar</h1><div style="font-size:10px;opacity:.5">admin v7</div></div>
+        <div><div class="eyebrow">Admin</div><h1>Bilyard klublar</h1><div style="font-size:10px;opacity:.5">admin v8</div></div>
         <div><button class="linkbtn" onclick="openPin()">PIN</button><button class="linkbtn" onclick="refresh()">Yangilash</button><button class="linkbtn" onclick="signOut()">Chiqish</button></div>
       </header>
       <div id="offnote" style="display:none;background:#8a5a00;color:#fff;font-size:13px;padding:8px 12px;border-radius:8px;margin-bottom:10px;"></div>
@@ -465,6 +472,7 @@ function renderModal() {
         <h3>Yangi klub</h3>
         <div class="field"><label for="f-name">Klub nomi</label><input id="f-name" type="text" maxlength="40" /></div>
         <div class="field"><label for="f-phone">Klub egasining telefon raqami</label><input id="f-phone" type="tel" inputmode="tel" maxlength="20" placeholder="+998 90 123 45 67" /></div>
+        ${curTzFields('UZS', 'Asia/Tashkent')}
         <div class="row2">
           <div class="field"><label for="f-bc">Bilyard stollari soni</label><input id="f-bc" type="number" inputmode="numeric" value="6" /></div>
           <div class="field"><label for="f-bp">Bilyard narxi (so'm/soat)</label><input id="f-bp" type="number" inputmode="numeric" value="45000" /></div>
@@ -511,6 +519,7 @@ function renderModal() {
         <h3>${esc(modal.code)}</h3>
         <div class="field"><label for="f-name">Klub nomi</label><input id="f-name" type="text" maxlength="40" value="${esc(c.name || '')}" /></div>
         <div class="field"><label for="f-phone">Klub egasining telefon raqami</label><input id="f-phone" type="tel" inputmode="tel" maxlength="20" value="${esc(c.phone || '')}" placeholder="+998 90 123 45 67" /></div>
+        ${curTzFields(c.cur, c.tz)}
         <div class="row2">
           <div class="field"><label for="f-bc">Bilyard stollari soni</label><input id="f-bc" type="number" inputmode="numeric" value="${intIn(t.billiard, 0, 60, 0)}" /></div>
           <div class="field"><label for="f-tc">Tennis stollari soni</label><input id="f-tc" type="number" inputmode="numeric" value="${intIn(t.tennis, 0, 60, 0)}" /></div>
