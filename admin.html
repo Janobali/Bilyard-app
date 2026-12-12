@@ -307,6 +307,31 @@ function allFeedback() {
   }
   return out.sort((a, b) => b.t - a.t);
 }
+let announcements = {};
+async function loadAnnouncements() { try { announcements = (await api('GET', '/announcements')) || {}; } catch (e) { announcements = {}; } }
+function sentMessages() {
+  const out = [];
+  for (const id of Object.keys(announcements)) { const m = announcements[id]; if (m && typeof m.t === 'number') out.push({ scope: '', id, m }); }
+  for (const code of Object.keys(clubs)) { const ib = clubs[code].inbox; if (ib && typeof ib === 'object') for (const id of Object.keys(ib)) { const m = ib[id]; if (m && typeof m.t === 'number') out.push({ scope: code, id, m }); } }
+  return out.sort((a, b) => b.m.t - a.m.t).slice(0, 30);
+}
+async function openMsg(code) { modal = { type: 'msg', code: code || '' }; renderModal(); await loadAnnouncements(); if (modal && modal.type === 'msg') renderModal(); }
+async function sendMsg() {
+  const g = id => ($(id).value || '').trim();
+  const m = { t: Date.now(), title: g('m-title').slice(0, 80), uz: g('m-uz').slice(0, 1000), ru: g('m-ru').slice(0, 1000), en: g('m-en').slice(0, 1000) };
+  if (!m.uz && !m.ru && !m.en) { toast('Xabar matnini yozing.', true); return; }
+  const to = $('m-to').value;
+  const id = 'm' + Date.now().toString(36);
+  const path = to ? '/clubs/' + to + '/inbox/' + id : '/announcements/' + id;
+  await act(() => api('PUT', path, m), to ? 'Klubga yuborildi' : 'Hammaga yuborildi');
+  if (to) { clubs[to].inbox = clubs[to].inbox || {}; clubs[to].inbox[id] = m; } else announcements[id] = m;
+  modal = { type: 'msg', code: to }; renderModal();
+}
+async function delMsg(scope, id) {
+  await act(() => api('DELETE', (scope ? '/clubs/' + scope + '/inbox/' : '/announcements/') + id), "O'chirildi");
+  if (scope) { if (clubs[scope] && clubs[scope].inbox) delete clubs[scope].inbox[id]; } else delete announcements[id];
+  modal = { type: 'msg', code: modal ? modal.code : '' }; renderModal();
+}
 function openInbox() { modal = { type: 'inbox' }; renderModal(); }
 async function delFeedback(code, id) {
   act(() => api('DELETE', '/clubs/' + code + '/feedback/' + id), "O'chirildi").then(() => { modal = { type: 'inbox' }; renderModal(); });
@@ -400,8 +425,8 @@ function renderMain() {
   $('app').innerHTML = `
     <div class="wrap">
       <header class="top">
-        <div><div class="eyebrow">Admin</div><h1>Bilyard klublar</h1><div style="font-size:10px;opacity:.5">admin v10</div></div>
-        <div><button class="linkbtn" onclick="openInbox()">Takliflar<span id="fb-count"></span></button><button class="linkbtn" onclick="openPin()">PIN</button><button class="linkbtn" onclick="refresh()">Yangilash</button><button class="linkbtn" onclick="signOut()">Chiqish</button></div>
+        <div><div class="eyebrow">Admin</div><h1>Bilyard klublar</h1><div style="font-size:10px;opacity:.5">admin v11</div></div>
+        <div><button class="linkbtn" onclick="openMsg('')">Xabar</button><button class="linkbtn" onclick="openInbox()">Takliflar<span id="fb-count"></span></button><button class="linkbtn" onclick="openPin()">PIN</button><button class="linkbtn" onclick="refresh()">Yangilash</button><button class="linkbtn" onclick="signOut()">Chiqish</button></div>
       </header>
       <div id="offnote" style="display:none;background:#8a5a00;color:#fff;font-size:13px;padding:8px 12px;border-radius:8px;margin-bottom:10px;"></div>
       <div class="chips" id="summary"></div>
@@ -479,6 +504,7 @@ function renderList() {
           <button class="btn ${c.status === 'active' ? 'red' : 'green'}" onclick="toggleBlock('${code}')">${c.status === 'active' ? 'Bloklash' : 'Ochish'}</button>
           <button class="btn ghost" onclick="openShare('${code}')">Havola</button>
           <button class="btn ghost" onclick="openEdit('${code}')">Tahrirlash</button>
+          <button class="btn ghost" onclick="openMsg('${code}')">Xabar</button>
         </div>
       </div>`;
   }).join('');
@@ -521,6 +547,22 @@ function renderModal() {
         <p class="hint">${esc((clubs[modal.code] || {}).name || '')} — ro'yxatdan butunlay olib tashlanadi, kod ishlamay qoladi. Hisobot arxivi serverda saqlanib qoladi.</p>
         <div class="field"><label for="f-del">Tasdiqlash uchun kodni yozing: <b>${esc(modal.code)}</b></label><input id="f-del" type="text" autocapitalize="characters" autocomplete="off" /></div>
         <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Bekor qilish</button><button class="btn red" onclick="confirmDelete()">O'chirish</button></div>
+      </div></div>`;
+  } else if (modal.type === 'msg') {
+    const sent = sentMessages();
+    const opts = '<option value="">Hamma klublarga (ommaviy)</option>' + Object.keys(clubs).sort().map(k => `<option value="${esc(k)}"${k === modal.code ? ' selected' : ''}>${esc(clubs[k].name || k)} — ${esc(k)}</option>`).join('');
+    el.innerHTML = `
+      <div class="overlay" onclick="closeModal()"><div class="modal" onclick="event.stopPropagation()">
+        <h3>Obunachilarga xabar</h3>
+        <div class="field"><label for="m-to">Kimga</label><select id="m-to">${opts}</select></div>
+        <div class="field"><label for="m-title">Sarlavha (ixtiyoriy)</label><input id="m-title" type="text" maxlength="80" /></div>
+        <div class="field"><label for="m-uz">Matn (o'zbekcha)</label><textarea id="m-uz" rows="3" maxlength="1000" style="width:100%"></textarea></div>
+        <div class="field"><label for="m-ru">Matn (ruscha, ixtiyoriy)</label><textarea id="m-ru" rows="3" maxlength="1000" style="width:100%"></textarea></div>
+        <div class="field"><label for="m-en">Matn (inglizcha, ixtiyoriy)</label><textarea id="m-en" rows="3" maxlength="1000" style="width:100%"></textarea></div>
+        <p class="hint">Boshqa tillardagi mijozlarga inglizcha, bo'lmasa ruscha, bo'lmasa o'zbekcha matn ko'rinadi.</p>
+        <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Yopish</button><button class="btn gold" onclick="sendMsg()">Yuborish</button></div>
+        <h3 style="margin-top:16px">Yuborilganlar (${sent.length})</h3>
+        ${sent.map(x => `<div style="border-top:1px solid rgba(255,255,255,0.12);padding:8px 0"><div style="font-size:12px;opacity:.7">${x.scope ? esc((clubs[x.scope] || {}).name || x.scope) : 'HAMMAGA'} · ${fmtDate(x.m.t)}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(x.m.title ? x.m.title + ': ' : '')}${esc(x.m.uz || x.m.en || x.m.ru || '')}</div><button class="btn ghost" onclick="delMsg('${esc(x.scope)}','${esc(x.id)}')">O'chirish</button></div>`).join('')}
       </div></div>`;
   } else if (modal.type === 'inbox') {
     const list = allFeedback();

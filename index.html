@@ -215,6 +215,12 @@
   #sub-days{ font-size:12px; color:var(--muted,#9a9a9a); margin-top:2px; }
   #sub-days.warn{ color:var(--brass); font-weight:600; }
   #sub-days.urgent{ color:#ff6b5b; font-weight:700; }
+  #msg-link button{ margin-top:4px; background:none; border:1px solid var(--brass,#c9a24a); color:var(--brass,#c9a24a); border-radius:12px; padding:2px 10px; font-size:12px; cursor:pointer; }
+  #msg-link button.new{ background:var(--brass,#c9a24a); color:#1a1a1a; font-weight:700; }
+  .msg-item{ border-top:1px solid rgba(255,255,255,0.12); padding:10px 0; }
+  .msg-item .mt{ font-size:12px; opacity:.65; }
+  .msg-item .mb{ white-space:pre-wrap; word-break:break-word; margin-top:4px; }
+  .msg-item.unread .mh{ color:var(--brass,#c9a24a); }
   .lic-overlay{ position:fixed; inset:0; z-index:1000; background:var(--charcoal); display:flex; justify-content:center; padding:24px; overflow-y:auto; }
   .lic-box{ width:100%; max-width:380px; text-align:center; margin:auto; }
   .lic-box h2{ font-family:'Oswald',sans-serif; font-size:26px; margin:0 0 10px; font-weight:600; }
@@ -409,6 +415,9 @@ function gBase(g) { return gDef(g)[2]; }
 
 // ---- Tarjima lug'ati: [o'zbekcha, ruscha, inglizcha] ----
 const I18N_D = [
+  ["Xabarlar", "Сообщения", "Messages", "Mesajlar", "Хабарламалар", "Билдирүүлөр", "Паёмҳо"],
+  ["Hozircha xabar yo'q.", "Пока сообщений нет.", "No messages yet.", "Henüz mesaj yok.", "Әзірге хабарлама жоқ.", "Азырынча билдирүү жок.", "Ҳоло паём нест."],
+  ["✉ Xabarlar", "✉ Сообщения", "✉ Messages", "✉ Mesajlar", "✉ Хабарламалар", "✉ Билдирүүлөр", "✉ Паёмҳо"],
   ["Yuklanmoqda…","Загрузка…","Loading…","Yükleniyor…","Жүктелуде…","Жүктөлүүдө…","Бор шуда истодааст…"],
   ["Bugun hali to'lov qabul qilinmagan.","Сегодня оплат ещё не было.","No payments received today yet.","Bugün henüz ödeme alınmadı.","Бүгін әлі төлем қабылданған жоқ.","Бүгүн азырынча төлөм кабыл алына элек.","Имрӯз ҳанӯз пардохт қабул нашудааст."],
   ["Saqlashda xatolik","Ошибка сохранения","Save error","Kaydetme hatası","Сақтау қатесі","Сактоо катасы","Хатои сабт"],
@@ -556,7 +565,7 @@ const I18N_D = [
   ["Foydalanish shartlari", "Условия использования", "Terms of Service", "Kullanım koşulları", "Пайдалану шарттары", "Колдонуу шарттары", "Шартҳои истифода"]
 ];
 // Andozalar: [regex, ru, en, tr, kk, ky, tg]; $1, $2 — topilgan qismlar
-const I18N_P = [["^(\\d+) \\/ (\\d+) stol band$","$1 / $2 столов занято","$1 / $2 tables busy","$1 / $2 masa dolu","$1 / $2 үстел бос емес","$1 / $2 үстөл бош эмес","$1 / $2 миз банд аст"],["^Boshlangan: (.*) · tuzatish$","Начато: $1 · изменить","Started: $1 · edit","Başlangıç: $1 · düzenle","Басталды: $1 · түзету","Башталды: $1 · оңдоо","Оғоз: $1 · тағйир"],["^(.*) \\/ soat · narxni o'zgartirish$","$1 / час · изменить цену","$1 / hour · change price","$1 / saat · fiyatı değiştir","$1 / сағат · бағаны өзгерту","$1 / саат · баасын өзгөртүү","$1 / соат · тағйири нарх"],["^(.*) — bardan buyurtma$","$1 — заказ из бара","$1 — bar order","$1 — bar siparişi","$1 — бардан тапсырыс","$1 — бардан буйрутма","$1 — фармоиш аз бар"],["^(.*) — hisob-kitob$","$1 — расчёт","$1 — checkout","$1 — hesap","$1 — есептесу","$1 — эсептешүү","$1 — ҳисобу китоб"],["^Davomiylik: (.*)$","Длительность: $1","Duration: $1","Süre: $1","Ұзақтығы: $1","Узактыгы: $1","Давомнокӣ: $1"],["^(.*) — tarix$","$1 — история","$1 — history","$1 — geçmiş","$1 — тарих","$1 — тарых","$1 — таърих"],["^(.*) — boshqa stolga ko'chirish$","$1 — перенос на другой стол","$1 — move to another table","$1 — başka masaya taşı","$1 — басқа үстелге көшіру","$1 — башка үстөлгө көчүрүү","$1 — интиқол ба мизи дигар"],["^O'tgan vaqt \\((.*)\\) va bar buyurtmalari tanlangan stolga to'liq ko'chadi\\.$","Прошедшее время ($1) и заказы бара полностью перейдут на выбранный стол.","Elapsed time ($1) and bar orders will move in full to the selected table.","Geçen süre ($1) ve bar siparişleri seçilen masaya tamamen taşınır.","Өткен уақыт ($1) және бар тапсырыстары таңдалған үстелге толық көшеді.","Өткөн убакыт ($1) жана бар буйрутмалары тандалган үстөлгө толугу менен көчөт.","Вақти гузашта ($1) ва фармоишҳои бар пурра ба мизи интихобшуда мегузаранд."],["^Obuna: 1 kun qoldi$","Подписка: остался 1 дн.","Subscription: 1 day left","Abonelik: 1 gün kaldı","Жазылу: 1 күн қалды","Жазылуу: 1 күн калды","Обуна: 1 рӯз мондааст"],["^Obuna: (\\d+) kun qoldi$","Подписка: осталось $1 дн.","Subscription: $1 days left","Abonelik: $1 gün kaldı","Жазылу: $1 күн қалды","Жазылуу: $1 күн калды","Обуна: $1 рӯз мондааст"],["^Obuna muddati bugun tugaydi\\. To'lov uchun: (.*)$","Подписка заканчивается сегодня. Для оплаты: $1","Subscription ends today. To pay: $1","Abonelik bugün bitiyor. Ödeme için: $1","Жазылу бүгін аяқталады. Төлем үшін: $1","Жазылуу бүгүн бүтөт. Төлөм үчүн: $1","Обуна имрӯз тамом мешавад. Барои пардохт: $1"],["^Obuna muddati (\\d+) kundan keyin tugaydi\\. To'lov uchun: (.*)$","Подписка заканчивается через $1 дн. Для оплаты: $2","Subscription ends in $1 day(s). To pay: $2","Abonelik $1 gün sonra bitiyor. Ödeme için: $2","Жазылу $1 күннен кейін аяқталады. Төлем үшін: $2","Жазылуу $1 күндөн кийин бүтөт. Төлөм үчүн: $2","Обуна пас аз $1 рӯз тамом мешавад. Барои пардохт: $2"],["^Stollardan: (.*) · Bardan: (.*)$","Столы: $1 · Бар: $2","Tables: $1 · Bar: $2","Masalar: $1 · Bar: $2","Үстелдер: $1 · Бар: $2","Үстөлдөр: $1 · Бар: $2","Мизҳо: $1 · Бар: $2"],["^Stollar: (.*) · Bar: (.*)$","Столы: $1 · Бар: $2","Tables: $1 · Bar: $2","Masalar: $1 · Bar: $2","Үстелдер: $1 · Бар: $2","Үстөлдөр: $1 · Бар: $2","Мизҳо: $1 · Бар: $2"],["^(\\d+) ta to'lov serverga yuborilmoqda\\. Yuborilgach hisobot hamma qurilmada bir xil bo'ladi\\.$","Оплат отправляется на сервер: $1. После отправки отчёт будет одинаковым на всех устройствах.","$1 payment(s) are being sent to the server. Once sent, the report will be identical on all devices.","$1 ödeme sunucuya gönderiliyor. Gönderildikten sonra rapor tüm cihazlarda aynı olacak.","$1 төлем серверге жіберілуде. Жіберілгеннен кейін есеп барлық құрылғыда бірдей болады.","$1 төлөм серверге жөнөтүлүүдө. Жөнөтүлгөндөн кийин отчёт бардык түзмөктө бирдей болот.","$1 пардохт ба сервер фиристода мешавад. Пас аз фиристодан ҳисобот дар ҳамаи дастгоҳҳо яксон мешавад."],["^Server bilan sinxron ✓ (.*)$","Синхронизировано с сервером ✓ $1","Synced with server ✓ $1","Sunucu ile eşitlendi ✓ $1","Сервермен синхрондалды ✓ $1","Сервер менен шайкештирилди ✓ $1","Бо сервер ҳамоҳанг шуд ✓ $1"],["^Narxi \\((.*)\\)$","Цена ($1)","Price ($1)","Fiyat ($1)","Бағасы ($1)","Баасы ($1)","Нарх ($1)"],["^Ilova versiyasi: (.*)$","Версия приложения: $1","App version: $1","Uygulama sürümü: $1","Қолданба нұсқасы: $1","Колдонмо версиясы: $1","Версияи барнома: $1"]];
+const I18N_P = [["^✉ Yangi xabarlar: (\\d+)$", "✉ Новые сообщения: $1", "✉ New messages: $1", "✉ Yeni mesajlar: $1", "✉ Жаңа хабарламалар: $1", "✉ Жаңы билдирүүлөр: $1", "✉ Паёмҳои нав: $1"],["^(\\d+) \\/ (\\d+) stol band$","$1 / $2 столов занято","$1 / $2 tables busy","$1 / $2 masa dolu","$1 / $2 үстел бос емес","$1 / $2 үстөл бош эмес","$1 / $2 миз банд аст"],["^Boshlangan: (.*) · tuzatish$","Начато: $1 · изменить","Started: $1 · edit","Başlangıç: $1 · düzenle","Басталды: $1 · түзету","Башталды: $1 · оңдоо","Оғоз: $1 · тағйир"],["^(.*) \\/ soat · narxni o'zgartirish$","$1 / час · изменить цену","$1 / hour · change price","$1 / saat · fiyatı değiştir","$1 / сағат · бағаны өзгерту","$1 / саат · баасын өзгөртүү","$1 / соат · тағйири нарх"],["^(.*) — bardan buyurtma$","$1 — заказ из бара","$1 — bar order","$1 — bar siparişi","$1 — бардан тапсырыс","$1 — бардан буйрутма","$1 — фармоиш аз бар"],["^(.*) — hisob-kitob$","$1 — расчёт","$1 — checkout","$1 — hesap","$1 — есептесу","$1 — эсептешүү","$1 — ҳисобу китоб"],["^Davomiylik: (.*)$","Длительность: $1","Duration: $1","Süre: $1","Ұзақтығы: $1","Узактыгы: $1","Давомнокӣ: $1"],["^(.*) — tarix$","$1 — история","$1 — history","$1 — geçmiş","$1 — тарих","$1 — тарых","$1 — таърих"],["^(.*) — boshqa stolga ko'chirish$","$1 — перенос на другой стол","$1 — move to another table","$1 — başka masaya taşı","$1 — басқа үстелге көшіру","$1 — башка үстөлгө көчүрүү","$1 — интиқол ба мизи дигар"],["^O'tgan vaqt \\((.*)\\) va bar buyurtmalari tanlangan stolga to'liq ko'chadi\\.$","Прошедшее время ($1) и заказы бара полностью перейдут на выбранный стол.","Elapsed time ($1) and bar orders will move in full to the selected table.","Geçen süre ($1) ve bar siparişleri seçilen masaya tamamen taşınır.","Өткен уақыт ($1) және бар тапсырыстары таңдалған үстелге толық көшеді.","Өткөн убакыт ($1) жана бар буйрутмалары тандалган үстөлгө толугу менен көчөт.","Вақти гузашта ($1) ва фармоишҳои бар пурра ба мизи интихобшуда мегузаранд."],["^Obuna: 1 kun qoldi$","Подписка: остался 1 дн.","Subscription: 1 day left","Abonelik: 1 gün kaldı","Жазылу: 1 күн қалды","Жазылуу: 1 күн калды","Обуна: 1 рӯз мондааст"],["^Obuna: (\\d+) kun qoldi$","Подписка: осталось $1 дн.","Subscription: $1 days left","Abonelik: $1 gün kaldı","Жазылу: $1 күн қалды","Жазылуу: $1 күн калды","Обуна: $1 рӯз мондааст"],["^Obuna muddati bugun tugaydi\\. To'lov uchun: (.*)$","Подписка заканчивается сегодня. Для оплаты: $1","Subscription ends today. To pay: $1","Abonelik bugün bitiyor. Ödeme için: $1","Жазылу бүгін аяқталады. Төлем үшін: $1","Жазылуу бүгүн бүтөт. Төлөм үчүн: $1","Обуна имрӯз тамом мешавад. Барои пардохт: $1"],["^Obuna muddati (\\d+) kundan keyin tugaydi\\. To'lov uchun: (.*)$","Подписка заканчивается через $1 дн. Для оплаты: $2","Subscription ends in $1 day(s). To pay: $2","Abonelik $1 gün sonra bitiyor. Ödeme için: $2","Жазылу $1 күннен кейін аяқталады. Төлем үшін: $2","Жазылуу $1 күндөн кийин бүтөт. Төлөм үчүн: $2","Обуна пас аз $1 рӯз тамом мешавад. Барои пардохт: $2"],["^Stollardan: (.*) · Bardan: (.*)$","Столы: $1 · Бар: $2","Tables: $1 · Bar: $2","Masalar: $1 · Bar: $2","Үстелдер: $1 · Бар: $2","Үстөлдөр: $1 · Бар: $2","Мизҳо: $1 · Бар: $2"],["^Stollar: (.*) · Bar: (.*)$","Столы: $1 · Бар: $2","Tables: $1 · Bar: $2","Masalar: $1 · Bar: $2","Үстелдер: $1 · Бар: $2","Үстөлдөр: $1 · Бар: $2","Мизҳо: $1 · Бар: $2"],["^(\\d+) ta to'lov serverga yuborilmoqda\\. Yuborilgach hisobot hamma qurilmada bir xil bo'ladi\\.$","Оплат отправляется на сервер: $1. После отправки отчёт будет одинаковым на всех устройствах.","$1 payment(s) are being sent to the server. Once sent, the report will be identical on all devices.","$1 ödeme sunucuya gönderiliyor. Gönderildikten sonra rapor tüm cihazlarda aynı olacak.","$1 төлем серверге жіберілуде. Жіберілгеннен кейін есеп барлық құрылғыда бірдей болады.","$1 төлөм серверге жөнөтүлүүдө. Жөнөтүлгөндөн кийин отчёт бардык түзмөктө бирдей болот.","$1 пардохт ба сервер фиристода мешавад. Пас аз фиристодан ҳисобот дар ҳамаи дастгоҳҳо яксон мешавад."],["^Server bilan sinxron ✓ (.*)$","Синхронизировано с сервером ✓ $1","Synced with server ✓ $1","Sunucu ile eşitlendi ✓ $1","Сервермен синхрондалды ✓ $1","Сервер менен шайкештирилди ✓ $1","Бо сервер ҳамоҳанг шуд ✓ $1"],["^Narxi \\((.*)\\)$","Цена ($1)","Price ($1)","Fiyat ($1)","Бағасы ($1)","Баасы ($1)","Нарх ($1)"],["^Ilova versiyasi: (.*)$","Версия приложения: $1","App version: $1","Uygulama sürümü: $1","Қолданба нұсқасы: $1","Колдонмо версиясы: $1","Версияи барнома: $1"]];
 const LANG_COL = { ru: 1, en: 2, tr: 3, kk: 4, ky: 5, tg: 6 };
 const _I18N_MAP = new Map(), _I18N_CACHE = new Map();
 const _I18N_PRE = I18N_P.map(p => [new RegExp(p[0]), p]);
@@ -1444,6 +1453,7 @@ function renderModals() {
 
   if (ui.reportOpen) html += reportModalHtml();
   if (ui.notesOpen) html += notesModalHtml();
+  if (ui.msgOpen) html += msgModalHtml();
 
   if (ui.settingsOpen) {
     html += `
@@ -1453,7 +1463,7 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v53</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v54</p>
           <p style="color:var(--muted2); font-size:11px; margin:-4px 0 8px;">${curCode()} · ${escapeHtml(tzName())}</p>
           ${langSwitchHtml()}
           ${isOwnerClub() ? accountSettingsHtml() : ''}
@@ -1493,6 +1503,7 @@ function renderApp() {
           <div class="eyebrow">Klub nazorati</div>
           <h1 id="club-title">Bilyard klubi</h1>
           <div id="sub-days"></div>
+          <div id="msg-link"></div>
         </div>
         <div class="right" id="header-status"></div>
       </header>
@@ -1790,6 +1801,7 @@ function licCoverScreen() {
 }
 
 function renderSubDays() {
+  renderMsgLink();
   const el = document.getElementById('sub-days');
   if (!el) return;
   el.className = '';
@@ -1829,6 +1841,7 @@ function applyLicense(res) {
     applyLicense._fk = fk;
     flushArchive();
     notesSync();
+    msgSync();
     liveStart();
     syncClock();
     return;
@@ -2355,6 +2368,70 @@ async function fetchArchiveMonth(month) {
 }
 
 // ---- Daftar (oddiy qaydlar: kim qancha qarz va h.k.) ----
+
+// =====================================================================
+//  XABARLAR: admin yuborgan yangilik/chegirma (hammaga: announcements, yakka: clubs/KOD/inbox)
+// =====================================================================
+const MSG_SEEN_KEY = 'ph-seen-v1';
+let msgList = [];
+function msgSeen() { try { return JSON.parse(localStorage.getItem(MSG_SEEN_KEY) || '[]'); } catch (e) { return []; } }
+function msgText(m) {
+  const order = LANG === 'uz' ? ['uz', 'en', 'ru'] : LANG === 'ru' ? ['ru', 'en', 'uz'] : LANG === 'en' ? ['en', 'ru', 'uz'] : ['en', 'ru', 'uz'];
+  for (const k of order) if (m[k] && String(m[k]).trim()) return String(m[k]);
+  return '';
+}
+async function msgFetch(path) {
+  try {
+    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 8000);
+    const r = await fetch(LICENSE_DB_URL.replace(/\/+$/, '') + path + '.json', { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+    clearTimeout(timer);
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
+async function msgSync() {
+  if (!license.code) return;
+  const [a, b] = await Promise.all([msgFetch('/announcements'), msgFetch('/clubs/' + encodeURIComponent(license.code) + '/inbox')]);
+  if (a === null && b === null) return;
+  const out = [];
+  const add = (o, kind) => { if (o && typeof o === 'object') for (const id of Object.keys(o)) { const m = o[id]; if (m && typeof m === 'object' && typeof m.t === 'number' && msgText(m)) out.push({ id: kind + id, t: m.t, title: String(m.title || ''), m }); } };
+  add(a, 'a'); add(b, 'i');
+  out.sort((x, y) => y.t - x.t);
+  msgList = out.slice(0, 20);
+  renderMsgLink();
+  if (ui.msgOpen) render();
+}
+function msgUnread() { const seen = msgSeen(); return msgList.filter(x => !seen.includes(x.id)).length; }
+function renderMsgLink() {
+  const el = document.getElementById('msg-link');
+  if (!el) return;
+  if (!msgList.length) { el.innerHTML = ''; return; }
+  const n = msgUnread();
+  const html = `<button class="${n ? 'new' : ''}" onclick="openMsgs()">${n ? '✉ Yangi xabarlar: ' + n : '✉ Xabarlar'}</button>`;
+  if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+}
+function openMsgs() {
+  ui.msgOpen = true; render();
+  try { localStorage.setItem(MSG_SEEN_KEY, JSON.stringify(msgList.map(x => x.id))); } catch (e) {}
+  renderMsgLink();
+}
+function closeMsgs() { ui.msgOpen = false; render(); }
+function msgModalHtml() {
+  return `
+    <div class="overlay" onclick="closeMsgs()">
+      <div class="modal" style="max-width:480px" onclick="event.stopPropagation()">
+        <div class="modal-top"><h3>Xabarlar</h3><button onclick="closeMsgs()">✕</button></div>
+        ${msgList.length === 0 ? `<p class="bar-empty">Hozircha xabar yo'q.</p>` : msgList.map(x => `
+          <div class="msg-item">
+            <div class="mt">${new Date(x.t).toLocaleDateString()}</div>
+            ${x.title ? `<div class="mh"><b>${escapeHtml(x.title)}</b></div>` : ''}
+            <div class="mb">${escapeHtml(msgText(x.m))}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
 function openNotes() { ui.notesOpen = true; render(); notesSync(); }
 function closeNotes() { ui.notesOpen = false; render(); }
 function addNote() {
