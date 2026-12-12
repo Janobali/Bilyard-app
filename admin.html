@@ -316,10 +316,38 @@ function sentMessages() {
   return out.sort((a, b) => b.m.t - a.m.t).slice(0, 30);
 }
 async function openMsg(code) { modal = { type: 'msg', code: code || '' }; renderModal(); await loadAnnouncements(); if (modal && modal.type === 'msg') renderModal(); }
+const MSG_LANGS = ['uz', 'ru', 'en', 'tr', 'kk', 'ky', 'tg'];
+const MSG_LNAME = { uz: "O'zbekcha", ru: 'Ruscha', en: 'Inglizcha', tr: 'Turkcha', kk: 'Qozoqcha', ky: "Qirg'izcha", tg: 'Tojikcha' };
+const MYMEMORY = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-GB', tr: 'tr-TR', kk: 'kk-KZ', ky: 'ky-KG', tg: 'tg-TJ' };
+async function mtOne(text, from, to) {
+  const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=' + from + '|' + to);
+  if (!r.ok) throw new Error('http');
+  const j = await r.json();
+  const out = j && j.responseData && j.responseData.translatedText;
+  if (!out || /MYMEMORY WARNING|INVALID/i.test(out)) throw new Error('mt');
+  return out;
+}
+async function autoTranslate() {
+  const src = ($('m-uz').value || '').trim(), srcT = ($('mt-uz').value || '').trim();
+  if (!src) { toast("Avval o'zbekcha matnni yozing.", true); return; }
+  const btn = $('m-tr'); btn.disabled = true; btn.textContent = 'Tarjima qilinmoqda…';
+  let fail = 0;
+  for (const l of MSG_LANGS) {
+    if (l === 'uz') continue;
+    try {
+      $('m-' + l).value = await mtOne(src.slice(0, 480), MYMEMORY.uz, MYMEMORY[l]);
+      if (srcT) $('mt-' + l).value = await mtOne(srcT.slice(0, 200), MYMEMORY.uz, MYMEMORY[l]);
+    } catch (e) { fail++; }
+  }
+  btn.disabled = false; btn.textContent = 'Boshqa tillarga tarjima qilish';
+  toast(fail ? fail + " ta tilga tarjima bo'lmadi (bo'sh qoldi)" : "Tarjima tayyor — o'qib chiqing, kerak bo'lsa tuzating");
+}
 async function sendMsg() {
   const g = id => ($(id).value || '').trim();
-  const m = { t: Date.now(), title: g('m-title').slice(0, 80), uz: g('m-uz').slice(0, 1000), ru: g('m-ru').slice(0, 1000), en: g('m-en').slice(0, 1000) };
-  if (!m.uz && !m.ru && !m.en) { toast('Xabar matnini yozing.', true); return; }
+  const m = { t: Date.now(), title: '', titles: {} };
+  for (const l of MSG_LANGS) { m[l] = g('m-' + l).slice(0, 1000); const tt = g('mt-' + l).slice(0, 80); if (tt) m.titles[l] = tt; }
+  if (!m.title && m.titles.uz) m.title = m.titles.uz;
+  if (!MSG_LANGS.some(l => m[l])) { toast('Xabar matnini yozing.', true); return; }
   const to = $('m-to').value;
   const id = 'm' + Date.now().toString(36);
   const path = to ? '/clubs/' + to + '/inbox/' + id : '/announcements/' + id;
@@ -425,7 +453,7 @@ function renderMain() {
   $('app').innerHTML = `
     <div class="wrap">
       <header class="top">
-        <div><div class="eyebrow">Admin</div><h1>Bilyard klublar</h1><div style="font-size:10px;opacity:.5">admin v11</div></div>
+        <div><div class="eyebrow">Admin</div><h1>Bilyard klublar</h1><div style="font-size:10px;opacity:.5">admin v12</div></div>
         <div><button class="linkbtn" onclick="openMsg('')">Xabar</button><button class="linkbtn" onclick="openInbox()">Takliflar<span id="fb-count"></span></button><button class="linkbtn" onclick="openPin()">PIN</button><button class="linkbtn" onclick="refresh()">Yangilash</button><button class="linkbtn" onclick="signOut()">Chiqish</button></div>
       </header>
       <div id="offnote" style="display:none;background:#8a5a00;color:#fff;font-size:13px;padding:8px 12px;border-radius:8px;margin-bottom:10px;"></div>
@@ -555,11 +583,8 @@ function renderModal() {
       <div class="overlay" onclick="closeModal()"><div class="modal" onclick="event.stopPropagation()">
         <h3>Obunachilarga xabar</h3>
         <div class="field"><label for="m-to">Kimga</label><select id="m-to">${opts}</select></div>
-        <div class="field"><label for="m-title">Sarlavha (ixtiyoriy)</label><input id="m-title" type="text" maxlength="80" /></div>
-        <div class="field"><label for="m-uz">Matn (o'zbekcha)</label><textarea id="m-uz" rows="3" maxlength="1000" style="width:100%"></textarea></div>
-        <div class="field"><label for="m-ru">Matn (ruscha, ixtiyoriy)</label><textarea id="m-ru" rows="3" maxlength="1000" style="width:100%"></textarea></div>
-        <div class="field"><label for="m-en">Matn (inglizcha, ixtiyoriy)</label><textarea id="m-en" rows="3" maxlength="1000" style="width:100%"></textarea></div>
-        <p class="hint">Boshqa tillardagi mijozlarga inglizcha, bo'lmasa ruscha, bo'lmasa o'zbekcha matn ko'rinadi.</p>
+        <p class="hint">Faqat o'zbekcha yozing va "tarjima" tugmasini bosing — qolgan 6 tilga avtomatik tarjima qilinadi (avtomatik tarjima aniq bo'lmasligi mumkin, yuborishdan oldin ko'zdan kechiring).</p>
+${MSG_LANGS.map(l => `<div class="field"><label for="m-${l}">${MSG_LNAME[l]}</label><input id="mt-${l}" type="text" maxlength="80" placeholder="Sarlavha (ixtiyoriy)" style="margin-bottom:4px" /><textarea id="m-${l}" rows="3" maxlength="1000" style="width:100%"></textarea></div>${l === 'uz' ? '<button class="btn ghost" id="m-tr" onclick="autoTranslate()" style="margin-bottom:10px">Boshqa tillarga tarjima qilish</button>' : ''}`).join('')}
         <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Yopish</button><button class="btn gold" onclick="sendMsg()">Yuborish</button></div>
         <h3 style="margin-top:16px">Yuborilganlar (${sent.length})</h3>
         ${sent.map(x => `<div style="border-top:1px solid rgba(255,255,255,0.12);padding:8px 0"><div style="font-size:12px;opacity:.7">${x.scope ? esc((clubs[x.scope] || {}).name || x.scope) : 'HAMMAGA'} · ${fmtDate(x.m.t)}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(x.m.title ? x.m.title + ': ' : '')}${esc(x.m.uz || x.m.en || x.m.ru || '')}</div><button class="btn ghost" onclick="delMsg('${esc(x.scope)}','${esc(x.id)}')">O'chirish</button></div>`).join('')}
