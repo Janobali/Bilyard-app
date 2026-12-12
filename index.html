@@ -241,6 +241,9 @@
   .gr-name{ font-size:14px; color:var(--cream); }
   .ob-hint{ font-size:12px; color:var(--muted2); margin:6px 0 10px; }
   .lic-box label{ display:block; font-size:11px; color:var(--muted2); margin:8px 0 3px; }
+  .fb-text{ width:100%; box-sizing:border-box; min-height:70px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:9px 10px; color:var(--cream); font-size:16px; font-family:inherit; resize:vertical; }
+  .del-box{ background:rgba(178,58,46,0.12); border:1px solid rgba(178,58,46,0.4); border-radius:8px; padding:10px; margin-top:8px; }
+  .del-warn{ font-size:12px; color:#E8A79C; margin-bottom:8px; }
   .acct-mail{ font-size:12px; color:var(--brass); word-break:break-all; }
   .acct-msg{ font-size:12px; min-height:16px; margin:6px 0; }
   .lang-sw{ display:flex; gap:6px; justify-content:center; margin:0 0 14px; flex-wrap:wrap; }
@@ -315,8 +318,13 @@ const HOUR_WORD = { uz: 'soat', ru: 'час', en: 'hour', tr: 'saat', kk: 'са�
 
 // ---- Valyuta ----
 const CURRENCIES = {
-  UZS: { dec: 0 }, KZT: { dec: 0, sym: '₸' }, RUB: { dec: 0, sym: '₽' }, KGS: { dec: 0 },
-  USD: { dec: 2, sym: '$', pre: true }, TRY: { dec: 0, sym: '₺' }, EUR: { dec: 2, sym: '€', pre: true },
+  UZS: { dec: 0 }, KZT: { dec: 0, sym: '₸' }, RUB: { dec: 0, sym: '₽' }, KGS: { dec: 0 }, TJS: { dec: 2 },
+  TRY: { dec: 0, sym: '₺' }, AZN: { dec: 2, sym: '₼' }, GEL: { dec: 2, sym: '₾' }, AMD: { dec: 0, sym: '֏' },
+  UAH: { dec: 2, sym: '₴' }, BYN: { dec: 2 }, PLN: { dec: 2, sym: 'zł' },
+  USD: { dec: 2, sym: '$', pre: true }, EUR: { dec: 2, sym: '€', pre: true }, GBP: { dec: 2, sym: '£', pre: true },
+  AED: { dec: 2 }, SAR: { dec: 2 }, EGP: { dec: 2 }, PKR: { dec: 0 }, INR: { dec: 0, sym: '₹', pre: true },
+  MXN: { dec: 2, sym: 'MX$', pre: true }, BRL: { dec: 2, sym: 'R$', pre: true }, ARS: { dec: 0, sym: 'AR$', pre: true },
+  COP: { dec: 0, sym: 'COL$', pre: true }, CLP: { dec: 0, sym: 'CL$', pre: true }, PEN: { dec: 2, sym: 'S/', pre: true },
 };
 function curCode() { try { const c = license && license.cur; return CURRENCIES[c] ? c : 'UZS'; } catch (e) { return 'UZS'; } }
 function curDec() { return CURRENCIES[curCode()].dec; }
@@ -325,6 +333,7 @@ function curName() {
   if (d.sym) return d.sym;
   if (c === 'UZS') return LANG === 'uz' ? "so'm" : LANG === 'tg' ? 'сӯм' : (LANG === 'ru' || LANG === 'kk' || LANG === 'ky') ? 'сум' : 'UZS';
   if (c === 'KGS') return LANG === 'uz' ? 'som' : (LANG === 'ru' || LANG === 'kk' || LANG === 'ky' || LANG === 'tg') ? 'сом' : 'KGS';
+  if (c === 'TJS') return LANG === 'tg' ? 'сомонӣ' : (LANG === 'ru' || LANG === 'kk' || LANG === 'ky') ? 'сомони' : 'TJS';
   return c;
 }
 function rnd(x) { const f = Math.pow(10, curDec()); const v = Math.round((+x || 0) * f) / f; return isNaN(v) ? 0 : v; }
@@ -530,7 +539,17 @@ const I18N_D = [
   ["Nomi va soatlik narxini o'zgartirish mumkin.","Можно менять название и цену за час.","You can change the name and hourly price.","Adı ve saatlik fiyat değiştirilebilir.","Атауы мен сағаттық бағасын өзгертуге болады.","Аталышын жана саатлык баасын өзгөртсө болот.","Ном ва нархи соатиро тағйир додан мумкин аст."],
   ["Narxi (soatiga)","Цена (за час)","Price (per hour)","Fiyat (saatlik)","Бағасы (сағатына)","Баасы (саатына)","Нарх (дар як соат)"],
   ["Klubingizda nimalar bor? Sonini yozing, keyin narxini (soatiga) kiriting.","Что есть в вашем клубе? Укажите количество, затем цену (за час).","What does your club have? Enter the quantity, then the hourly price.","Kulübünüzde neler var? Sayısını yazın, sonra saatlik fiyatı girin.","Клубыңызда не бар? Санын жазыңыз, содан кейін сағаттық бағасын енгізіңіз.","Клубуңузда эмне бар? Санын жазыңыз, анан саатлык баасын киргизиңиз.","Дар клуби шумо чӣ ҳаст? Миқдорро нависед, сипас нархи соатиро ворид кунед."],
-  ["Stollar soni","Количество столов","Number of tables","Masa sayısı","Үстел саны","Үстөлдөр саны","Шумораи мизҳо"]
+  ["Stollar soni","Количество столов","Number of tables","Masa sayısı","Үстел саны","Үстөлдөр саны","Шумораи мизҳо"],
+  ["Taklif yoki shikoyat", "Предложение или жалоба", "Suggestion or complaint", "Öneri veya şikayet", "Ұсыныс немесе шағым", "Сунуш же даттануу", "Пешниҳод ё шикоят"],
+  ["Fikringizni yozing: nima yoqmadi yoki nima qo'shilsin?", "Напишите: что не понравилось или что добавить?", "Tell us what you did not like or what to add.", "Yazın: neyi beğenmediniz veya ne eklensin?", "Жазыңыз: не ұнамады немесе не қосу керек?", "Жазыңыз: эмне жакпады же эмне кошуу керек?", "Нависед: чӣ маъқул нашуд ё чӣ илова шавад?"],
+  ["Yuborish", "Отправить", "Send", "Gönder", "Жіберу", "Жөнөтүү", "Фиристодан"],
+  ["Rahmat! Xabaringiz yuborildi.", "Спасибо! Сообщение отправлено.", "Thank you! Your message was sent.", "Teşekkürler! Mesajınız gönderildi.", "Рахмет! Хабарламаңыз жіберілді.", "Рахмат! Билдирүүңүз жөнөтүлдү.", "Ташаккур! Паёми шумо фиристода шуд."],
+  ["Yuborib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.", "Не удалось отправить. Проверьте интернет и повторите.", "Could not send. Check your internet and try again.", "Gönderilemedi. İnternetinizi kontrol edip tekrar deneyin.", "Жіберу мүмкін болмады. Интернетті тексеріп, қайталап көріңіз.", "Жөнөтүү мүмкүн болбоду. Интернетти текшерип, кайра аракет кылыңыз.", "Фиристода нашуд. Интернетро санҷида, дубора кӯшиш кунед."],
+  ["Avval xabar yozing.", "Сначала напишите сообщение.", "Write a message first.", "Önce bir mesaj yazın.", "Алдымен хабарлама жазыңыз.", "Адегенде билдирүү жазыңыз.", "Аввал паём нависед."],
+  ["Hisobni o'chirish", "Удалить аккаунт", "Delete account", "Hesabı sil", "Аккаунтты жою", "Аккаунтту өчүрүү", "Нест кардани ҳисоб"],
+  ["Diqqat! Klub, hisobotlar va butun arxiv butunlay o'chadi. Qaytarib bo'lmaydi. Tasdiqlash uchun parolingizni kiriting.", "Внимание! Клуб, отчёты и весь архив будут удалены навсегда. Отменить нельзя. Для подтверждения введите пароль.", "Warning! The club, reports and the whole archive will be deleted permanently. This cannot be undone. Enter your password to confirm.", "Dikkat! Kulüp, raporlar ve tüm arşiv kalıcı olarak silinecek. Geri alınamaz. Onaylamak için parolanızı girin.", "Назар аударыңыз! Клуб, есептер және бүкіл мұрағат біржола жойылады. Қайтару мүмкін емес. Растау үшін құпиясөзді енгізіңіз.", "Көңүл буруңуз! Клуб, отчёттор жана бүт архив биротоло өчөт. Кайтаруу мүмкүн эмес. Ырастоо үчүн сырсөздү киргизиңиз.", "Диққат! Клуб, ҳисоботҳо ва тамоми бойгонӣ ба таври доимӣ нест мешаванд. Баргардонида намешавад. Барои тасдиқ рамзро ворид кунед."],
+  ["Butunlay o'chirish", "Удалить навсегда", "Delete permanently", "Kalıcı olarak sil", "Біржола жою", "Биротоло өчүрүү", "Нест кардан ба таври доимӣ"],
+  ["Valyuta o'zgarsa, narxlar avtomatik o'zgarmaydi — ularni o'zingiz yozasiz.", "При смене валюты цены не пересчитываются — укажите их сами.", "If you change the currency, prices are not converted — enter them yourself.", "Para birimi değişirse fiyatlar otomatik değişmez — kendiniz yazın.", "Валюта өзгерсе, бағалар автоматты түрде өзгермейді — оларды өзіңіз жазыңыз.", "Валюта өзгөрсө, баалар автоматтык түрдө өзгөрбөйт — аларды өзүңүз жазыңыз.", "Агар асъор тағйир ёбад, нархҳо худкор тағйир намеёбанд — онҳоро худатон нависед."]
 ];
 // Andozalar: [regex, ru, en, tr, kk, ky, tg]; $1, $2 — topilgan qismlar
 const I18N_P = [["^(\\d+) \\/ (\\d+) stol band$","$1 / $2 столов занято","$1 / $2 tables busy","$1 / $2 masa dolu","$1 / $2 үстел бос емес","$1 / $2 үстөл бош эмес","$1 / $2 миз банд аст"],["^Boshlangan: (.*) · tuzatish$","Начато: $1 · изменить","Started: $1 · edit","Başlangıç: $1 · düzenle","Басталды: $1 · түзету","Башталды: $1 · оңдоо","Оғоз: $1 · тағйир"],["^(.*) \\/ soat · narxni o'zgartirish$","$1 / час · изменить цену","$1 / hour · change price","$1 / saat · fiyatı değiştir","$1 / сағат · бағаны өзгерту","$1 / саат · баасын өзгөртүү","$1 / соат · тағйири нарх"],["^(.*) — bardan buyurtma$","$1 — заказ из бара","$1 — bar order","$1 — bar siparişi","$1 — бардан тапсырыс","$1 — бардан буйрутма","$1 — фармоиш аз бар"],["^(.*) — hisob-kitob$","$1 — расчёт","$1 — checkout","$1 — hesap","$1 — есептесу","$1 — эсептешүү","$1 — ҳисобу китоб"],["^Davomiylik: (.*)$","Длительность: $1","Duration: $1","Süre: $1","Ұзақтығы: $1","Узактыгы: $1","Давомнокӣ: $1"],["^(.*) — tarix$","$1 — история","$1 — history","$1 — geçmiş","$1 — тарих","$1 — тарых","$1 — таърих"],["^(.*) — boshqa stolga ko'chirish$","$1 — перенос на другой стол","$1 — move to another table","$1 — başka masaya taşı","$1 — басқа үстелге көшіру","$1 — башка үстөлгө көчүрүү","$1 — интиқол ба мизи дигар"],["^O'tgan vaqt \\((.*)\\) va bar buyurtmalari tanlangan stolga to'liq ko'chadi\\.$","Прошедшее время ($1) и заказы бара полностью перейдут на выбранный стол.","Elapsed time ($1) and bar orders will move in full to the selected table.","Geçen süre ($1) ve bar siparişleri seçilen masaya tamamen taşınır.","Өткен уақыт ($1) және бар тапсырыстары таңдалған үстелге толық көшеді.","Өткөн убакыт ($1) жана бар буйрутмалары тандалган үстөлгө толугу менен көчөт.","Вақти гузашта ($1) ва фармоишҳои бар пурра ба мизи интихобшуда мегузаранд."],["^Obuna: 1 kun qoldi$","Подписка: остался 1 дн.","Subscription: 1 day left","Abonelik: 1 gün kaldı","Жазылу: 1 күн қалды","Жазылуу: 1 күн калды","Обуна: 1 рӯз мондааст"],["^Obuna: (\\d+) kun qoldi$","Подписка: осталось $1 дн.","Subscription: $1 days left","Abonelik: $1 gün kaldı","Жазылу: $1 күн қалды","Жазылуу: $1 күн калды","Обуна: $1 рӯз мондааст"],["^Obuna muddati bugun tugaydi\\. To'lov uchun: (.*)$","Подписка заканчивается сегодня. Для оплаты: $1","Subscription ends today. To pay: $1","Abonelik bugün bitiyor. Ödeme için: $1","Жазылу бүгін аяқталады. Төлем үшін: $1","Жазылуу бүгүн бүтөт. Төлөм үчүн: $1","Обуна имрӯз тамом мешавад. Барои пардохт: $1"],["^Obuna muddati (\\d+) kundan keyin tugaydi\\. To'lov uchun: (.*)$","Подписка заканчивается через $1 дн. Для оплаты: $2","Subscription ends in $1 day(s). To pay: $2","Abonelik $1 gün sonra bitiyor. Ödeme için: $2","Жазылу $1 күннен кейін аяқталады. Төлем үшін: $2","Жазылуу $1 күндөн кийин бүтөт. Төлөм үчүн: $2","Обуна пас аз $1 рӯз тамом мешавад. Барои пардохт: $2"],["^Stollardan: (.*) · Bardan: (.*)$","Столы: $1 · Бар: $2","Tables: $1 · Bar: $2","Masalar: $1 · Bar: $2","Үстелдер: $1 · Бар: $2","Үстөлдөр: $1 · Бар: $2","Мизҳо: $1 · Бар: $2"],["^Stollar: (.*) · Bar: (.*)$","Столы: $1 · Бар: $2","Tables: $1 · Bar: $2","Masalar: $1 · Bar: $2","Үстелдер: $1 · Бар: $2","Үстөлдөр: $1 · Бар: $2","Мизҳо: $1 · Бар: $2"],["^(\\d+) ta to'lov serverga yuborilmoqda\\. Yuborilgach hisobot hamma qurilmada bir xil bo'ladi\\.$","Оплат отправляется на сервер: $1. После отправки отчёт будет одинаковым на всех устройствах.","$1 payment(s) are being sent to the server. Once sent, the report will be identical on all devices.","$1 ödeme sunucuya gönderiliyor. Gönderildikten sonra rapor tüm cihazlarda aynı olacak.","$1 төлем серверге жіберілуде. Жіберілгеннен кейін есеп барлық құрылғыда бірдей болады.","$1 төлөм серверге жөнөтүлүүдө. Жөнөтүлгөндөн кийин отчёт бардык түзмөктө бирдей болот.","$1 пардохт ба сервер фиристода мешавад. Пас аз фиристодан ҳисобот дар ҳамаи дастгоҳҳо яксон мешавад."],["^Server bilan sinxron ✓ (.*)$","Синхронизировано с сервером ✓ $1","Synced with server ✓ $1","Sunucu ile eşitlendi ✓ $1","Сервермен синхрондалды ✓ $1","Сервер менен шайкештирилди ✓ $1","Бо сервер ҳамоҳанг шуд ✓ $1"],["^Narxi \\((.*)\\)$","Цена ($1)","Price ($1)","Fiyat ($1)","Бағасы ($1)","Баасы ($1)","Нарх ($1)"],["^Ilova versiyasi: (.*)$","Версия приложения: $1","App version: $1","Uygulama sürümü: $1","Қолданба нұсқасы: $1","Колдонмо версиясы: $1","Версияи барнома: $1"]];
@@ -1430,10 +1449,11 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v51</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v52</p>
           <p style="color:var(--muted2); font-size:11px; margin:-4px 0 8px;">${curCode()} · ${escapeHtml(tzName())}</p>
           ${langSwitchHtml()}
           ${isOwnerClub() ? accountSettingsHtml() : ''}
+          ${feedbackHtml()}
           <p style="color:var(--muted2); font-size:12px; margin:-4px 0 12px;">${isOwnerClub() ? 'Nomi va soatlik narxini oʻzgartirish mumkin.' : 'Nomi va soatlik narxini oʻzgartirish mumkin. Stollar sonini ilova egasi belgilaydi.'}</p>
           ${GROUPS.flatMap(g => state.tables.filter(t => t.group === g)).map(t => {
             return `
@@ -2027,7 +2047,11 @@ async function resumeAccount() {
   }
 }
 function guessCurrency(tz) {
-  const m = { 'Asia/Tashkent': 'UZS', 'Asia/Samarkand': 'UZS', 'Asia/Almaty': 'KZT', 'Asia/Aqtobe': 'KZT', 'Asia/Aqtau': 'KZT', 'Asia/Oral': 'KZT', 'Asia/Bishkek': 'KGS', 'Europe/Istanbul': 'TRY' };
+  const m = { 'Asia/Tashkent': 'UZS', 'Asia/Samarkand': 'UZS', 'Asia/Almaty': 'KZT', 'Asia/Aqtobe': 'KZT', 'Asia/Aqtau': 'KZT', 'Asia/Oral': 'KZT', 'Asia/Qyzylorda': 'KZT',
+    'Asia/Bishkek': 'KGS', 'Asia/Dushanbe': 'TJS', 'Europe/Istanbul': 'TRY', 'Asia/Baku': 'AZN', 'Asia/Tbilisi': 'GEL', 'Asia/Yerevan': 'AMD',
+    'Europe/Kyiv': 'UAH', 'Europe/Kiev': 'UAH', 'Europe/Minsk': 'BYN', 'Europe/Warsaw': 'PLN', 'Europe/London': 'GBP', 'Asia/Dubai': 'AED', 'Asia/Riyadh': 'SAR',
+    'Africa/Cairo': 'EGP', 'Asia/Karachi': 'PKR', 'Asia/Kolkata': 'INR', 'Asia/Calcutta': 'INR', 'America/Mexico_City': 'MXN', 'America/Sao_Paulo': 'BRL',
+    'America/Argentina/Buenos_Aires': 'ARS', 'America/Bogota': 'COP', 'America/Santiago': 'CLP', 'America/Lima': 'PEN' };
   if (m[tz]) return m[tz];
   if (/^Europe\/(Moscow|Samara|Kaliningrad|Volgograd|Kirov|Saratov|Ulyanovsk|Astrakhan)$/.test(tz) || /^Asia\/(Yekaterinburg|Omsk|Novosibirsk|Krasnoyarsk|Irkutsk|Yakutsk|Vladivostok|Magadan|Kamchatka)$/.test(tz)) return 'RUB';
   if (/^Europe\//.test(tz)) return 'EUR';
@@ -2127,11 +2151,15 @@ function accountSettingsHtml() {
       <div class="acct-mail">${escapeHtml(acct.email || '')}</div>
       <label for="as-name">Klub nomi</label>
       <input id="as-name" type="text" maxlength="40" value="${escapeHtml(license.name || '')}" style="width:100%;margin-bottom:8px;" />
+      <div class="ob-row"><div><label for="as-cur">Valyuta</label><select id="as-cur" class="plain">${curOptionsHtml(curCode())}</select></div>
+      <div><label for="as-tz">Vaqt zonasi</label><select id="as-tz" class="plain">${tzOptionsHtml(tzName())}</select></div></div>
+      <div class="ob-hint">Valyuta o'zgarsa, narxlar avtomatik o'zgarmaydi — ularni o'zingiz yozasiz.</div>
       <label>Stollar soni</label>
       ${GROUPS.map(g => `<div class="gr-row"><div class="gr-name">${escapeHtml(gLabel(g))}</div><input class="gr-c" id="as-c-${g}" type="number" inputmode="numeric" min="0" max="60" value="${t[g] || 0}" /></div>`).join('')}
       <div id="as-msg" class="acct-msg"></div>
       <button class="lic-btn" style="padding:10px;font-size:14px;" onclick="saveAccountSettings()">Saqlash</button>
       <button class="lic-link" onclick="signOutAccount()">${signOutAsk ? 'Rostdan chiqasizmi? Ha' : 'Hisobdan chiqish'}</button>
+      ${deleteAccountHtml()}
     </div>`;
 }
 function asMsg(t, bad) { const e = document.getElementById('as-msg'); if (e) { e.textContent = t; e.style.color = bad ? '#E8A79C' : '#9fd8a8'; } }
@@ -2146,6 +2174,9 @@ async function saveAccountSettings() {
   try {
     const base = '/clubs/' + encodeURIComponent(license.code);
     if (name !== license.name) { await dbPutAuth(base + '/name', name.slice(0, 40)); license.name = name.slice(0, 40); }
+    const newCur = document.getElementById('as-cur').value, newTz = document.getElementById('as-tz').value;
+    if (CURRENCIES[newCur] && newCur !== curCode()) { await dbPutAuth(base + '/cur', newCur); license.cur = newCur; }
+    if (validTz(newTz) && newTz !== tzName()) { await dbPutAuth(base + '/tz', newTz); license.tz = newTz; }
     const cur = license.tablesCfg || {};
     if (GROUPS.some(g => (cur[g] || 0) !== cnt[g])) {
       await dbPutAuth(base + '/tables', cnt);
@@ -2154,12 +2185,76 @@ async function saveAccountSettings() {
     }
     await saveLicense();
     updateClubTitle();
-    if (reconcileTables()) render();
+    reconcileTables(); render();
     asMsg('Saqlandi ✓', false);
   } catch (e) {
     asMsg(e && e.code === 'NETWORK' ? "Internetga ulanib bo'lmadi. Qayta urinib ko'ring." : "Saqlab bo'lmadi. Qayta urinib ko'ring.", true);
   } finally { acctBusy = false; }
 }
+
+// ---- Taklif / shikoyat ----
+let fbBusy = false;
+function feedbackHtml() {
+  return `
+    <div class="acct-box">
+      <label for="fb-text">Taklif yoki shikoyat</label>
+      <textarea id="fb-text" class="fb-text" maxlength="1000" placeholder="Fikringizni yozing: nima yoqmadi yoki nima qo'shilsin?"></textarea>
+      <div id="fb-msg" class="acct-msg"></div>
+      <button class="lic-btn" style="padding:10px;font-size:14px;" onclick="sendFeedback()">Yuborish</button>
+    </div>`;
+}
+function fbMsg(t, bad) { const e = document.getElementById('fb-msg'); if (e) { e.textContent = tr(t); e.style.color = bad ? '#E8A79C' : '#9fd8a8'; } }
+async function sendFeedback() {
+  if (fbBusy || !license.code) return;
+  const el = document.getElementById('fb-text'); const txt = (el ? el.value : '').trim();
+  if (!txt) { fbMsg('Avval xabar yozing.', true); return; }
+  fbBusy = true;
+  try {
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const r = await fetch(dbUrl('/clubs/' + encodeURIComponent(license.code) + '/feedback/' + id), { method: 'PUT', body: JSON.stringify({ t: Date.now(), x: txt.slice(0, 1000), v: 'v52', l: LANG }) });
+    if (!r.ok) throw new Error('x');
+    if (el) el.value = '';
+    fbMsg('Rahmat! Xabaringiz yuborildi.', false);
+  } catch (e) { fbMsg("Yuborib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.", true); }
+  finally { fbBusy = false; }
+}
+
+// ---- Hisobni o'chirish ----
+let delAsk = false;
+function deleteAccountHtml() {
+  if (!delAsk) return `<button class="lic-link" style="color:#E8A79C" onclick="delAsk=true;openSettings()">Hisobni o'chirish</button>`;
+  return `
+    <div class="del-box">
+      <div class="del-warn">Diqqat! Klub, hisobotlar va butun arxiv butunlay o'chadi. Qaytarib bo'lmaydi. Tasdiqlash uchun parolingizni kiriting.</div>
+      <input id="del-pass" class="plain" type="password" autocomplete="current-password" placeholder="Parol" />
+      <div id="del-msg" class="acct-msg"></div>
+      <button class="lic-btn" style="padding:10px;font-size:14px;background:#B23A2E;color:#fff" onclick="deleteAccount()">Butunlay o'chirish</button>
+      <button class="lic-link" onclick="delAsk=false;openSettings()">Bekor qilish</button>
+    </div>`;
+}
+function delMsg(t) { const e = document.getElementById('del-msg'); if (e) { e.textContent = tr(t); e.style.color = '#E8A79C'; } }
+async function deleteAccount() {
+  if (!isOwnerClub() || acctBusy) return;
+  const pass = (document.getElementById('del-pass') || {}).value || '';
+  if (!pass) { delMsg('Parolni kiriting.'); return; }
+  acctBusy = true;
+  try {
+    const j = await authPost(AUTH_BASE, '/accounts:signInWithPassword', { email: acct.email, password: pass, returnSecureToken: true });
+    setSession(j);
+    const tok = acct.idToken, uid = acct.uid, code = license.code;
+    const d1 = await fetch(dbUrl('/clubs/' + encodeURIComponent(code), tok), { method: 'DELETE' });
+    if (!d1.ok) throw new Error('DB');
+    await fetch(dbUrl('/owners/' + encodeURIComponent(uid), tok), { method: 'DELETE' });
+    try { await authPost(AUTH_BASE, '/accounts:delete', { idToken: tok }); } catch (e) {}
+    liveStop();
+    for (const key of [STORAGE_KEY, LIVE_META_KEY, ARCHIVE_Q_KEY, ARCHIVE_SEED_KEY, NOTEQ_KEY, NOTESEED_KEY, LICENSE_KEY, AUTH_KEY]) { try { await storageDelete(key); } catch (e) {} }
+    location.reload();
+  } catch (e) {
+    acctBusy = false;
+    delMsg(e && e.code === 'NETWORK' ? "Internetga ulanib bo'lmadi. Qayta urinib ko'ring." : (e && e.code && !String(e.code).startsWith('DB') ? authErrText(e) : "Xatolik yuz berdi. Qayta urinib ko'ring."));
+  } finally { acctBusy = false; }
+}
+
 let signOutTimer = null;
 async function signOutAccount(force) {
   if (!force && !signOutAsk) { signOutAsk = true; render(); clearTimeout(signOutTimer); signOutTimer = setTimeout(() => { signOutAsk = false; render(); }, 3500); return; }
