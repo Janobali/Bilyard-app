@@ -90,8 +90,10 @@
     position:relative; border-radius:16px; padding:16px; border:1px solid rgba(255,255,255,0.1);
     overflow:hidden;
   }
-  .card.billiard{ background:linear-gradient(160deg,var(--felt),var(--felt-dark)); }
-  .card.tennis{ background:linear-gradient(160deg,var(--tennis),var(--tennis-dark)); }
+  .card.g-billiard, .card.g-pool, .card.g-snooker{ background:linear-gradient(160deg,var(--felt),var(--felt-dark)); }
+  .card.g-tennis, .card.g-foosball, .card.g-other{ background:linear-gradient(160deg,var(--tennis),var(--tennis-dark)); }
+  .card.g-ps, .card.g-airhockey{ background:linear-gradient(160deg,#1B2740,#111A2C); }
+  .card.g-pc{ background:linear-gradient(160deg,#2A2140,#1A1429); }
   .card.unpaid{ border-color:rgba(178,58,46,0.6); }
   .card-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
   .card-top .name{ display:flex; align-items:center; gap:8px; font-family:'Oswald',sans-serif; font-size:18px; letter-spacing:.02em; }
@@ -213,8 +215,8 @@
   #sub-days{ font-size:12px; color:var(--muted,#9a9a9a); margin-top:2px; }
   #sub-days.warn{ color:var(--brass); font-weight:600; }
   #sub-days.urgent{ color:#ff6b5b; font-weight:700; }
-  .lic-overlay{ position:fixed; inset:0; z-index:1000; background:var(--charcoal); display:flex; align-items:center; justify-content:center; padding:24px; overflow-y:auto; }
-  .lic-box{ width:100%; max-width:380px; text-align:center; }
+  .lic-overlay{ position:fixed; inset:0; z-index:1000; background:var(--charcoal); display:flex; justify-content:center; padding:24px; overflow-y:auto; }
+  .lic-box{ width:100%; max-width:380px; text-align:center; margin:auto; }
   .lic-box h2{ font-family:'Oswald',sans-serif; font-size:26px; margin:0 0 10px; font-weight:600; }
   .lic-box p{ color:var(--muted); font-size:14px; line-height:1.5; margin:0 0 16px; }
   .lic-box input{ width:100%; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:14px; color:var(--cream); font-size:18px; letter-spacing:.12em; text-align:center; text-transform:uppercase; font-family:inherit; margin-bottom:12px; }
@@ -233,6 +235,12 @@
   .acct-box{ background:rgba(255,255,255,0.05); border-radius:10px; padding:12px; margin:0 0 12px; }
   .acct-box label{ display:block; font-size:11px; color:var(--muted2); margin:6px 0 3px; }
   .acct-box input{ background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:9px 10px; color:var(--cream); font-size:16px; font-family:inherit; min-width:0; box-sizing:border-box; }
+  .gr-row{ display:grid; grid-template-columns:1fr 70px; gap:6px 8px; align-items:center; margin-bottom:6px; }
+  .gr-row .gr-p{ grid-column:1 / -1; width:100%; box-sizing:border-box; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:9px 10px; color:var(--cream); font-size:16px; font-family:inherit; }
+  .gr-row .gr-c{ background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:9px 10px; color:var(--cream); font-size:16px; font-family:inherit; width:100%; box-sizing:border-box; text-align:center; }
+  .gr-name{ font-size:14px; color:var(--cream); }
+  .ob-hint{ font-size:12px; color:var(--muted2); margin:6px 0 10px; }
+  .lic-box label{ display:block; font-size:11px; color:var(--muted2); margin:8px 0 3px; }
   .acct-mail{ font-size:12px; color:var(--brass); word-break:break-all; }
   .acct-msg{ font-size:12px; min-height:16px; margin:6px 0; }
   .lang-sw{ display:flex; gap:6px; justify-content:center; margin:0 0 14px; flex-wrap:wrap; }
@@ -287,12 +295,11 @@ async function syncClock() {
 //  Ilovadagi matnlar o'zbekcha yozilgan; ruscha/inglizcha ko'rinish tarjima lug'ati orqali (DOM ga) qo'llanadi.
 // =====================================================================
 const LANG_KEY = 'bp-lang';
-const LANGS = [['uz', "O'zbekcha"], ['ru', 'Русский'], ['en', 'English']];
+const LANGS = [['uz', "O'zbekcha"], ['ru', 'Русский'], ['en', 'English'], ['tr', 'Türkçe'], ['kk', 'Қазақша'], ['ky', 'Кыргызча'], ['tg', 'Тоҷикӣ']];
 function detectLang() {
-  try { const s = localStorage.getItem(LANG_KEY); if (s === 'uz' || s === 'ru' || s === 'en') return s; } catch (e) {}
+  try { const s = localStorage.getItem(LANG_KEY); if (LANGS.some(x => x[0] === s)) return s; } catch (e) {}
   const n = String((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
-  if (n.startsWith('uz')) return 'uz';
-  if (n.startsWith('ru')) return 'ru';
+  for (const x of LANGS) if (n.startsWith(x[0])) return x[0];
   return 'en';
 }
 const LANG = detectLang();
@@ -303,7 +310,8 @@ function setLang(l) {
 function langSwitchHtml() {
   return `<div class="lang-sw">${LANGS.map(x => `<button class="${x[0] === LANG ? 'on' : ''}" onclick="setLang('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
 }
-function L3(uzS, ruS, enS) { return LANG === 'ru' ? ruS : LANG === 'en' ? enS : uzS; }
+function L3(uzS, ruS, enS) { return LANG === 'uz' ? uzS : (LANG === 'ru' || LANG === 'kk' || LANG === 'ky' || LANG === 'tg') ? ruS : enS; }
+const HOUR_WORD = { uz: 'soat', ru: 'час', en: 'hour', tr: 'saat', kk: 'сағат', ky: 'саат', tg: 'соат' };
 
 // ---- Valyuta ----
 const CURRENCIES = {
@@ -315,8 +323,8 @@ function curDec() { return CURRENCIES[curCode()].dec; }
 function curName() {
   const c = curCode(), d = CURRENCIES[c];
   if (d.sym) return d.sym;
-  if (c === 'UZS') return L3("so'm", 'сум', 'UZS');
-  if (c === 'KGS') return L3('som', 'сом', 'KGS');
+  if (c === 'UZS') return LANG === 'uz' ? "so'm" : LANG === 'tg' ? 'сӯм' : (LANG === 'ru' || LANG === 'kk' || LANG === 'ky') ? 'сум' : 'UZS';
+  if (c === 'KGS') return LANG === 'uz' ? 'som' : (LANG === 'ru' || LANG === 'kk' || LANG === 'ky' || LANG === 'tg') ? 'сом' : 'KGS';
   return c;
 }
 function rnd(x) { const f = Math.pow(10, curDec()); const v = Math.round((+x || 0) * f) / f; return isNaN(v) ? 0 : v; }
@@ -361,140 +369,178 @@ const MONTH_NAMES = {
   uz: ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'],
   ru: ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],
   en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+  tr: ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],
+  kk: ['Қаңтар','Ақпан','Наурыз','Сәуір','Мамыр','Маусым','Шілде','Тамыз','Қыркүйек','Қазан','Қараша','Желтоқсан'],
+  ky: ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],
+  tg: ['Январ','Феврал','Март','Апрел','Май','Июн','Июл','Август','Сентябр','Октябр','Ноябр','Декабр'],
 };
-function monthName(i) { return MONTH_NAMES[LANG][i]; }
+function monthName(i) { return (MONTH_NAMES[LANG] || MONTH_NAMES.en)[i]; }
+
+// ---- Stol turlari (o'yin turlari) ----
+// key: [label, title, base-name] uz / ru / en
+const GROUP_DEF = {
+  billiard:  { uz: ['Bilyard', 'Bilyard stollari', 'Bilyard'], ru: ['Бильярд', 'Бильярдные столы', 'Бильярд'], en: ['Billiard', 'Billiard tables', 'Billiard'], tr: ['Bilardo', 'Bilardo masaları', 'Bilardo'], kk: ['Бильярд', 'Бильярд үстелдері', 'Бильярд'], ky: ['Бильярд', 'Бильярд үстөлдөрү', 'Бильярд'], tg: ['Билярд', 'Мизҳои билярд', 'Билярд'] },
+  pool:      { uz: ['Pul', 'Pul stollari', 'Pul'], ru: ['Пул', 'Столы для пула', 'Пул'], en: ['Pool', 'Pool tables', 'Pool'], tr: ['Pool', 'Pool masaları', 'Pool'], kk: ['Пул', 'Пул үстелдері', 'Пул'], ky: ['Пул', 'Пул үстөлдөрү', 'Пул'], tg: ['Пул', 'Мизҳои пул', 'Пул'] },
+  snooker:   { uz: ['Snooker', 'Snooker stollari', 'Snooker'], ru: ['Снукер', 'Столы для снукера', 'Снукер'], en: ['Snooker', 'Snooker tables', 'Snooker'], tr: ['Snooker', 'Snooker masaları', 'Snooker'], kk: ['Снукер', 'Снукер үстелдері', 'Снукер'], ky: ['Снукер', 'Снукер үстөлдөрү', 'Снукер'], tg: ['Снукер', 'Мизҳои снукер', 'Снукер'] },
+  tennis:    { uz: ['Tennis', 'Tennis stollari', 'Tennis'], ru: ['Теннис', 'Теннисные столы', 'Теннис'], en: ['Tennis', 'Tennis tables', 'Tennis'], tr: ['Tenis', 'Tenis masaları', 'Tenis'], kk: ['Теннис', 'Теннис үстелдері', 'Теннис'], ky: ['Теннис', 'Теннис үстөлдөрү', 'Теннис'], tg: ['Теннис', 'Мизҳои теннис', 'Теннис'] },
+  foosball:  { uz: ['Stol futboli', 'Stol futboli', 'Futbol'], ru: ['Футбол', 'Настольный футбол', 'Футбол'], en: ['Foosball', 'Foosball tables', 'Foosball'], tr: ['Langırt', 'Langırt masaları', 'Langırt'], kk: ['Футбол', 'Үстел футболы', 'Футбол'], ky: ['Футбол', 'Үстөл футболу', 'Футбол'], tg: ['Футбол', 'Футболи мизӣ', 'Футбол'] },
+  airhockey: { uz: ['Aerohokkey', 'Aerohokkey', 'Hokkey'], ru: ['Аэрохоккей', 'Аэрохоккей', 'Хоккей'], en: ['Air hockey', 'Air hockey tables', 'Air hockey'], tr: ['Hava hokeyi', 'Hava hokeyi masaları', 'Hokey'], kk: ['Аэрохоккей', 'Аэрохоккей', 'Хоккей'], ky: ['Аэрохоккей', 'Аэрохоккей', 'Хоккей'], tg: ['Аэрохоккей', 'Аэрохоккей', 'Хоккей'] },
+  ps:        { uz: ['PlayStation', 'PlayStation xonalari', 'PS'], ru: ['PlayStation', 'Комнаты PlayStation', 'PS'], en: ['PlayStation', 'PlayStation rooms', 'PS'], tr: ['PlayStation', 'PlayStation odaları', 'PS'], kk: ['PlayStation', 'PlayStation бөлмелері', 'PS'], ky: ['PlayStation', 'PlayStation бөлмөлөрү', 'PS'], tg: ['PlayStation', 'Ҳуҷраҳои PlayStation', 'PS'] },
+  pc:        { uz: ['Kompyuter', 'Kompyuterlar', 'PC'], ru: ['Компьютер', 'Компьютеры', 'PC'], en: ['PC', 'PC gaming', 'PC'], tr: ['Bilgisayar', 'Bilgisayarlar', 'PC'], kk: ['Компьютер', 'Компьютерлер', 'PC'], ky: ['Компьютер', 'Компьютерлер', 'PC'], tg: ['Компютер', 'Компютерҳо', 'PC'] },
+  other:     { uz: ['Boshqa', 'Boshqa joylar', 'Joy'], ru: ['Другое', 'Другие места', 'Место'], en: ['Other', 'Other spots', 'Spot'], tr: ['Diğer', 'Diğer alanlar', 'Alan'], kk: ['Басқа', 'Басқа орындар', 'Орын'], ky: ['Башка', 'Башка жерлер', 'Орун'], tg: ['Дигар', 'Ҷойҳои дигар', 'Ҷой'] },
+};
+const GROUPS = ['billiard', 'pool', 'snooker', 'tennis', 'foosball', 'airhockey', 'ps', 'pc', 'other'];
+function isGroup(g) { return GROUPS.indexOf(g) >= 0; }
+function gDef(g) { const d = GROUP_DEF[g] || GROUP_DEF.billiard; return d[LANG] || d.en; }
+function gLabel(g) { return gDef(g)[0]; }
+function gTitle(g) { return gDef(g)[1]; }
+function gBase(g) { return gDef(g)[2]; }
 
 // ---- Tarjima lug'ati: [o'zbekcha, ruscha, inglizcha] ----
 const I18N_D = [
-  ['Yuklanmoqda…', 'Загрузка…', 'Loading…'],
-  ["Bugun hali to'lov qabul qilinmagan.", 'Сегодня оплат ещё не было.', 'No payments received today yet.'],
-  ['Saqlashda xatolik', 'Ошибка сохранения', 'Save error'],
-  ['hisobot', 'отчёт', 'report'], ['daftar', 'блокнот', 'notes'], ['sozlamalar', 'настройки', 'settings'],
-  ['Bugun:', 'Сегодня:', 'Today:'],
-  ['Boshlash', 'Старт', 'Start'], ["Bardan qo'shish", 'Добавить из бара', 'Add from bar'], ["To'landi", 'Оплачено', 'Paid'],
-  ["Ko'chirish", 'Перенести', 'Move'], ['Davom ettirish', 'Продолжить', 'Resume'], ['Pauza', 'Пауза', 'Pause'],
-  ["To'xtatish", 'Стоп', 'Stop'], ['Tarixi', 'История', 'History'],
-  ['Tennis', 'Теннис', 'Tennis'], ['Bilyard', 'Бильярд', 'Billiard'],
-  ['Vaqt narxi', 'Время', 'Time cost'], ['Bar buyurtmasi', 'Заказ бара', 'Bar order'], ['Jami', 'Итого', 'Total'],
-  ["Mahsulot yo'q. Yuqoridan qo'shing — narxini o'zingiz belgilaysiz.", 'Товаров нет. Добавьте выше — цену задаёте вы.', 'No items yet. Add them above — you set the price.'],
-  ["o'chirish", 'удалить', 'delete'], ["Qo'shish", 'Добавить', 'Add'],
-  ['Hali bar mahsulotlari qo\'shilmagan. "Bar" bo\'limidan qo\'shing.', 'Товары бара ещё не добавлены. Добавьте их в разделе «Бар».', 'No bar items yet. Add them in the "Bar" section.'],
-  ['Shu safargi buyurtmalar', 'Заказы этого визита', "This visit's orders"],
-  ['Jami to\'lov', 'Итого к оплате', 'Total to pay'], ['Bekor qilish', 'Отмена', 'Cancel'],
-  ["To'landi, yakunlash", 'Оплачено, завершить', 'Paid, finish'],
-  ["Hali bu stol bo'yicha tarix yo'q.", 'Истории по этому столу пока нет.', 'No history for this table yet.'],
-  ['faqat bar', 'только бар', 'bar only'], ['Vaqt:', 'Время:', 'Time:'], ['Bar:', 'Бар:', 'Bar:'], ['Jami:', 'Итого:', 'Total:'],
-  ["Hozircha bo'sh stol yo'q.", 'Свободных столов пока нет.', 'No free tables right now.'], ['Tanlash', 'Выбрать', 'Select'],
-  ['Sozlamalar — stollar', 'Настройки — столы', 'Settings — tables'],
-  ["Nomi va soatlik narxini o'zgartirish mumkin. Stollar sonini ilova egasi belgilaydi.", 'Можно менять название и цену за час. Количество столов задаёт владелец приложения.', 'You can change the name and hourly price. The number of tables is set by the app owner.'],
-  ['Klub nazorati', 'Управление клубом', 'Club management'], ['Bilyard klubi', 'Бильярд-клуб', 'Billiard club'],
-  ['Bilyard stollari', 'Бильярдные столы', 'Billiard tables'], ['Tennis stollari', 'Теннисные столы', 'Tennis tables'],
-  ['Bar', 'Бар', 'Bar'], ['Bar mahsulotlari', 'Товары бара', 'Bar items'], ['Mahsulot nomi', 'Название товара', 'Item name'],
-  ['Klub sozlanmoqda', 'Клуб настраивается', 'Club is being set up'],
-  ['Stollar soni hali belgilanmagan. Iltimos, ilova egasiga murojaat qiling:', 'Количество столов ещё не задано. Обратитесь к владельцу приложения:', 'The number of tables has not been set yet. Please contact the app owner:'],
-  ['Qayta tekshirish', 'Проверить снова', 'Check again'],
-  ['Kichik nosozlik yuz berdi', 'Произошёл небольшой сбой', 'A small error occurred'],
-  ["Stollar va bar mahsulotlarini boshlang'ich holatga qaytarib, ilovani qayta ishga tushiramiz. Har bir xonaning to'lov tarixi saqlanib qoladi.", 'Мы вернём столы и товары бара в исходное состояние и перезапустим приложение. История оплат сохранится.', 'We will reset tables and bar items to their initial state and restart the app. Payment history is kept.'],
-  ['Tiklash', 'Восстановить', 'Restore'],
-  ['Klub kodini kiriting', 'Введите код клуба', 'Enter your club code'],
-  ['Kodni ilova egasidan oling. Faqat bir marta kiritiladi.', 'Получите код у владельца приложения. Вводится только один раз.', 'Get the code from the app owner. You only enter it once.'],
-  ['Kirish', 'Войти', 'Sign in'],
-  ['Obuna muddati tugagan', 'Срок подписки истёк', 'Subscription expired'],
-  ["Ilovadan foydalanishni davom ettirish uchun to'lovni amalga oshiring. Ma'lumotlaringiz (tarix, hisobotlar) saqlanib turibdi va to'lovdan so'ng qaytadi.", 'Чтобы продолжить пользоваться приложением, оплатите подписку. Ваши данные (история, отчёты) сохранены и вернутся после оплаты.', 'Please pay to keep using the app. Your data (history, reports) is safe and will be back after payment.'],
-  ['Murojaat:', 'Контакт:', 'Contact:'],
-  ["To'lov qildim, qayta tekshirish", 'Я оплатил, проверить снова', "I've paid, check again"],
-  ["Ma'lumotlarimni yuklab olish", 'Скачать мои данные', 'Download my data'],
-  ['Boshqa kod kiritish', 'Ввести другой код', 'Enter another code'],
-  ["Internetga ulanib bo'lmadi", 'Нет подключения к интернету', 'Could not connect to the internet'],
-  ["Obunani tekshirish uchun internet kerak. Wi-Fi yoki mobil internetni yoqib, qayta urinib ko'ring.", 'Для проверки подписки нужен интернет. Включите Wi-Fi или мобильный интернет и повторите.', 'Internet is needed to check your subscription. Turn on Wi-Fi or mobile data and try again.'],
-  ["Qayta urinish", 'Повторить', 'Try again'],
-  ['Kod boshqa qurilmada ishlatilgan', 'Код используется на другом устройстве', 'Code is used on another device'],
-  ["Har bir kod faqat bitta klub uchun beriladi. Boshqa klub uchun alohida kod oling. Qurilmani almashtirgan bo'lsangiz, ilova egasiga murojaat qiling.", 'Каждый код выдаётся только для одного клуба. Для другого клуба получите отдельный код. Если вы сменили устройство, обратитесь к владельцу приложения.', 'Each code is for one club only. Get a separate code for another club. If you changed your device, contact the app owner.'],
-  ['Tekshirilmoqda…', 'Проверка…', 'Checking…'],
-  ['Obuna: bugun tugaydi', 'Подписка: заканчивается сегодня', 'Subscription: ends today'],
-  ["Bunday kod topilmadi. Tekshirib, qayta kiriting.", 'Такой код не найден. Проверьте и введите снова.', 'Code not found. Please check and try again.'],
-  ["Kod noto'g'ri formatda. Faqat harf, raqam va chiziqcha.", 'Неверный формат кода. Только буквы, цифры и дефис.', 'Invalid code format. Letters, digits and hyphens only.'],
-  ['Daftar', 'Блокнот', 'Notes'],
-  ['Masalan: Aziz — 80 000 qarz', 'Например: Азиз — долг 80 000', 'E.g. Aziz — owes 80 000'],
-  ["Hali yozuv yo'q.", 'Записей пока нет.', 'No notes yet.'],
-  ["O'chirilsinmi? Ha", 'Удалить? Да', 'Delete? Yes'],
-  ['Hisobot', 'Отчёт', 'Report'], ["Oy bo'yicha jami", 'Итого за месяц', 'Month total'],
-  ["Internet yo'q yoki server javob bermadi — faqat shu telefondagi ma'lumot ko'rsatilmoqda. Internet kelgach yangilang.", 'Нет интернета или сервер не отвечает — показаны только данные этого устройства. Обновите, когда появится интернет.', 'No internet or the server did not respond — only data from this device is shown. Refresh when you are online.'],
-  ['yangilash', 'обновить', 'refresh'],
-  ["Bu oyda to'lov yo'q.", 'В этом месяце оплат нет.', 'No payments this month.'],
-  ["Ish kuni ertalab 06:00 dan ertasi 06:00 gacha hisoblanadi. Arxiv serverda doimiy saqlanadi.", 'Рабочий день считается с 06:00 до 06:00 следующего дня. Архив хранится на сервере постоянно.', 'The business day runs from 06:00 to 06:00 the next day. The archive is stored permanently on the server.'],
-  ["Stollar bo'yicha", 'По столам', 'By table'], ['Shundan bar', 'Из них бар', 'of which bar'], ["Barcha to'lovlar", 'Все оплаты', 'All payments'],
-  ['Yuklab olishda xatolik yuz berdi.', 'Не удалось скачать.', 'Download failed.'],
-  ['Til', 'Язык', 'Language'],
-  ['Bu email bilan hisob allaqachon bor. Kirish tugmasini bosing.', 'Аккаунт с этим email уже существует. Нажмите «Войти».', 'An account with this email already exists. Tap Sign in.'],
-  ["Email yoki parol noto'g'ri.", 'Неверный email или пароль.', 'Wrong email or password.'],
-  ["Parol kamida 6 ta belgidan iborat bo'lsin.", 'Пароль должен содержать не менее 6 символов.', 'Password must be at least 6 characters.'],
-  ["Email noto'g'ri yozilgan.", 'Email указан неверно.', 'The email looks invalid.'],
-  ["Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring.", 'Слишком много попыток. Повторите позже.', 'Too many attempts. Please try again later.'],
-  ["Bu hisob o'chirib qo'yilgan.", 'Этот аккаунт отключён.', 'This account has been disabled.'],
-  ["Internetga ulanib bo'lmadi. Qayta urinib ko'ring.", 'Нет подключения к интернету. Повторите попытку.', 'Could not connect to the internet. Please try again.'],
-  ["Xatolik yuz berdi. Qayta urinib ko'ring.", 'Произошла ошибка. Повторите попытку.', 'Something went wrong. Please try again.'],
-  ["Ro'yxatdan o'tish", 'Регистрация', 'Sign up'],
-  ['Parolni tiklash', 'Восстановление пароля', 'Reset password'],
-  ["14 kun bepul sinab ko'ring. Karta kerak emas.", 'Попробуйте бесплатно 14 дней. Карта не нужна.', 'Try it free for 14 days. No card needed.'],
-  ["Emailingizni yozing, parolni tiklash havolasini yuboramiz.", 'Введите email — мы отправим ссылку для восстановления пароля.', 'Enter your email and we will send you a password reset link.'],
-  ['Email va parolingizni kiriting.', 'Введите email и пароль.', 'Enter your email and password.'],
-  ['Havola yuborish', 'Отправить ссылку', 'Send link'],
-  ['Parolni unutdim', 'Забыли пароль', 'Forgot password'],
-  ['Hisobim bor — Kirish', 'У меня есть аккаунт — Войти', 'I have an account — Sign in'],
-  ['Klub kodim bor', 'У меня есть код клуба', 'I have a club code'],
-  ['Email bilan kirish', 'Войти по email', 'Sign in with email'],
-  ['Email', 'Email', 'Email'], ['Parol', 'Пароль', 'Password'],
-  ['Parolni kiriting.', 'Введите пароль.', 'Enter your password.'],
-  ["Havola emailingizga yuborildi. Pochtangizni (Spam papkasini ham) tekshiring.", 'Ссылка отправлена на ваш email. Проверьте почту (и папку «Спам»).', 'The link was sent to your email. Check your inbox (and Spam folder).'],
-  ['Klubingizni sozlang', 'Настройте ваш клуб', 'Set up your club'],
-  ["Buni keyin sozlamalardan o'zgartirish mumkin.", 'Это можно изменить позже в настройках.', 'You can change this later in settings.'],
-  ['Klub nomi', 'Название клуба', 'Club name'],
-  ['Telefon raqamingiz', 'Ваш номер телефона', 'Your phone number'],
-  ['Bilyard stollari soni', 'Количество бильярдных столов', 'Number of billiard tables'],
-  ['Tennis stollari soni', 'Количество теннисных столов', 'Number of tennis tables'],
-  ['Bilyard narxi (soatiga)', 'Цена бильярда (за час)', 'Billiard price (per hour)'],
-  ['Tennis narxi (soatiga)', 'Цена тенниса (за час)', 'Tennis price (per hour)'],
-  ['Valyuta', 'Валюта', 'Currency'], ['Vaqt zonasi', 'Часовой пояс', 'Time zone'],
-  ['Klubni yaratish', 'Создать клуб', 'Create club'],
-  ['Boshqa hisob bilan kirish', 'Войти с другим аккаунтом', 'Sign in with another account'],
-  ['Klub nomini kiriting.', 'Введите название клуба.', 'Enter the club name.'],
-  ['Telefon raqamini kiriting.', 'Введите номер телефона.', 'Enter your phone number.'],
-  ['Kamida bitta stol kiriting.', 'Укажите хотя бы один стол.', 'Enter at least one table.'],
-  ['Stol narxini kiriting.', 'Укажите цену стола.', 'Enter the table price.'],
-  ["Telefoningiz sana va vaqti noto'g'ri bo'lishi mumkin. Sana va vaqtni to'g'rilab, qayta urinib ko'ring.", 'Возможно, на телефоне неверные дата и время. Исправьте их и повторите.', 'Your phone date and time may be wrong. Fix them and try again.'],
-  ["Klubni yaratib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.", 'Не удалось создать клуб. Проверьте интернет и повторите.', 'Could not create the club. Check your internet and try again.'],
-  ['Saqlash', 'Сохранить', 'Save'], ['Saqlandi ✓', 'Сохранено ✓', 'Saved ✓'],
-  ["Saqlab bo'lmadi. Qayta urinib ko'ring.", 'Не удалось сохранить. Повторите попытку.', 'Could not save. Please try again.'],
-  ['Hisobdan chiqish', 'Выйти из аккаунта', 'Sign out'],
-  ['Rostdan chiqasizmi? Ha', 'Точно выйти? Да', 'Really sign out? Yes'],
-  ["Yuborilmagan to'lovlar bor. Internetni yoqib, birozdan keyin qayta urinib ko'ring.", 'Есть неотправленные оплаты. Включите интернет и повторите позже.', 'There are unsent payments. Turn on the internet and try again shortly.'],
-  ["Nomi va soatlik narxini o'zgartirish mumkin.", 'Можно менять название и цену за час.', 'You can change the name and hourly price.'],
+  ["Yuklanmoqda…","Загрузка…","Loading…","Yükleniyor…","Жүктелуде…","Жүктөлүүдө…","Бор шуда истодааст…"],
+  ["Bugun hali to'lov qabul qilinmagan.","Сегодня оплат ещё не было.","No payments received today yet.","Bugün henüz ödeme alınmadı.","Бүгін әлі төлем қабылданған жоқ.","Бүгүн азырынча төлөм кабыл алына элек.","Имрӯз ҳанӯз пардохт қабул нашудааст."],
+  ["Saqlashda xatolik","Ошибка сохранения","Save error","Kaydetme hatası","Сақтау қатесі","Сактоо катасы","Хатои сабт"],
+  ["hisobot","отчёт","report","rapor","есеп","отчёт","ҳисобот"],
+  ["daftar","блокнот","notes","defter","дәптер","дептер","дафтар"],
+  ["sozlamalar","настройки","settings","ayarlar","баптаулар","жөндөөлөр","танзимот"],
+  ["Bugun:","Сегодня:","Today:","Bugün:","Бүгін:","Бүгүн:","Имрӯз:"],
+  ["Boshlash","Старт","Start","Başlat","Бастау","Баштоо","Оғоз"],
+  ["Bardan qo'shish","Добавить из бара","Add from bar","Bardan ekle","Бардан қосу","Бардан кошуу","Аз бар илова"],
+  ["To'landi","Оплачено","Paid","Ödendi","Төленді","Төлөндү","Пардохт шуд"],
+  ["Ko'chirish","Перенести","Move","Taşı","Көшіру","Көчүрүү","Интиқол"],
+  ["Davom ettirish","Продолжить","Resume","Devam et","Жалғастыру","Улантуу","Идома"],
+  ["Pauza","Пауза","Pause","Duraklat","Үзіліс","Тыныгуу","Таваққуф"],
+  ["To'xtatish","Стоп","Stop","Durdur","Тоқтату","Токтотуу","Қатъ"],
+  ["Tarixi","История","History","Geçmiş","Тарихы","Тарыхы","Таърих"],
+  ["Tennis","Теннис","Tennis","Tenis","Теннис","Теннис","Теннис"],
+  ["Bilyard","Бильярд","Billiard","Bilardo","Бильярд","Бильярд","Билярд"],
+  ["Vaqt narxi","Время","Time cost","Süre ücreti","Уақыт құны","Убакыт баасы","Нархи вақт"],
+  ["Bar buyurtmasi","Заказ бара","Bar order","Bar siparişi","Бар тапсырысы","Бар буйрутмасы","Фармоиши бар"],
+  ["Jami","Итого","Total","Toplam","Барлығы","Бардыгы","Ҷамъ"],
+  ["Mahsulot yo'q. Yuqoridan qo'shing — narxini o'zingiz belgilaysiz.","Товаров нет. Добавьте выше — цену задаёте вы.","No items yet. Add them above — you set the price.","Ürün yok. Yukarıdan ekleyin — fiyatı siz belirlersiniz.","Тауар жоқ. Жоғарыдан қосыңыз — бағасын өзіңіз белгілейсіз.","Товар жок. Жогортон кошуңуз — баасын өзүңүз belgилейсиз.","Маҳсулот нест. Аз боло илова кунед — нархро худатон муқаррар мекунед."],
+  ["o'chirish","удалить","delete","sil","жою","өчүрүү","нест кардан"],
+  ["Qo'shish","Добавить","Add","Ekle","Қосу","Кошуу","Илова"],
+  ["Hali bar mahsulotlari qo'shilmagan. \"Bar\" bo'limidan qo'shing.","Товары бара ещё не добавлены. Добавьте их в разделе «Бар».","No bar items yet. Add them in the \"Bar\" section.","Henüz bar ürünü eklenmedi. \"Bar\" bölümünden ekleyin.","Бар тауарлары әлі қосылмаған. «Бар» бөлімінен қосыңыз.","Бар товарлары азырынча кошула элек. «Бар» бөлүмүнөн кошуңуз.","Маҳсулоти бар ҳанӯз илова нашудааст. Аз бахши «Бар» илова кунед."],
+  ["Shu safargi buyurtmalar","Заказы этого визита","This visit's orders","Bu seferki siparişler","Осы жолғы тапсырыстар","Ушул жолку буйрутмалар","Фармоишҳои ин бор"],
+  ["Jami to'lov","Итого к оплате","Total to pay","Ödenecek toplam","Төленетін жалпы сома","Төлөнүүчү жалпы сумма","Маблағи умумии пардохт"],
+  ["Bekor qilish","Отмена","Cancel","İptal","Бас тарту","Жокко чыгаруу","Бекор кардан"],
+  ["To'landi, yakunlash","Оплачено, завершить","Paid, finish","Ödendi, bitir","Төленді, аяқтау","Төлөндү, аяктоо","Пардохт шуд, анҷом"],
+  ["Hali bu stol bo'yicha tarix yo'q.","Истории по этому столу пока нет.","No history for this table yet.","Bu masa için henüz geçmiş yok.","Бұл үстел бойынша тарих әлі жоқ.","Бул үстөл боюнча тарых азырынча жок.","Барои ин миз ҳанӯз таърих нест."],
+  ["faqat bar","только бар","bar only","sadece bar","тек бар","бар гана","танҳо бар"],
+  ["Vaqt:","Время:","Time:","Süre:","Уақыт:","Убакыт:","Вақт:"],
+  ["Bar:","Бар:","Bar:","Bar:","Бар:","Бар:","Бар:"],
+  ["Jami:","Итого:","Total:","Toplam:","Барлығы:","Бардыгы:","Ҷамъ:"],
+  ["Hozircha bo'sh stol yo'q.","Свободных столов пока нет.","No free tables right now.","Şu an boş masa yok.","Қазір бос үстел жоқ.","Азыр бош үстөл жок.","Ҳоло миз холӣ нест."],
+  ["Tanlash","Выбрать","Select","Seç","Таңдау","Тандоо","Интихоб"],
+  ["Sozlamalar — stollar","Настройки — столы","Settings — tables","Ayarlar — masalar","Баптаулар — үстелдер","Жөндөөлөр — үстөлдөр","Танзимот — мизҳо"],
+  ["Nomi va soatlik narxini o'zgartirish mumkin. Stollar sonini ilova egasi belgilaydi.","Можно менять название и цену за час. Количество столов задаёт владелец приложения.","You can change the name and hourly price. The number of tables is set by the app owner.","Adı ve saatlik fiyat değiştirilebilir. Masa sayısını uygulama sahibi belirler.","Атауы мен сағаттық бағасын өзгертуге болады. Үстел санын қолданба иесі белгілейді.","Аталышын жана саатлык баасын өзгөртсө болот. Үстөлдөрдүн санын колдонмонун ээси белгилейт.","Ном ва нархи соатиро тағйир додан мумкин аст. Шумораи мизҳоро соҳиби барнома муайян мекунад."],
+  ["Klub nazorati","Управление клубом","Club management","Kulüp yönetimi","Клубты басқару","Клубду башкаруу","Идораи клуб"],
+  ["Bilyard klubi","Бильярд-клуб","Billiard club","Bilardo kulübü","Бильярд клубы","Бильярд клубу","Клуби билярд"],
+  ["Bilyard stollari","Бильярдные столы","Billiard tables","Bilardo masaları","Бильярд үстелдері","Бильярд үстөлдөрү","Мизҳои билярд"],
+  ["Tennis stollari","Теннисные столы","Tennis tables","Tenis masaları","Теннис үстелдері","Теннис үстөлдөрү","Мизҳои теннис"],
+  ["Bar","Бар","Bar","Bar","Бар","Бар","Бар"],
+  ["Bar mahsulotlari","Товары бара","Bar items","Bar ürünleri","Бар тауарлары","Бар товарлары","Маҳсулоти бар"],
+  ["Mahsulot nomi","Название товара","Item name","Ürün adı","Тауар атауы","Товардын аталышы","Номи маҳсулот"],
+  ["Klub sozlanmoqda","Клуб настраивается","Club is being set up","Kulüp ayarlanıyor","Клуб бапталуда","Клуб жөндөлүүдө","Клуб танзим мешавад"],
+  ["Stollar soni hali belgilanmagan. Iltimos, ilova egasiga murojaat qiling:","Количество столов ещё не задано. Обратитесь к владельцу приложения:","The number of tables has not been set yet. Please contact the app owner:","Masa sayısı henüz belirlenmedi. Lütfen uygulama sahibiyle iletişime geçin:","Үстел саны әлі белгіленген жоқ. Қолданба иесіне хабарласыңыз:","Үстөл саны азырынча белгиленген эмес. Колдонмонун ээси менен байланышыңыз:","Шумораи мизҳо ҳанӯз муайян нашудааст. Бо соҳиби барнома тамос гиред:"],
+  ["Qayta tekshirish","Проверить снова","Check again","Tekrar kontrol et","Қайта тексеру","Кайра текшерүү","Бори дигар санҷидан"],
+  ["Kichik nosozlik yuz berdi","Произошёл небольшой сбой","A small error occurred","Küçük bir hata oluştu","Шағын ақау болды","Кичинекей ката кетти","Хатои хурд рух дод"],
+  ["Stollar va bar mahsulotlarini boshlang'ich holatga qaytarib, ilovani qayta ishga tushiramiz. Har bir xonaning to'lov tarixi saqlanib qoladi.","Мы вернём столы и товары бара в исходное состояние и перезапустим приложение. История оплат сохранится.","We will reset tables and bar items to their initial state and restart the app. Payment history is kept.","Masaları ve bar ürünlerini başlangıç durumuna döndürüp uygulamayı yeniden başlatacağız. Ödeme geçmişi korunur.","Үстелдер мен бар тауарларын бастапқы күйге қайтарып, қолданбаны қайта іске қосамыз. Төлем тарихы сақталады.","Үстөлдөрдү жана бар товарларын баштапкы абалга кайтарып, колдонмону кайра иштетебиз. Төлөм тарыхы сакталат.","Мизҳо ва маҳсулоти барро ба ҳолати аввала бармегардонем ва барномаро аз нав оғоз мекунем. Таърихи пардохтҳо нигоҳ дошта мешавад."],
+  ["Tiklash","Восстановить","Restore","Geri yükle","Қалпына келтіру","Калыбына келтирүү","Барқарор кардан"],
+  ["Klub kodini kiriting","Введите код клуба","Enter your club code","Kulüp kodunu girin","Клуб кодын енгізіңіз","Клуб кодун киргизиңиз","Рамзи клубро ворид кунед"],
+  ["Kodni ilova egasidan oling. Faqat bir marta kiritiladi.","Получите код у владельца приложения. Вводится только один раз.","Get the code from the app owner. You only enter it once.","Kodu uygulama sahibinden alın. Yalnızca bir kez girilir.","Кодты қолданба иесінен алыңыз. Бір рет қана енгізіледі.","Кодду колдонмонун ээсинен алыңыз. Бир гана жолу киргизилет.","Рамзро аз соҳиби барнома гиред. Танҳо як бор ворид карда мешавад."],
+  ["Kirish","Войти","Sign in","Giriş","Кіру","Кирүү","Ворид шудан"],
+  ["Obuna muddati tugagan","Срок подписки истёк","Subscription expired","Abonelik süresi doldu","Жазылу мерзімі аяқталды","Жазылуу мөөнөтү бүттү","Мӯҳлати обуна тамом шуд"],
+  ["Ilovadan foydalanishni davom ettirish uchun to'lovni amalga oshiring. Ma'lumotlaringiz (tarix, hisobotlar) saqlanib turibdi va to'lovdan so'ng qaytadi.","Чтобы продолжить пользоваться приложением, оплатите подписку. Ваши данные (история, отчёты) сохранены и вернутся после оплаты.","Please pay to keep using the app. Your data (history, reports) is safe and will be back after payment.","Uygulamayı kullanmaya devam etmek için ödeme yapın. Verileriniz (geçmiş, raporlar) saklanıyor ve ödemeden sonra geri gelecek.","Қолданбаны пайдалануды жалғастыру үшін төлем жасаңыз. Деректеріңіз (тарих, есептер) сақталған және төлемнен кейін қайтады.","Колдонмону улантуу үчүн төлөңүз. Маалыматтарыңыз (тарых, отчёттор) сакталып турат жана төлөмдөн кийин кайтат.","Барои идомаи истифодаи барнома пардохт кунед. Маълумоти шумо (таърих, ҳисоботҳо) нигоҳ дошта шудааст ва пас аз пардохт бармегардад."],
+  ["Murojaat:","Контакт:","Contact:","İletişim:","Байланыс:","Байланыш:","Тамос:"],
+  ["To'lov qildim, qayta tekshirish","Я оплатил, проверить снова","I've paid, check again","Ödeme yaptım, tekrar kontrol et","Төледім, қайта тексеру","Төлөдүм, кайра текшерүү","Пардохт кардам, бори дигар санҷед"],
+  ["Ma'lumotlarimni yuklab olish","Скачать мои данные","Download my data","Verilerimi indir","Деректерімді жүктеу","Маалыматтарымды жүктөө","Маълумотамро зеркашӣ кардан"],
+  ["Boshqa kod kiritish","Ввести другой код","Enter another code","Başka kod gir","Басқа код енгізу","Башка код киргизүү","Рамзи дигар ворид кардан"],
+  ["Internetga ulanib bo'lmadi","Нет подключения к интернету","Could not connect to the internet","İnternete bağlanılamadı","Интернетке қосылу мүмкін болмады","Интернетке туташуу мүмкүн болбоду","Пайвастшавӣ ба интернет номумкин шуд"],
+  ["Obunani tekshirish uchun internet kerak. Wi-Fi yoki mobil internetni yoqib, qayta urinib ko'ring.","Для проверки подписки нужен интернет. Включите Wi-Fi или мобильный интернет и повторите.","Internet is needed to check your subscription. Turn on Wi-Fi or mobile data and try again.","Aboneliği kontrol etmek için internet gerekir. Wi-Fi veya mobil interneti açıp tekrar deneyin.","Жазылуды тексеру үшін интернет қажет. Wi-Fi немесе мобильді интернетті қосып, қайталап көріңіз.","Жазылууну текшерүү үчүн интернет керек. Wi-Fi же мобилдик интернетти күйгүзүп, кайра аракет кылыңыз.","Барои санҷиши обуна интернет лозим аст. Wi-Fi ё интернети мобилиро фаъол карда, дубора кӯшиш кунед."],
+  ["Qayta urinish","Повторить","Try again","Tekrar dene","Қайталау","Кайра аракет кылуу","Дубора кӯшиш кунед"],
+  ["Kod boshqa qurilmada ishlatilgan","Код используется на другом устройстве","Code is used on another device","Kod başka bir cihazda kullanılıyor","Код басқа құрылғыда қолданылған","Код башка түзмөктө колдонулган","Рамз дар дастгоҳи дигар истифода шудааст"],
+  ["Har bir kod faqat bitta klub uchun beriladi. Boshqa klub uchun alohida kod oling. Qurilmani almashtirgan bo'lsangiz, ilova egasiga murojaat qiling.","Каждый код выдаётся только для одного клуба. Для другого клуба получите отдельный код. Если вы сменили устройство, обратитесь к владельцу приложения.","Each code is for one club only. Get a separate code for another club. If you changed your device, contact the app owner.","Her kod yalnızca bir kulüp içindir. Başka bir kulüp için ayrı kod alın. Cihaz değiştirdiyseniz uygulama sahibiyle iletişime geçin.","Әр код тек бір клубқа беріледі. Басқа клуб үшін бөлек код алыңыз. Құрылғыны ауыстырсаңыз, қолданба иесіне хабарласыңыз.","Ар бир код бир гана клубга берилет. Башка клуб үчүн өзүнчө код алыңыз. Түзмөктү алмаштырсаңыз, колдонмонун ээси менен байланышыңыз.","Ҳар рамз танҳо барои як клуб дода мешавад. Барои клуби дигар рамзи алоҳида гиред. Агар дастгоҳро иваз карда бошед, бо соҳиби барнома тамос гиред."],
+  ["Tekshirilmoqda…","Проверка…","Checking…","Kontrol ediliyor…","Тексерілуде…","Текшерилүүдө…","Санҷида истодааст…"],
+  ["Obuna: bugun tugaydi","Подписка: заканчивается сегодня","Subscription: ends today","Abonelik: bugün bitiyor","Жазылу: бүгін аяқталады","Жазылуу: бүгүн бүтөт","Обуна: имрӯз тамом мешавад"],
+  ["Bunday kod topilmadi. Tekshirib, qayta kiriting.","Такой код не найден. Проверьте и введите снова.","Code not found. Please check and try again.","Böyle bir kod bulunamadı. Kontrol edip tekrar girin.","Мұндай код табылмады. Тексеріп, қайта енгізіңіз.","Мындай код табылган жок. Текшерип, кайра киргизиңиз.","Чунин рамз ёфт нашуд. Санҷида, дубора ворид кунед."],
+  ["Kod noto'g'ri formatda. Faqat harf, raqam va chiziqcha.","Неверный формат кода. Только буквы, цифры и дефис.","Invalid code format. Letters, digits and hyphens only.","Kod biçimi hatalı. Yalnızca harf, rakam ve tire.","Кодтың пішімі қате. Тек әріп, сан және сызықша.","Коддун форматы туура эмес. Тамга, сан жана сызыкча гана.","Формати рамз нодуруст аст. Танҳо ҳарф, рақам ва тире."],
+  ["Daftar","Блокнот","Notes","Defter","Дәптер","Дептер","Дафтар"],
+  ["Masalan: Aziz — 80 000 qarz","Например: Азиз — долг 80 000","E.g. Aziz — owes 80 000","Örn: Aziz — 80 000 borç","Мысалы: Азиз — 80 000 қарыз","Мисалы: Азиз — 80 000 карыз","Масалан: Азиз — 80 000 қарз"],
+  ["Hali yozuv yo'q.","Записей пока нет.","No notes yet.","Henüz kayıt yok.","Жазба әлі жоқ.","Жазуу азырынча жок.","Ҳанӯз сабт нест."],
+  ["O'chirilsinmi? Ha","Удалить? Да","Delete? Yes","Silinsin mi? Evet","Жойылсын ба? Иә","Өчүрүлсүнбү? Ооба","Нест карда шавад? Ҳа"],
+  ["Hisobot","Отчёт","Report","Rapor","Есеп","Отчёт","Ҳисобот"],
+  ["Oy bo'yicha jami","Итого за месяц","Month total","Aylık toplam","Айлық жиынтық","Айлык жыйынтык","Ҷамъи моҳона"],
+  ["Internet yo'q yoki server javob bermadi — faqat shu telefondagi ma'lumot ko'rsatilmoqda. Internet kelgach yangilang.","Нет интернета или сервер не отвечает — показаны только данные этого устройства. Обновите, когда появится интернет.","No internet or the server did not respond — only data from this device is shown. Refresh when you are online.","İnternet yok veya sunucu yanıt vermedi — yalnızca bu cihazdaki veriler gösteriliyor. İnternet gelince yenileyin.","Интернет жоқ немесе сервер жауап бермеді — тек осы құрылғыдағы деректер көрсетілуде. Интернет пайда болғанда жаңартыңыз.","Интернет жок же сервер жооп берген жок — ушул түзмөктөгү маалымат гана көрсөтүлүүдө. Интернет келгенде жаңыртыңыз.","Интернет нест ё сервер ҷавоб надод — танҳо маълумоти ин дастгоҳ нишон дода мешавад. Вақте интернет шуд, навсозӣ кунед."],
+  ["yangilash","обновить","refresh","yenile","жаңарту","жаңыртуу","навсозӣ"],
+  ["Bu oyda to'lov yo'q.","В этом месяце оплат нет.","No payments this month.","Bu ay ödeme yok.","Осы айда төлем жоқ.","Бул айда төлөм жок.","Дар ин моҳ пардохт нест."],
+  ["Ish kuni ertalab 06:00 dan ertasi 06:00 gacha hisoblanadi. Arxiv serverda doimiy saqlanadi.","Рабочий день считается с 06:00 до 06:00 следующего дня. Архив хранится на сервере постоянно.","The business day runs from 06:00 to 06:00 the next day. The archive is stored permanently on the server.","İş günü sabah 06:00'dan ertesi gün 06:00'ya kadar hesaplanır. Arşiv sunucuda kalıcı olarak saklanır.","Жұмыс күні таңғы 06:00-ден келесі күні 06:00-ге дейін есептеледі. Мұрағат серверде тұрақты сақталады.","Жумуш күнү эртең менен 06:00дөн эртеси 06:00гө чейин эсептелет. Архив серверде түбөлүк сакталат.","Рӯзи корӣ аз 06:00-и субҳ то 06:00-и рӯзи дигар ҳисоб карда мешавад. Бойгонӣ дар сервер доимо нигоҳ дошта мешавад."],
+  ["Stollar bo'yicha","По столам","By table","Masalara göre","Үстелдер бойынша","Үстөлдөр боюнча","Аз рӯи мизҳо"],
+  ["Shundan bar","Из них бар","of which bar","Bunun barı","Соның ішінде бар","Анын ичинде бар","Аз он бар"],
+  ["Barcha to'lovlar","Все оплаты","All payments","Tüm ödemeler","Барлық төлемдер","Бардык төлөмдөр","Ҳамаи пардохтҳо"],
+  ["Yuklab olishda xatolik yuz berdi.","Не удалось скачать.","Download failed.","İndirme sırasında hata oluştu.","Жүктеу кезінде қате болды.","Жүктөө учурунда ката кетти.","Ҳангоми зеркашӣ хато рух дод."],
+  ["Til","Язык","Language","Dil","Тіл","Тил","Забон"],
+  ["Bu email bilan hisob allaqachon bor. Kirish tugmasini bosing.","Аккаунт с этим email уже существует. Нажмите «Войти».","An account with this email already exists. Tap Sign in.","Bu e-posta ile zaten bir hesap var. Giriş'e dokunun.","Бұл email-мен аккаунт бұрыннан бар. «Кіру» түймесін басыңыз.","Бул email менен аккаунт мурунтан эле бар. «Кирүү» баскычын басыңыз.","Бо ин email аллакай ҳисоб вуҷуд дорад. Тугмаи «Ворид шудан»-ро пахш кунед."],
+  ["Email yoki parol noto'g'ri.","Неверный email или пароль.","Wrong email or password.","E-posta veya parola hatalı.","Email немесе құпиясөз қате.","Email же сырсөз туура эмес.","Email ё рамз нодуруст аст."],
+  ["Parol kamida 6 ta belgidan iborat bo'lsin.","Пароль должен содержать не менее 6 символов.","Password must be at least 6 characters.","Parola en az 6 karakter olmalı.","Құпиясөз кемінде 6 таңбадан тұруы керек.","Сырсөз кеминде 6 белгиден турушу керек.","Рамз бояд на камтар аз 6 аломат дошта бошад."],
+  ["Email noto'g'ri yozilgan.","Email указан неверно.","The email looks invalid.","E-posta geçersiz görünüyor.","Email қате жазылған.","Email туура эмес жазылган.","Email нодуруст навишта шудааст."],
+  ["Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring.","Слишком много попыток. Повторите позже.","Too many attempts. Please try again later.","Çok fazla deneme. Lütfen biraz sonra tekrar deneyin.","Тым көп әрекет. Біраздан кейін қайталап көріңіз.","Өтө көп аракет. Бир аздан кийин кайра аракет кылыңыз.","Кӯшишҳо аз ҳад зиёд. Баъдтар дубора кӯшиш кунед."],
+  ["Bu hisob o'chirib qo'yilgan.","Этот аккаунт отключён.","This account has been disabled.","Bu hesap devre dışı bırakılmış.","Бұл аккаунт өшірілген.","Бул аккаунт өчүрүлгөн.","Ин ҳисоб ғайрифаъол карда шудааст."],
+  ["Internetga ulanib bo'lmadi. Qayta urinib ko'ring.","Нет подключения к интернету. Повторите попытку.","Could not connect to the internet. Please try again.","İnternete bağlanılamadı. Lütfen tekrar deneyin.","Интернетке қосылу мүмкін болмады. Қайталап көріңіз.","Интернетке туташуу мүмкүн болбоду. Кайра аракет кылыңыз.","Пайвастшавӣ ба интернет номумкин шуд. Дубора кӯшиш кунед."],
+  ["Xatolik yuz berdi. Qayta urinib ko'ring.","Произошла ошибка. Повторите попытку.","Something went wrong. Please try again.","Bir hata oluştu. Lütfen tekrar deneyin.","Қате болды. Қайталап көріңіз.","Ката кетти. Кайра аракет кылыңыз.","Хато рух дод. Дубора кӯшиш кунед."],
+  ["Ro'yxatdan o'tish","Регистрация","Sign up","Kayıt ol","Тіркелу","Катталуу","Сабти ном"],
+  ["Parolni tiklash","Восстановление пароля","Reset password","Parolayı sıfırla","Құпиясөзді қалпына келтіру","Сырсөздү калыбына келтирүү","Барқарории рамз"],
+  ["14 kun bepul sinab ko'ring. Karta kerak emas.","Попробуйте бесплатно 14 дней. Карта не нужна.","Try it free for 14 days. No card needed.","14 gün ücretsiz deneyin. Kart gerekmez.","14 күн тегін байқап көріңіз. Карта қажет емес.","14 күн акысыз сынап көрүңүз. Карта керек эмес.","14 рӯз ройгон санҷед. Корт лозим нест."],
+  ["Emailingizni yozing, parolni tiklash havolasini yuboramiz.","Введите email — мы отправим ссылку для восстановления пароля.","Enter your email and we will send you a password reset link.","E-postanızı yazın, parola sıfırlama bağlantısı gönderelim.","Email-іңізді жазыңыз, құпиясөзді қалпына келтіру сілтемесін жібереміз.","Email'иңизди жазыңыз, сырсөздү калыбына келтирүү шилтемесин жөнөтөбүз.","Emailи худро нависед, истиноди барқарории рамзро мефиристем."],
+  ["Email va parolingizni kiriting.","Введите email и пароль.","Enter your email and password.","E-posta ve parolanızı girin.","Email мен құпиясөзді енгізіңіз.","Email жана сырсөздү киргизиңиз.","Email ва рамзи худро ворид кунед."],
+  ["Havola yuborish","Отправить ссылку","Send link","Bağlantı gönder","Сілтеме жіберу","Шилтеме жөнөтүү","Фиристодани истинод"],
+  ["Parolni unutdim","Забыли пароль","Forgot password","Parolamı unuttum","Құпиясөзді ұмыттым","Сырсөздү унуттум","Рамзро фаромӯш кардам"],
+  ["Hisobim bor — Kirish","У меня есть аккаунт — Войти","I have an account — Sign in","Hesabım var — Giriş","Менде аккаунт бар — Кіру","Менде аккаунт бар — Кирүү","Ҳисоб дорам — Ворид шудан"],
+  ["Klub kodim bor","У меня есть код клуба","I have a club code","Kulüp kodum var","Менде клуб коды бар","Менде клуб коду бар","Рамзи клуб дорам"],
+  ["Email bilan kirish","Войти по email","Sign in with email","E-posta ile giriş","Email арқылы кіру","Email аркылуу кирүү","Воридшавӣ бо email"],
+  ["Email","Email","Email","E-posta","Email","Email","Email"],
+  ["Parol","Пароль","Password","Parola","Құпиясөз","Сырсөз","Рамз"],
+  ["Parolni kiriting.","Введите пароль.","Enter your password.","Parolayı girin.","Құпиясөзді енгізіңіз.","Сырсөздү киргизиңиз.","Рамзро ворид кунед."],
+  ["Havola emailingizga yuborildi. Pochtangizni (Spam papkasini ham) tekshiring.","Ссылка отправлена на ваш email. Проверьте почту (и папку «Спам»).","The link was sent to your email. Check your inbox (and Spam folder).","Bağlantı e-postanıza gönderildi. Gelen kutunuzu (ve Spam klasörünü) kontrol edin.","Сілтеме email-іңізге жіберілді. Пошталарыңызды («Спам» папкасын да) тексеріңіз.","Шилтеме email'иңизге жөнөтүлдү. Почтаңызды («Спам» папкасын да) текшериңиз.","Истинод ба emailи шумо фиристода шуд. Почтаро (ва папкаи «Спам»-ро низ) санҷед."],
+  ["Klubingizni sozlang","Настройте ваш клуб","Set up your club","Kulübünüzü ayarlayın","Клубыңызды баптаңыз","Клубуңузду жөндөңүз","Клуби худро танзим кунед"],
+  ["Buni keyin sozlamalardan o'zgartirish mumkin.","Это можно изменить позже в настройках.","You can change this later in settings.","Bunu sonra ayarlardan değiştirebilirsiniz.","Мұны кейін баптаулардан өзгертуге болады.","Муну кийин жөндөөлөрдөн өзгөртсө болот.","Инро баъдтар дар танзимот тағйир додан мумкин аст."],
+  ["Klub nomi","Название клуба","Club name","Kulüp adı","Клуб атауы","Клуб аталышы","Номи клуб"],
+  ["Telefon raqamingiz","Ваш номер телефона","Your phone number","Telefon numaranız","Телефон нөміріңіз","Телефон номериңиз","Рақами телефони шумо"],
+  ["Bilyard stollari soni","Количество бильярдных столов","Number of billiard tables","Bilardo masası sayısı","Бильярд үстелдерінің саны","Бильярд үстөлдөрүнүн саны","Шумораи мизҳои билярд"],
+  ["Tennis stollari soni","Количество теннисных столов","Number of tennis tables","Tenis masası sayısı","Теннис үстелдерінің саны","Теннис үстөлдөрүнүн саны","Шумораи мизҳои теннис"],
+  ["Bilyard narxi (soatiga)","Цена бильярда (за час)","Billiard price (per hour)","Bilardo fiyatı (saatlik)","Бильярд бағасы (сағатына)","Бильярд баасы (саатына)","Нархи билярд (дар як соат)"],
+  ["Tennis narxi (soatiga)","Цена тенниса (за час)","Tennis price (per hour)","Tenis fiyatı (saatlik)","Теннис бағасы (сағатына)","Теннис баасы (саатына)","Нархи теннис (дар як соат)"],
+  ["Valyuta","Валюта","Currency","Para birimi","Валюта","Валюта","Асъор"],
+  ["Vaqt zonasi","Часовой пояс","Time zone","Saat dilimi","Уақыт белдеуі","Убакыт алкагы","Минтақаи вақт"],
+  ["Klubni yaratish","Создать клуб","Create club","Kulüp oluştur","Клуб құру","Клуб түзүү","Сохтани клуб"],
+  ["Boshqa hisob bilan kirish","Войти с другим аккаунтом","Sign in with another account","Başka hesapla giriş yap","Басқа аккаунтпен кіру","Башка аккаунт менен кирүү","Бо ҳисоби дигар ворид шудан"],
+  ["Klub nomini kiriting.","Введите название клуба.","Enter the club name.","Kulüp adını girin.","Клуб атауын енгізіңіз.","Клуб аталышын киргизиңиз.","Номи клубро ворид кунед."],
+  ["Telefon raqamini kiriting.","Введите номер телефона.","Enter your phone number.","Telefon numaranızı girin.","Телефон нөміріңізді енгізіңіз.","Телефон номериңизди киргизиңиз.","Рақами телефонро ворид кунед."],
+  ["Kamida bitta stol kiriting.","Укажите хотя бы один стол.","Enter at least one table.","En az bir masa girin.","Кемінде бір үстел енгізіңіз.","Кеминде бир үстөл киргизиңиз.","Ақаллан як мизро ворид кунед."],
+  ["Stol narxini kiriting.","Укажите цену стола.","Enter the table price.","Masa fiyatını girin.","Үстел бағасын енгізіңіз.","Үстөлдүн баасын киргизиңиз.","Нархи мизро ворид кунед."],
+  ["Telefoningiz sana va vaqti noto'g'ri bo'lishi mumkin. Sana va vaqtni to'g'rilab, qayta urinib ko'ring.","Возможно, на телефоне неверные дата и время. Исправьте их и повторите.","Your phone date and time may be wrong. Fix them and try again.","Telefonunuzun tarih ve saati yanlış olabilir. Düzeltip tekrar deneyin.","Телефоныңыздың күні мен уақыты қате болуы мүмкін. Түзетіп, қайталап көріңіз.","Телефонуңуздун датасы жана убактысы туура эмес болушу мүмкүн. Оңдоп, кайра аракет кылыңыз.","Санаю вақти телефони шумо шояд нодуруст бошад. Ислоҳ карда, дубора кӯшиш кунед."],
+  ["Klubni yaratib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.","Не удалось создать клуб. Проверьте интернет и повторите.","Could not create the club. Check your internet and try again.","Kulüp oluşturulamadı. İnternetinizi kontrol edip tekrar deneyin.","Клубты құру мүмкін болмады. Интернетті тексеріп, қайталап көріңіз.","Клубду түзүү мүмкүн болбоду. Интернетти текшерип, кайра аракет кылыңыз.","Клубро сохтан натавонистем. Интернетро санҷида, дубора кӯшиш кунед."],
+  ["Saqlash","Сохранить","Save","Kaydet","Сақтау","Сактоо","Сабт кардан"],
+  ["Saqlandi ✓","Сохранено ✓","Saved ✓","Kaydedildi ✓","Сақталды ✓","Сакталды ✓","Сабт шуд ✓"],
+  ["Saqlab bo'lmadi. Qayta urinib ko'ring.","Не удалось сохранить. Повторите попытку.","Could not save. Please try again.","Kaydedilemedi. Lütfen tekrar deneyin.","Сақтау мүмкін болмады. Қайталап көріңіз.","Сактоо мүмкүн болбоду. Кайра аракет кылыңыз.","Сабт карда нашуд. Дубора кӯшиш кунед."],
+  ["Hisobdan chiqish","Выйти из аккаунта","Sign out","Hesaptan çık","Аккаунттан шығу","Аккаунттан чыгуу","Аз ҳисоб баромадан"],
+  ["Rostdan chiqasizmi? Ha","Точно выйти? Да","Really sign out? Yes","Gerçekten çıkılsın mı? Evet","Шынымен шығасыз ба? Иә","Чын эле чыгасызбы? Ооба","Дарвоқеъ мебароед? Ҳа"],
+  ["Yuborilmagan to'lovlar bor. Internetni yoqib, birozdan keyin qayta urinib ko'ring.","Есть неотправленные оплаты. Включите интернет и повторите позже.","There are unsent payments. Turn on the internet and try again shortly.","Gönderilmemiş ödemeler var. İnterneti açıp biraz sonra tekrar deneyin.","Жіберілмеген төлемдер бар. Интернетті қосып, біраздан кейін қайталап көріңіз.","Жөнөтүлбөгөн төлөмдөр бар. Интернетти күйгүзүп, бир аздан кийин кайра аракет кылыңыз.","Пардохтҳои фиристода нашуда ҳастанд. Интернетро фаъол карда, баъдтар дубора кӯшиш кунед."],
+  ["Nomi va soatlik narxini o'zgartirish mumkin.","Можно менять название и цену за час.","You can change the name and hourly price.","Adı ve saatlik fiyat değiştirilebilir.","Атауы мен сағаттық бағасын өзгертуге болады.","Аталышын жана саатлык баасын өзгөртсө болот.","Ном ва нархи соатиро тағйир додан мумкин аст."],
+  ["Narxi (soatiga)","Цена (за час)","Price (per hour)","Fiyat (saatlik)","Бағасы (сағатына)","Баасы (саатына)","Нарх (дар як соат)"],
+  ["Klubingizda nimalar bor? Sonini yozing, keyin narxini (soatiga) kiriting.","Что есть в вашем клубе? Укажите количество, затем цену (за час).","What does your club have? Enter the quantity, then the hourly price.","Kulübünüzde neler var? Sayısını yazın, sonra saatlik fiyatı girin.","Клубыңызда не бар? Санын жазыңыз, содан кейін сағаттық бағасын енгізіңіз.","Клубуңузда эмне бар? Санын жазыңыз, анан саатлык баасын киргизиңиз.","Дар клуби шумо чӣ ҳаст? Миқдорро нависед, сипас нархи соатиро ворид кунед."],
+  ["Stollar soni","Количество столов","Number of tables","Masa sayısı","Үстел саны","Үстөлдөр саны","Шумораи мизҳо"]
 ];
-const I18N_P = [
-  [/^(\d+) \/ (\d+) stol band$/, (m, l) => l === 'ru' ? `${m[1]} / ${m[2]} столов занято` : `${m[1]} / ${m[2]} tables busy`],
-  [/^Boshlangan: (.*) · tuzatish$/, (m, l) => l === 'ru' ? `Начато: ${m[1]} · изменить` : `Started: ${m[1]} · edit`],
-  [/^(.*) \/ soat · narxni o'zgartirish$/, (m, l) => l === 'ru' ? `${m[1]} / час · изменить цену` : `${m[1]} / hour · change price`],
-  [/^(.*) — bardan buyurtma$/, (m, l) => l === 'ru' ? `${m[1]} — заказ из бара` : `${m[1]} — bar order`],
-  [/^(.*) — hisob-kitob$/, (m, l) => l === 'ru' ? `${m[1]} — расчёт` : `${m[1]} — checkout`],
-  [/^Davomiylik: (.*)$/, (m, l) => l === 'ru' ? `Длительность: ${m[1]}` : `Duration: ${m[1]}`],
-  [/^(.*) — tarix$/, (m, l) => l === 'ru' ? `${m[1]} — история` : `${m[1]} — history`],
-  [/^(.*) — boshqa stolga ko'chirish$/, (m, l) => l === 'ru' ? `${m[1]} — перенос на другой стол` : `${m[1]} — move to another table`],
-  [/^O'tgan vaqt \((.*)\) va bar buyurtmalari tanlangan stolga to'liq ko'chadi\.$/, (m, l) => l === 'ru' ? `Прошедшее время (${m[1]}) и заказы бара полностью перейдут на выбранный стол.` : `Elapsed time (${m[1]}) and bar orders will move in full to the selected table.`],
-  [/^(Tennis|Bilyard) · (.*)\/soat$/, (m, l) => (m[1] === 'Tennis' ? (l === 'ru' ? 'Теннис' : 'Tennis') : (l === 'ru' ? 'Бильярд' : 'Billiard')) + ` · ${m[2]}/` + (l === 'ru' ? 'час' : 'hour')],
-  [/^Obuna: (\d+) kun qoldi$/, (m, l) => l === 'ru' ? `Подписка: осталось ${m[1]} дн.` : `Subscription: ${m[1]} day${m[1] === '1' ? '' : 's'} left`],
-  [/^Obuna muddati (bugun|(\d+) kundan keyin) tugaydi\. To'lov uchun: (.*)$/, (m, l) => l === 'ru' ? `Подписка заканчивается ${m[1] === 'bugun' ? 'сегодня' : 'через ' + m[2] + ' дн.'}. Для оплаты: ${m[3]}` : `Subscription ends ${m[1] === 'bugun' ? 'today' : 'in ' + m[2] + ' day' + (m[2] === '1' ? '' : 's')}. To pay: ${m[3]}`],
-  [/^Stollardan: (.*) · Bardan: (.*)$/, (m, l) => l === 'ru' ? `Столы: ${m[1]} · Бар: ${m[2]}` : `Tables: ${m[1]} · Bar: ${m[2]}`],
-  [/^Stollar: (.*) · Bar: (.*)$/, (m, l) => l === 'ru' ? `Столы: ${m[1]} · Бар: ${m[2]}` : `Tables: ${m[1]} · Bar: ${m[2]}`],
-  [/^(\d+) ta to'lov serverga yuborilmoqda\. Yuborilgach hisobot hamma qurilmada bir xil bo'ladi\.$/, (m, l) => l === 'ru' ? `Оплат отправляется на сервер: ${m[1]}. После отправки отчёт будет одинаковым на всех устройствах.` : `${m[1]} payment(s) are being sent to the server. Once sent, the report will be identical on all devices.`],
-  [/^Server bilan sinxron ✓ (.*)$/, (m, l) => l === 'ru' ? `Синхронизировано с сервером ✓ ${m[1]}` : `Synced with server ✓ ${m[1]}`],
-  [/^Narxi \((.*)\)$/, (m, l) => l === 'ru' ? `Цена (${m[1]})` : `Price (${m[1]})`],
-  [/^Ilova versiyasi: (.*)$/, (m, l) => l === 'ru' ? `Версия приложения: ${m[1]}` : `App version: ${m[1]}`],
-];
+// Andozalar: [regex, ru, en, tr, kk, ky, tg]; $1, $2 — topilgan qismlar
+const I18N_P = [["^(\\d+) \\/ (\\d+) stol band$","$1 / $2 столов занято","$1 / $2 tables busy","$1 / $2 masa dolu","$1 / $2 үстел бос емес","$1 / $2 үстөл бош эмес","$1 / $2 миз банд аст"],["^Boshlangan: (.*) · tuzatish$","Начато: $1 · изменить","Started: $1 · edit","Başlangıç: $1 · düzenle","Басталды: $1 · түзету","Башталды: $1 · оңдоо","Оғоз: $1 · тағйир"],["^(.*) \\/ soat · narxni o'zgartirish$","$1 / час · изменить цену","$1 / hour · change price","$1 / saat · fiyatı değiştir","$1 / сағат · бағаны өзгерту","$1 / саат · баасын өзгөртүү","$1 / соат · тағйири нарх"],["^(.*) — bardan buyurtma$","$1 — заказ из бара","$1 — bar order","$1 — bar siparişi","$1 — бардан тапсырыс","$1 — бардан буйрутма","$1 — фармоиш аз бар"],["^(.*) — hisob-kitob$","$1 — расчёт","$1 — checkout","$1 — hesap","$1 — есептесу","$1 — эсептешүү","$1 — ҳисобу китоб"],["^Davomiylik: (.*)$","Длительность: $1","Duration: $1","Süre: $1","Ұзақтығы: $1","Узактыгы: $1","Давомнокӣ: $1"],["^(.*) — tarix$","$1 — история","$1 — history","$1 — geçmiş","$1 — тарих","$1 — тарых","$1 — таърих"],["^(.*) — boshqa stolga ko'chirish$","$1 — перенос на другой стол","$1 — move to another table","$1 — başka masaya taşı","$1 — басқа үстелге көшіру","$1 — башка үстөлгө көчүрүү","$1 — интиқол ба мизи дигар"],["^O'tgan vaqt \\((.*)\\) va bar buyurtmalari tanlangan stolga to'liq ko'chadi\\.$","Прошедшее время ($1) и заказы бара полностью перейдут на выбранный стол.","Elapsed time ($1) and bar orders will move in full to the selected table.","Geçen süre ($1) ve bar siparişleri seçilen masaya tamamen taşınır.","Өткен уақыт ($1) және бар тапсырыстары таңдалған үстелге толық көшеді.","Өткөн убакыт ($1) жана бар буйрутмалары тандалган үстөлгө толугу менен көчөт.","Вақти гузашта ($1) ва фармоишҳои бар пурра ба мизи интихобшуда мегузаранд."],["^Obuna: 1 kun qoldi$","Подписка: остался 1 дн.","Subscription: 1 day left","Abonelik: 1 gün kaldı","Жазылу: 1 күн қалды","Жазылуу: 1 күн калды","Обуна: 1 рӯз мондааст"],["^Obuna: (\\d+) kun qoldi$","Подписка: осталось $1 дн.","Subscription: $1 days left","Abonelik: $1 gün kaldı","Жазылу: $1 күн қалды","Жазылуу: $1 күн калды","Обуна: $1 рӯз мондааст"],["^Obuna muddati bugun tugaydi\\. To'lov uchun: (.*)$","Подписка заканчивается сегодня. Для оплаты: $1","Subscription ends today. To pay: $1","Abonelik bugün bitiyor. Ödeme için: $1","Жазылу бүгін аяқталады. Төлем үшін: $1","Жазылуу бүгүн бүтөт. Төлөм үчүн: $1","Обуна имрӯз тамом мешавад. Барои пардохт: $1"],["^Obuna muddati (\\d+) kundan keyin tugaydi\\. To'lov uchun: (.*)$","Подписка заканчивается через $1 дн. Для оплаты: $2","Subscription ends in $1 day(s). To pay: $2","Abonelik $1 gün sonra bitiyor. Ödeme için: $2","Жазылу $1 күннен кейін аяқталады. Төлем үшін: $2","Жазылуу $1 күндөн кийин бүтөт. Төлөм үчүн: $2","Обуна пас аз $1 рӯз тамом мешавад. Барои пардохт: $2"],["^Stollardan: (.*) · Bardan: (.*)$","Столы: $1 · Бар: $2","Tables: $1 · Bar: $2","Masalar: $1 · Bar: $2","Үстелдер: $1 · Бар: $2","Үстөлдөр: $1 · Бар: $2","Мизҳо: $1 · Бар: $2"],["^Stollar: (.*) · Bar: (.*)$","Столы: $1 · Бар: $2","Tables: $1 · Bar: $2","Masalar: $1 · Bar: $2","Үстелдер: $1 · Бар: $2","Үстөлдөр: $1 · Бар: $2","Мизҳо: $1 · Бар: $2"],["^(\\d+) ta to'lov serverga yuborilmoqda\\. Yuborilgach hisobot hamma qurilmada bir xil bo'ladi\\.$","Оплат отправляется на сервер: $1. После отправки отчёт будет одинаковым на всех устройствах.","$1 payment(s) are being sent to the server. Once sent, the report will be identical on all devices.","$1 ödeme sunucuya gönderiliyor. Gönderildikten sonra rapor tüm cihazlarda aynı olacak.","$1 төлем серверге жіберілуде. Жіберілгеннен кейін есеп барлық құрылғыда бірдей болады.","$1 төлөм серверге жөнөтүлүүдө. Жөнөтүлгөндөн кийин отчёт бардык түзмөктө бирдей болот.","$1 пардохт ба сервер фиристода мешавад. Пас аз фиристодан ҳисобот дар ҳамаи дастгоҳҳо яксон мешавад."],["^Server bilan sinxron ✓ (.*)$","Синхронизировано с сервером ✓ $1","Synced with server ✓ $1","Sunucu ile eşitlendi ✓ $1","Сервермен синхрондалды ✓ $1","Сервер менен шайкештирилди ✓ $1","Бо сервер ҳамоҳанг шуд ✓ $1"],["^Narxi \\((.*)\\)$","Цена ($1)","Price ($1)","Fiyat ($1)","Бағасы ($1)","Баасы ($1)","Нарх ($1)"],["^Ilova versiyasi: (.*)$","Версия приложения: $1","App version: $1","Uygulama sürümü: $1","Қолданба нұсқасы: $1","Колдонмо версиясы: $1","Версияи барнома: $1"]];
+const LANG_COL = { ru: 1, en: 2, tr: 3, kk: 4, ky: 5, tg: 6 };
 const _I18N_MAP = new Map(), _I18N_CACHE = new Map();
+const _I18N_PRE = I18N_P.map(p => [new RegExp(p[0]), p]);
 function i18nNorm(s) { return String(s).replace(/[ʻʼ’‘`]/g, "'").replace(/\s+/g, ' ').trim(); }
 (function () {
-  const idx = LANG === 'ru' ? 1 : 2;
+  const idx = LANG_COL[LANG];
+  if (!idx) return;
   for (const row of I18N_D) _I18N_MAP.set(i18nNorm(row[0]), row[idx]);
 })();
 function tr(s) {
@@ -506,7 +552,8 @@ function tr(s) {
   if (out === undefined) {
     out = _I18N_MAP.get(key);
     if (out === undefined) {
-      for (const p of I18N_P) { const m = key.match(p[0]); if (m) { out = p[1](m, LANG); break; } }
+      const idx = LANG_COL[LANG];
+      for (const pp of _I18N_PRE) { const mm = key.match(pp[0]); if (mm) { out = pp[1][idx].replace(/\$(\d)/g, (_, d) => mm[+d] === undefined ? '' : mm[+d]); break; } }
     }
     if (out === undefined) out = null;
     if (_I18N_CACHE.size > 3000) _I18N_CACHE.clear();
@@ -667,7 +714,7 @@ function clearedTable(t) {
 function sanitizeState(saved) {
   const tables = Array.isArray(saved.tables)
     ? saved.tables
-        .filter(x => x && typeof x.id === 'string' && (x.group === 'billiard' || x.group === 'tennis'))
+        .filter(x => x && typeof x.id === 'string' && isGroup(x.group))
         .map(x => sanitizeTable(x, { id: x.id, group: x.group, name: 'Stol', price: 0, status: 'free', startTime: null,
                                       elapsedMs: 0, totalElapsedMs: 0, carriedCost: 0, paused: false, barOrders: [] }))
     : [];
@@ -957,7 +1004,7 @@ function setTablePrice(id, v) {
   persistAndRender();
 }
 function nextTableName(group) {
-  const base = group === 'tennis' ? L3('Tennis', 'Теннис', 'Tennis') : L3('Bilyard', 'Бильярд', 'Billiard');
+  const base = gBase(group);
   const used = new Set(state.tables.map(t => t.name));
   let i = 1;
   while (used.has(base + ' ' + i)) i++;
@@ -970,13 +1017,13 @@ function reconcileTables() {
   const cfg = license.tablesCfg;
   if (!cfg) return false;
   let changed = false;
-  for (const group of ['billiard', 'tennis']) {
+  for (const group of GROUPS) {
     const want = cfg[group];
     if (typeof want !== 'number') continue;
     while (state.tables.filter(t => t.group === group).length < want) {
       const same = state.tables.filter(t => t.group === group);
       const fromCfg = license.pricesCfg && typeof license.pricesCfg[group] === 'number' ? license.pricesCfg[group] : null;
-      const price = same.length ? same[same.length - 1].price : (fromCfg !== null ? fromCfg : (group === 'tennis' ? 30000 : 45000));
+      const price = same.length ? same[same.length - 1].price : (fromCfg !== null ? fromCfg : (group === 'tennis' ? 30000 : group === 'billiard' ? 45000 : 0));
       state.tables.push(makeTable(group, nextTableName(group), price));
       changed = true;
     }
@@ -1039,7 +1086,6 @@ function renderHeaderStatus() {
 }
 
 function tableCardHtml(t) {
-  const isTennis = t.group === 'tennis';
   const cost = tableCost(t);
   const bar = barTotal(t);
   const ms = currentElapsed(t);
@@ -1071,10 +1117,10 @@ function tableCardHtml(t) {
   }
 
   return `
-    <div class="card ${isTennis ? 'tennis' : 'billiard'} ${t.status === 'unpaid' ? 'unpaid' : ''}">
+    <div class="card g-${t.group} ${t.status === 'unpaid' ? 'unpaid' : ''}">
       <div class="card-top">
         <div class="name"><span class="dot ${dotClass}"></span>${escapeHtml(t.name)}</div>
-        <span class="group-label">${isTennis ? 'Tennis' : 'Bilyard'}</span>
+        <span class="group-label">${escapeHtml(gLabel(t.group))}</span>
       </div>
       <div class="timer ${t.status === 'unpaid' ? 'unpaid' : ''}">${formatDuration(ms)}</div>
       ${t.sessionStart ? `
@@ -1173,6 +1219,7 @@ function confirmPrice(id) {
   }
 }
 
+function renderAllGrids() { for (const g of GROUPS) renderTablesGrid('grid-' + g, g); }
 function renderTablesGrid(containerId, group) {
   const el = document.getElementById(containerId);
   if (!el) return;
@@ -1362,7 +1409,7 @@ function renderModals() {
               ? `<p class="bar-empty">Hozircha boʻsh stol yoʻq.</p>`
               : freeTables.map(x => `
                 <div class="modal-item">
-                  <div><div class="nm">${escapeHtml(x.name)}</div><div class="pr">${x.group === 'tennis' ? 'Tennis' : 'Bilyard'} · ${fmt(x.price)}/soat</div></div>
+                  <div><div class="nm">${escapeHtml(x.name)}</div><div class="pr">${escapeHtml(gLabel(x.group))} · ${fmt(x.price)}/${HOUR_WORD[LANG] || 'hour'}</div></div>
                   <button class="add" onclick="moveTableTo('${t.id}', '${x.id}')">Tanlash</button>
                 </div>
               `).join('')}
@@ -1383,12 +1430,12 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v50</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v51</p>
           <p style="color:var(--muted2); font-size:11px; margin:-4px 0 8px;">${curCode()} · ${escapeHtml(tzName())}</p>
           ${langSwitchHtml()}
           ${isOwnerClub() ? accountSettingsHtml() : ''}
           <p style="color:var(--muted2); font-size:12px; margin:-4px 0 12px;">${isOwnerClub() ? 'Nomi va soatlik narxini oʻzgartirish mumkin.' : 'Nomi va soatlik narxini oʻzgartirish mumkin. Stollar sonini ilova egasi belgilaydi.'}</p>
-          ${[...state.tables.filter(t => t.group === 'billiard'), ...state.tables.filter(t => t.group === 'tennis')].map(t => {
+          ${GROUPS.flatMap(g => state.tables.filter(t => t.group === g)).map(t => {
             return `
             <div class="set-row">
               <input class="set-name" type="text" maxlength="24" value="${escapeHtml(t.name)}" onchange="renameTable('${t.id}', this.value)" />
@@ -1428,10 +1475,7 @@ function renderApp() {
         <div class="stats-bar" style="display:none;">
         </div>
 
-        <div class="section-title" id="title-billiard">Bilyard stollari</div>
-        <div class="grid" id="grid-billiard"></div>
-        <div class="section-title" id="title-tennis">Tennis stollari</div>
-        <div class="grid" id="grid-tennis"></div>
+        ${GROUPS.map(g => `<div class="section-title" id="title-${g}">${escapeHtml(gTitle(g))}</div><div class="grid" id="grid-${g}"></div>`).join('')}
         <div class="section-title">Bar</div>
         <div class="bar-panel">
           <h3>Bar mahsulotlari</h3>
@@ -1448,8 +1492,7 @@ function renderApp() {
   }
   renderHeaderStatus();
   updateClubTitle();
-  renderTablesGrid('grid-billiard', 'billiard');
-  renderTablesGrid('grid-tennis', 'tennis');
+  renderAllGrids();
   renderBarPanel();
   renderModals();
   renderReport();
@@ -1460,7 +1503,7 @@ async function hardReset() {
   // Stollar sozlamasi (nom, narx) va bar mahsulotlari saqlanadi, faqat ochiq hisoblar bo'shatiladi
   let tables = [];
   try {
-    tables = (state.tables || []).filter(t => t && t.id && (t.group === 'billiard' || t.group === 'tennis')).map(clearedTable);
+    tables = (state.tables || []).filter(t => t && t.id && isGroup(t.group)).map(clearedTable);
   } catch (err) { tables = []; }
   state = { tables, barItems: Array.isArray(state.barItems) ? state.barItems : [], salesLog: state.salesLog || [], notes: Array.isArray(state.notes) ? state.notes : [] };
   ui.barModalId = null; ui.settleModalId = null; ui.historyModalId = null; ui.moveModalId = null; ui.settingsOpen = false;
@@ -1497,8 +1540,7 @@ setInterval(() => {
   if (!ui.loaded) return;
   if (ui.editingPriceId || ui.editingStartId) return; // don't interrupt editing
   if (state.tables.some(t => t.status === 'playing')) {
-    renderTablesGrid('grid-billiard', 'billiard');
-    renderTablesGrid('grid-tennis', 'tennis');
+    renderAllGrids();
   }
 }, 1000);
 
@@ -1620,7 +1662,7 @@ async function ensureDevice(d) {
 function cleanCounts(obj, min, max) {
   if (!obj || typeof obj !== 'object') return null;
   const out = {};
-  for (const g of ['billiard', 'tennis']) {
+  for (const g of GROUPS) {
     const v = obj[g];
     out[g] = (typeof v === 'number' && isFinite(v)) ? Math.max(min, Math.min(max, Math.floor(v))) : null;
   }
@@ -2002,25 +2044,35 @@ function tzOptionsHtml(sel) {
 function curOptionsHtml(sel) {
   return Object.keys(CURRENCIES).map(c => `<option value="${c}"${c === sel ? ' selected' : ''}>${c}${CURRENCIES[c].sym ? ' ' + CURRENCIES[c].sym : ''}</option>`).join('');
 }
+function groupRowsHtml(prefix, counts, prices, withPrice) {
+  return GROUPS.map(g => {
+    const c = counts && counts[g] ? counts[g] : 0, pr = prices && prices[g] ? prices[g] : '';
+    return `<div class="gr-row"><div class="gr-name">${escapeHtml(gLabel(g))}</div>
+      <input class="gr-c" id="${prefix}-c-${g}" type="number" inputmode="numeric" min="0" max="60" value="${c || ''}" placeholder="0" oninput="grToggle('${prefix}','${g}')" />
+      ${withPrice ? `<input class="gr-p" id="${prefix}-p-${g}" type="number" step="any" inputmode="decimal" value="${pr}" placeholder="Narxi (soatiga)" style="display:${c > 0 ? '' : 'none'}" />` : ''}</div>`;
+  }).join('');
+}
+function grToggle(prefix, g) {
+  const c = document.getElementById(prefix + '-c-' + g), p = document.getElementById(prefix + '-p-' + g);
+  if (p) p.style.display = (parseInt(c.value, 10) || 0) > 0 ? '' : 'none';
+}
 function showOnboard(msg, keep) {
   const layer = document.getElementById('license-layer'); if (!layer) return;
   const tz = deviceTz(), cur = guessCurrency(tz);
   const k = keep || {};
   layer.innerHTML = `
-    <div class="lic-overlay"><div class="lic-box">
-      <h2>Klubingizni sozlang</h2>
-      <p>Buni keyin sozlamalardan o'zgartirish mumkin.</p>
+    <div class="lic-overlay"><div class="lic-box" style="text-align:left">
+      <h2 style="text-align:center">Klubingizni sozlang</h2>
+      <p style="text-align:center">Buni keyin sozlamalardan o'zgartirish mumkin.</p>
       ${msg ? `<div class="lic-error">${escapeHtml(msg)}</div>` : ''}
       <label for="ob-name">Klub nomi</label><input id="ob-name" class="plain" type="text" maxlength="40" value="${escapeHtml(k.name || '')}" />
       <label for="ob-phone">Telefon raqamingiz</label><input id="ob-phone" class="plain" type="tel" inputmode="tel" maxlength="20" placeholder="+998 90 123 45 67" value="${escapeHtml(k.phone || '')}" />
-      <div class="ob-row"><div><label for="ob-bc">Bilyard stollari soni</label><input id="ob-bc" class="plain" type="number" inputmode="numeric" min="0" max="60" value="${k.bc != null ? k.bc : 4}" /></div>
-      <div><label for="ob-bp">Bilyard narxi (soatiga)</label><input id="ob-bp" class="plain" type="number" step="any" inputmode="decimal" value="${k.bp || ''}" /></div></div>
-      <div class="ob-row"><div><label for="ob-tc">Tennis stollari soni</label><input id="ob-tc" class="plain" type="number" inputmode="numeric" min="0" max="60" value="${k.tc != null ? k.tc : 0}" /></div>
-      <div><label for="ob-tp">Tennis narxi (soatiga)</label><input id="ob-tp" class="plain" type="number" step="any" inputmode="decimal" value="${k.tp || ''}" /></div></div>
       <div class="ob-row"><div><label for="ob-cur">Valyuta</label><select id="ob-cur" class="plain">${curOptionsHtml(k.cur || cur)}</select></div>
       <div><label for="ob-tz">Vaqt zonasi</label><select id="ob-tz" class="plain">${tzOptionsHtml(k.tz || tz)}</select></div></div>
-      <button class="lic-btn" id="ob-btn" onclick="submitOnboard()">Klubni yaratish</button>
-      <button class="lic-link" onclick="signOutAccount(true)">Boshqa hisob bilan kirish</button>
+      <div class="ob-hint">Klubingizda nimalar bor? Sonini yozing, keyin narxini (soatiga) kiriting.</div>
+      ${groupRowsHtml('ob', k.counts, k.prices, true)}
+      <button class="lic-btn" id="ob-btn" onclick="submitOnboard()" style="margin-top:12px">Klubni yaratish</button>
+      <button class="lic-link" onclick="signOutAccount(true)" style="display:block;margin:10px auto 0">Boshqa hisob bilan kirish</button>
     </div></div>`;
 }
 function genClubCode() {
@@ -2031,15 +2083,13 @@ function genClubCode() {
 async function submitOnboard() {
   if (acctBusy) return;
   const v = id => { const e = document.getElementById(id); return e ? e.value : ''; };
-  const k = { name: v('ob-name').trim(), phone: v('ob-phone').trim(), bc: parseInt(v('ob-bc'), 10) || 0, tc: parseInt(v('ob-tc'), 10) || 0,
-              bp: v('ob-bp'), tp: v('ob-tp'), cur: v('ob-cur'), tz: v('ob-tz') };
+  const k = { name: v('ob-name').trim(), phone: v('ob-phone').trim(), cur: v('ob-cur'), tz: v('ob-tz'), counts: {}, prices: {} };
+  for (const g of GROUPS) { k.counts[g] = Math.max(0, Math.min(60, parseInt(v('ob-c-' + g), 10) || 0)); k.prices[g] = v('ob-p-' + g); }
   const err = m => showOnboard(m, k);
   if (!k.name) return err('Klub nomini kiriting.');
   if (k.phone.replace(/\D/g, '').length < 7) return err('Telefon raqamini kiriting.');
-  k.bc = Math.max(0, Math.min(60, k.bc)); k.tc = Math.max(0, Math.min(60, k.tc));
-  if (k.bc + k.tc === 0) return err('Kamida bitta stol kiriting.');
-  const bp = Number(k.bp), tp = Number(k.tp);
-  if ((k.bc > 0 && !(bp > 0)) || (k.tc > 0 && !(tp > 0))) return err('Stol narxini kiriting.');
+  if (!GROUPS.some(g => k.counts[g] > 0)) return err('Kamida bitta stol kiriting.');
+  for (const g of GROUPS) if (k.counts[g] > 0 && !(Number(k.prices[g]) > 0)) return err('Stol narxini kiriting.');
   if (!CURRENCIES[k.cur] || !validTz(k.tz)) return err('Xatolik yuz berdi. Qayta urinib ko\'ring.');
   acctBusy = true;
   const btn = document.getElementById('ob-btn'); if (btn) { btn.disabled = true; btn.textContent = 'Tekshirilmoqda…'; }
@@ -2047,10 +2097,11 @@ async function submitOnboard() {
     let code = null;
     for (let i = 0; i < 6 && !code; i++) { const c = genClubCode(); const g = await fetchClub(c); if (!g.ok) throw new Error('net'); if (g.data === null) code = c; }
     if (!code) throw new Error('code');
-    const dec = CURRENCIES[k.cur].dec, f = Math.pow(10, dec), rp = x => Math.round(x * f) / f;
+    const f = Math.pow(10, CURRENCIES[k.cur].dec), rp = x => Math.round(x * f) / f;
+    const tables = {}, prices = {};
+    for (const g of GROUPS) { tables[g] = k.counts[g]; prices[g] = k.counts[g] > 0 ? rp(Number(k.prices[g])) : 0; }
     const rec = { name: k.name.slice(0, 40), phone: k.phone.slice(0, 20), status: 'active', paidUntil: Date.now() + TRIAL_DAYS * 86400000, maxDevices: 5,
-                  tables: { billiard: k.bc, tennis: k.tc }, prices: { billiard: k.bc > 0 ? rp(bp) : 0, tennis: k.tc > 0 ? rp(tp) : 0 },
-                  cur: k.cur, tz: k.tz, owner: acct.uid, trial: true };
+                  tables, prices, cur: k.cur, tz: k.tz, owner: acct.uid, trial: true };
     await dbPutAuth('/clubs/' + encodeURIComponent(code), rec);
     await dbPutAuth('/owners/' + encodeURIComponent(acct.uid) + '/' + encodeURIComponent(code), true);
     license.code = code; license.lastOkAt = null; license.lastStatus = null; license.paidUntil = null; license.name = '';
@@ -2059,7 +2110,7 @@ async function submitOnboard() {
   } catch (e) {
     acctBusy = false;
     if (e && e.code === 'NOAUTH') { showAuth('signin'); return; }
-    showOnboard(e && e.code === 'DB401' || e && e.code === 'DB403' ? "Telefoningiz sana va vaqti noto'g'ri bo'lishi mumkin. Sana va vaqtni to'g'rilab, qayta urinib ko'ring." : "Klubni yaratib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.", k);
+    showOnboard(e && (e.code === 'DB401' || e.code === 'DB403') ? "Telefoningiz sana va vaqti noto'g'ri bo'lishi mumkin. Sana va vaqtni to'g'rilab, qayta urinib ko'ring." : "Klubni yaratib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.", k);
   } finally { acctBusy = false; }
 }
 async function authFlowStart() {
@@ -2070,14 +2121,14 @@ async function authFlowStart() {
 // ---- Sozlamalardagi hisob bo'limi ----
 function isOwnerClub() { return !!(license.owner && acct.uid && license.owner === acct.uid); }
 function accountSettingsHtml() {
-  const t = license.tablesCfg || { billiard: 0, tennis: 0 };
+  const t = license.tablesCfg || {};
   return `
     <div class="acct-box">
       <div class="acct-mail">${escapeHtml(acct.email || '')}</div>
       <label for="as-name">Klub nomi</label>
-      <input class="set-name" id="as-name" type="text" maxlength="40" value="${escapeHtml(license.name || '')}" style="width:100%;margin-bottom:8px;" />
-      <div class="ob-row"><div><label for="as-bc">Bilyard stollari soni</label><input class="set-name" id="as-bc" type="number" inputmode="numeric" min="0" max="60" value="${t.billiard || 0}" style="width:100%" /></div>
-      <div><label for="as-tc">Tennis stollari soni</label><input class="set-name" id="as-tc" type="number" inputmode="numeric" min="0" max="60" value="${t.tennis || 0}" style="width:100%" /></div></div>
+      <input id="as-name" type="text" maxlength="40" value="${escapeHtml(license.name || '')}" style="width:100%;margin-bottom:8px;" />
+      <label>Stollar soni</label>
+      ${GROUPS.map(g => `<div class="gr-row"><div class="gr-name">${escapeHtml(gLabel(g))}</div><input class="gr-c" id="as-c-${g}" type="number" inputmode="numeric" min="0" max="60" value="${t[g] || 0}" /></div>`).join('')}
       <div id="as-msg" class="acct-msg"></div>
       <button class="lic-btn" style="padding:10px;font-size:14px;" onclick="saveAccountSettings()">Saqlash</button>
       <button class="lic-link" onclick="signOutAccount()">${signOutAsk ? 'Rostdan chiqasizmi? Ha' : 'Hisobdan chiqish'}</button>
@@ -2087,16 +2138,20 @@ function asMsg(t, bad) { const e = document.getElementById('as-msg'); if (e) { e
 async function saveAccountSettings() {
   if (!isOwnerClub() || acctBusy) return;
   const name = (document.getElementById('as-name').value || '').trim();
-  const bc = Math.max(0, Math.min(60, parseInt(document.getElementById('as-bc').value, 10) || 0));
-  const tc = Math.max(0, Math.min(60, parseInt(document.getElementById('as-tc').value, 10) || 0));
+  const cnt = {};
+  for (const g of GROUPS) cnt[g] = Math.max(0, Math.min(60, parseInt(document.getElementById('as-c-' + g).value, 10) || 0));
   if (!name) { asMsg('Klub nomini kiriting.', true); return; }
-  if (bc + tc === 0) { asMsg('Kamida bitta stol kiriting.', true); return; }
+  if (!GROUPS.some(g => cnt[g] > 0)) { asMsg('Kamida bitta stol kiriting.', true); return; }
   acctBusy = true;
   try {
     const base = '/clubs/' + encodeURIComponent(license.code);
     if (name !== license.name) { await dbPutAuth(base + '/name', name.slice(0, 40)); license.name = name.slice(0, 40); }
     const cur = license.tablesCfg || {};
-    if (cur.billiard !== bc || cur.tennis !== tc) { await dbPutAuth(base + '/tables', { billiard: bc, tennis: tc }); license.tablesCfg = { billiard: bc, tennis: tc }; }
+    if (GROUPS.some(g => (cur[g] || 0) !== cnt[g])) {
+      await dbPutAuth(base + '/tables', cnt);
+      license.tablesCfg = cleanCounts(cnt, 0, 60);
+      // yangi tur uchun narx: avvalgi narx yo'q bo'lsa, 0 bilan qo'shiladi — egasi sozlamalarda belgilaydi
+    }
     await saveLicense();
     updateClubTitle();
     if (reconcileTables()) render();
@@ -2129,7 +2184,7 @@ const MONTHS_UZ = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust'
 function archiveKeyOf(r) { return bizDay(r.timestamp) + '_' + String(r.id || r.timestamp).replace(/[^A-Za-z0-9_-]/g, ''); }
 function archiveValOf(r) {
   const tcR = rnd(r.timeCost || 0), bcR = rnd(r.barCost || 0);
-  return { t: r.timestamp, a: (typeof r.timeCost === 'number' || typeof r.barCost === 'number') ? rnd(tcR + bcR) : rnd(r.total), n: String(r.tableName || '').slice(0, 24), g: r.group === 'tennis' ? 'tennis' : 'billiard',
+  return { t: r.timestamp, a: (typeof r.timeCost === 'number' || typeof r.barCost === 'number') ? rnd(tcR + bcR) : rnd(r.total), n: String(r.tableName || '').slice(0, 24), g: isGroup(r.group) ? r.group : 'billiard',
            tc: tcR, bc: bcR, s: r.startedAt || 0,
            ti: String(r.tableId || ''), bo: (Array.isArray(r.barOrders) && r.barOrders.length) ? r.barOrders.slice(0, 40) : null };
 }
@@ -2587,7 +2642,7 @@ async function salesPull() {
     for (const k of Object.keys(data)) {
       const v = data[k];
       if (have.has(k) || !v || typeof v.a !== 'number' || typeof v.t !== 'number') continue;
-      state.salesLog.push({ id: k.slice(11), tableId: String(v.ti || ''), tableName: String(v.n || ''), group: v.g === 'tennis' ? 'tennis' : 'billiard',
+      state.salesLog.push({ id: k.slice(11), tableId: String(v.ti || ''), tableName: String(v.n || ''), group: isGroup(v.g) ? v.g : 'billiard',
         timeCost: v.tc || 0, barCost: v.bc || 0, total: v.a, startedAt: v.s || null, endedAt: v.t, timestamp: v.t,
         barOrders: Array.isArray(v.bo) ? v.bo.filter(o => o && typeof o.price === 'number' && typeof o.qty === 'number') : [] });
       added++;

@@ -335,16 +335,24 @@ async function submitNew() {
   finally { busy = false; render(); }
 }
 
+const G_NAMES = { billiard: 'bilyard', pool: 'pul', snooker: 'snooker', tennis: 'tennis', foosball: 'stol futboli', airhockey: 'aerohokkey', ps: 'PlayStation', pc: 'kompyuter', other: 'boshqa' };
+function tablesSummary(t) {
+  t = t || {};
+  const out = Object.keys(G_NAMES).filter(g => intIn(t[g], 0, 60, 0) > 0).map(g => intIn(t[g], 0, 60, 0) + ' ' + G_NAMES[g]);
+  return out.length ? out.join(' + ') : '0';
+}
 async function submitEdit() {
   const code = modal.code;
   const name = $('f-name').value.trim();
   if (!name) { toast('Klub nomini kiriting.', true); return; }
-  const bc = intIn($('f-bc').value, 0, 60, 0), tc = intIn($('f-tc').value, 0, 60, 0);
-  if (bc + tc === 0) { toast('Kamida bitta stol kiriting.', true); return; }
+  const ownerClub = !!(clubs[code] && clubs[code].owner);
+  const bc = ownerClub ? 0 : intIn($('f-bc').value, 0, 60, 0), tc = ownerClub ? 0 : intIn($('f-tc').value, 0, 60, 0);
+  if (!ownerClub && bc + tc === 0) { toast('Kamida bitta stol kiriting.', true); return; }
   const maxDev = intIn($('f-md').value, 1, 5, 1);
   const phoneE = $('f-phone').value.trim();
   if (phoneE && digitsOf(phoneE).length < 7) { toast('Telefon raqami noto\'g\'ri.', true); return; }
-  const patch = { name: name.slice(0, 40), phone: phoneE ? phoneE.slice(0, 20) : null, maxDevices: maxDev, cur: $('f-cur').value, tz: $('f-tz').value, tables: { billiard: bc, tennis: tc } };
+  const patch = { name: name.slice(0, 40), phone: phoneE ? phoneE.slice(0, 20) : null, maxDevices: maxDev, cur: $('f-cur').value, tz: $('f-tz').value };
+  if (!ownerClub) patch.tables = { billiard: bc, tennis: tc };
   const dv = $('f-date').value;
   if (dv) { const t = new Date(dv + 'T23:59:59').getTime(); if (!isNaN(t)) patch.paidUntil = t; }
   modal = null;
@@ -380,7 +388,7 @@ function renderMain() {
   $('app').innerHTML = `
     <div class="wrap">
       <header class="top">
-        <div><div class="eyebrow">Admin</div><h1>Bilyard klublar</h1><div style="font-size:10px;opacity:.5">admin v8</div></div>
+        <div><div class="eyebrow">Admin</div><h1>Bilyard klublar</h1><div style="font-size:10px;opacity:.5">admin v9</div></div>
         <div><button class="linkbtn" onclick="openPin()">PIN</button><button class="linkbtn" onclick="refresh()">Yangilash</button><button class="linkbtn" onclick="signOut()">Chiqish</button></div>
       </header>
       <div id="offnote" style="display:none;background:#8a5a00;color:#fff;font-size:13px;padding:8px 12px;border-radius:8px;margin-bottom:10px;"></div>
@@ -451,7 +459,7 @@ function renderList() {
         <div class="club-meta">
           <div>To'lov: <b>${fmtDate(c.paidUntil)}</b>${dl !== null ? ` (${dl} kun)` : ''}</div>
           <div>Qurilma: <b>${devCount(c)}/${maxDev}</b></div>
-          <div>Stollar: <b>${intIn(t.billiard, 0, 60, 0)} bilyard${intIn(t.tennis, 0, 60, 0) ? ' + ' + intIn(t.tennis, 0, 60, 0) + ' tennis' : ''}</b></div>
+          <div>Stollar: <b>${tablesSummary(t)}</b>${c.owner ? ' · hisobli' : ''}</div>
         </div>
         <div class="club-actions">
           <button class="btn gold" onclick="paid30('${code}')">To'landi +30 kun</button>
@@ -521,8 +529,8 @@ function renderModal() {
         <div class="field"><label for="f-phone">Klub egasining telefon raqami</label><input id="f-phone" type="tel" inputmode="tel" maxlength="20" value="${esc(c.phone || '')}" placeholder="+998 90 123 45 67" /></div>
         ${curTzFields(c.cur, c.tz)}
         <div class="row2">
-          <div class="field"><label for="f-bc">Bilyard stollari soni</label><input id="f-bc" type="number" inputmode="numeric" value="${intIn(t.billiard, 0, 60, 0)}" /></div>
-          <div class="field"><label for="f-tc">Tennis stollari soni</label><input id="f-tc" type="number" inputmode="numeric" value="${intIn(t.tennis, 0, 60, 0)}" /></div>
+          ${c.owner ? `<div class="field" style="grid-column:1 / -1"><label>Stollar</label><div style="padding:8px 0;color:var(--cream)">${tablesSummary(t)} <span style="color:var(--muted)">(klub egasi o'zi belgilaydi)</span></div></div>` : `<div class="field"><label for="f-bc">Bilyard stollari soni</label><input id="f-bc" type="number" inputmode="numeric" value="${intIn(t.billiard, 0, 60, 0)}" /></div>
+          <div class="field"><label for="f-tc">Tennis stollari soni</label><input id="f-tc" type="number" inputmode="numeric" value="${intIn(t.tennis, 0, 60, 0)}" /></div>`}
           <div class="field"><label for="f-md">Ruxsat etilgan qurilmalar</label><input id="f-md" type="number" inputmode="numeric" min="1" max="5" value="${typeof c.maxDevices === 'number' ? c.maxDevices : 1}" /></div>
           <div class="field"><label for="f-date">To'lov muddati</label><input id="f-date" type="date" value="${dateInput(c.paidUntil)}" /></div>
         </div>
