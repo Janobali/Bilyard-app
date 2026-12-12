@@ -244,6 +244,8 @@
   .fb-text{ width:100%; box-sizing:border-box; min-height:70px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.2); border-radius:8px; padding:9px 10px; color:var(--cream); font-size:16px; font-family:inherit; resize:vertical; }
   .del-box{ background:rgba(178,58,46,0.12); border:1px solid rgba(178,58,46,0.4); border-radius:8px; padding:10px; margin-top:8px; }
   .del-warn{ font-size:12px; color:#E8A79C; margin-bottom:8px; }
+  .legal-links{ font-size:12px; text-align:center; margin:14px 0 4px; color:var(--muted2); }
+  .legal-links a{ color:var(--muted2); }
   .acct-mail{ font-size:12px; color:var(--brass); word-break:break-all; }
   .acct-msg{ font-size:12px; min-height:16px; margin:6px 0; }
   .lang-sw{ display:flex; gap:6px; justify-content:center; margin:0 0 14px; flex-wrap:wrap; }
@@ -549,7 +551,9 @@ const I18N_D = [
   ["Hisobni o'chirish", "Удалить аккаунт", "Delete account", "Hesabı sil", "Аккаунтты жою", "Аккаунтту өчүрүү", "Нест кардани ҳисоб"],
   ["Diqqat! Klub, hisobotlar va butun arxiv butunlay o'chadi. Qaytarib bo'lmaydi. Tasdiqlash uchun parolingizni kiriting.", "Внимание! Клуб, отчёты и весь архив будут удалены навсегда. Отменить нельзя. Для подтверждения введите пароль.", "Warning! The club, reports and the whole archive will be deleted permanently. This cannot be undone. Enter your password to confirm.", "Dikkat! Kulüp, raporlar ve tüm arşiv kalıcı olarak silinecek. Geri alınamaz. Onaylamak için parolanızı girin.", "Назар аударыңыз! Клуб, есептер және бүкіл мұрағат біржола жойылады. Қайтару мүмкін емес. Растау үшін құпиясөзді енгізіңіз.", "Көңүл буруңуз! Клуб, отчёттор жана бүт архив биротоло өчөт. Кайтаруу мүмкүн эмес. Ырастоо үчүн сырсөздү киргизиңиз.", "Диққат! Клуб, ҳисоботҳо ва тамоми бойгонӣ ба таври доимӣ нест мешаванд. Баргардонида намешавад. Барои тасдиқ рамзро ворид кунед."],
   ["Butunlay o'chirish", "Удалить навсегда", "Delete permanently", "Kalıcı olarak sil", "Біржола жою", "Биротоло өчүрүү", "Нест кардан ба таври доимӣ"],
-  ["Valyuta o'zgarsa, narxlar avtomatik o'zgarmaydi — ularni o'zingiz yozasiz.", "При смене валюты цены не пересчитываются — укажите их сами.", "If you change the currency, prices are not converted — enter them yourself.", "Para birimi değişirse fiyatlar otomatik değişmez — kendiniz yazın.", "Валюта өзгерсе, бағалар автоматты түрде өзгермейді — оларды өзіңіз жазыңыз.", "Валюта өзгөрсө, баалар автоматтык түрдө өзгөрбөйт — аларды өзүңүз жазыңыз.", "Агар асъор тағйир ёбад, нархҳо худкор тағйир намеёбанд — онҳоро худатон нависед."]
+  ["Valyuta o'zgarsa, narxlar avtomatik o'zgarmaydi — ularni o'zingiz yozasiz.", "При смене валюты цены не пересчитываются — укажите их сами.", "If you change the currency, prices are not converted — enter them yourself.", "Para birimi değişirse fiyatlar otomatik değişmez — kendiniz yazın.", "Валюта өзгерсе, бағалар автоматты түрде өзгермейді — оларды өзіңіз жазыңыз.", "Валюта өзгөрсө, баалар автоматтык түрдө өзгөрбөйт — аларды өзүңүз жазыңыз.", "Агар асъор тағйир ёбад, нархҳо худкор тағйир намеёбанд — онҳоро худатон нависед."],
+  ["Maxfiylik siyosati", "Политика конфиденциальности", "Privacy Policy", "Gizlilik politikası", "Құпиялылық саясаты", "Купуялуулук саясаты", "Сиёсати махфият"],
+  ["Foydalanish shartlari", "Условия использования", "Terms of Service", "Kullanım koşulları", "Пайдалану шарттары", "Колдонуу шарттары", "Шартҳои истифода"]
 ];
 // Andozalar: [regex, ru, en, tr, kk, ky, tg]; $1, $2 — topilgan qismlar
 const I18N_P = [["^(\\d+) \\/ (\\d+) stol band$","$1 / $2 столов занято","$1 / $2 tables busy","$1 / $2 masa dolu","$1 / $2 үстел бос емес","$1 / $2 үстөл бош эмес","$1 / $2 миз банд аст"],["^Boshlangan: (.*) · tuzatish$","Начато: $1 · изменить","Started: $1 · edit","Başlangıç: $1 · düzenle","Басталды: $1 · түзету","Башталды: $1 · оңдоо","Оғоз: $1 · тағйир"],["^(.*) \\/ soat · narxni o'zgartirish$","$1 / час · изменить цену","$1 / hour · change price","$1 / saat · fiyatı değiştir","$1 / сағат · бағаны өзгерту","$1 / саат · баасын өзгөртүү","$1 / соат · тағйири нарх"],["^(.*) — bardan buyurtma$","$1 — заказ из бара","$1 — bar order","$1 — bar siparişi","$1 — бардан тапсырыс","$1 — бардан буйрутма","$1 — фармоиш аз бар"],["^(.*) — hisob-kitob$","$1 — расчёт","$1 — checkout","$1 — hesap","$1 — есептесу","$1 — эсептешүү","$1 — ҳисобу китоб"],["^Davomiylik: (.*)$","Длительность: $1","Duration: $1","Süre: $1","Ұзақтығы: $1","Узактыгы: $1","Давомнокӣ: $1"],["^(.*) — tarix$","$1 — история","$1 — history","$1 — geçmiş","$1 — тарих","$1 — тарых","$1 — таърих"],["^(.*) — boshqa stolga ko'chirish$","$1 — перенос на другой стол","$1 — move to another table","$1 — başka masaya taşı","$1 — басқа үстелге көшіру","$1 — башка үстөлгө көчүрүү","$1 — интиқол ба мизи дигар"],["^O'tgan vaqt \\((.*)\\) va bar buyurtmalari tanlangan stolga to'liq ko'chadi\\.$","Прошедшее время ($1) и заказы бара полностью перейдут на выбранный стол.","Elapsed time ($1) and bar orders will move in full to the selected table.","Geçen süre ($1) ve bar siparişleri seçilen masaya tamamen taşınır.","Өткен уақыт ($1) және бар тапсырыстары таңдалған үстелге толық көшеді.","Өткөн убакыт ($1) жана бар буйрутмалары тандалган үстөлгө толугу менен көчөт.","Вақти гузашта ($1) ва фармоишҳои бар пурра ба мизи интихобшуда мегузаранд."],["^Obuna: 1 kun qoldi$","Подписка: остался 1 дн.","Subscription: 1 day left","Abonelik: 1 gün kaldı","Жазылу: 1 күн қалды","Жазылуу: 1 күн калды","Обуна: 1 рӯз мондааст"],["^Obuna: (\\d+) kun qoldi$","Подписка: осталось $1 дн.","Subscription: $1 days left","Abonelik: $1 gün kaldı","Жазылу: $1 күн қалды","Жазылуу: $1 күн калды","Обуна: $1 рӯз мондааст"],["^Obuna muddati bugun tugaydi\\. To'lov uchun: (.*)$","Подписка заканчивается сегодня. Для оплаты: $1","Subscription ends today. To pay: $1","Abonelik bugün bitiyor. Ödeme için: $1","Жазылу бүгін аяқталады. Төлем үшін: $1","Жазылуу бүгүн бүтөт. Төлөм үчүн: $1","Обуна имрӯз тамом мешавад. Барои пардохт: $1"],["^Obuna muddati (\\d+) kundan keyin tugaydi\\. To'lov uchun: (.*)$","Подписка заканчивается через $1 дн. Для оплаты: $2","Subscription ends in $1 day(s). To pay: $2","Abonelik $1 gün sonra bitiyor. Ödeme için: $2","Жазылу $1 күннен кейін аяқталады. Төлем үшін: $2","Жазылуу $1 күндөн кийин бүтөт. Төлөм үчүн: $2","Обуна пас аз $1 рӯз тамом мешавад. Барои пардохт: $2"],["^Stollardan: (.*) · Bardan: (.*)$","Столы: $1 · Бар: $2","Tables: $1 · Bar: $2","Masalar: $1 · Bar: $2","Үстелдер: $1 · Бар: $2","Үстөлдөр: $1 · Бар: $2","Мизҳо: $1 · Бар: $2"],["^Stollar: (.*) · Bar: (.*)$","Столы: $1 · Бар: $2","Tables: $1 · Bar: $2","Masalar: $1 · Bar: $2","Үстелдер: $1 · Бар: $2","Үстөлдөр: $1 · Бар: $2","Мизҳо: $1 · Бар: $2"],["^(\\d+) ta to'lov serverga yuborilmoqda\\. Yuborilgach hisobot hamma qurilmada bir xil bo'ladi\\.$","Оплат отправляется на сервер: $1. После отправки отчёт будет одинаковым на всех устройствах.","$1 payment(s) are being sent to the server. Once sent, the report will be identical on all devices.","$1 ödeme sunucuya gönderiliyor. Gönderildikten sonra rapor tüm cihazlarda aynı olacak.","$1 төлем серверге жіберілуде. Жіберілгеннен кейін есеп барлық құрылғыда бірдей болады.","$1 төлөм серверге жөнөтүлүүдө. Жөнөтүлгөндөн кийин отчёт бардык түзмөктө бирдей болот.","$1 пардохт ба сервер фиристода мешавад. Пас аз фиристодан ҳисобот дар ҳамаи дастгоҳҳо яксон мешавад."],["^Server bilan sinxron ✓ (.*)$","Синхронизировано с сервером ✓ $1","Synced with server ✓ $1","Sunucu ile eşitlendi ✓ $1","Сервермен синхрондалды ✓ $1","Сервер менен шайкештирилди ✓ $1","Бо сервер ҳамоҳанг шуд ✓ $1"],["^Narxi \\((.*)\\)$","Цена ($1)","Price ($1)","Fiyat ($1)","Бағасы ($1)","Баасы ($1)","Нарх ($1)"],["^Ilova versiyasi: (.*)$","Версия приложения: $1","App version: $1","Uygulama sürümü: $1","Қолданба нұсқасы: $1","Колдонмо версиясы: $1","Версияи барнома: $1"]];
@@ -1449,11 +1453,12 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v52</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v53</p>
           <p style="color:var(--muted2); font-size:11px; margin:-4px 0 8px;">${curCode()} · ${escapeHtml(tzName())}</p>
           ${langSwitchHtml()}
           ${isOwnerClub() ? accountSettingsHtml() : ''}
           ${feedbackHtml()}
+          ${legalLinksHtml()}
           <p style="color:var(--muted2); font-size:12px; margin:-4px 0 12px;">${isOwnerClub() ? 'Nomi va soatlik narxini oʻzgartirish mumkin.' : 'Nomi va soatlik narxini oʻzgartirish mumkin. Stollar sonini ilova egasi belgilaydi.'}</p>
           ${GROUPS.flatMap(g => state.tables.filter(t => t.group === g)).map(t => {
             return `
@@ -1964,6 +1969,9 @@ async function dbPutAuth(path, val) {
 }
 
 // ---- Ekranlar ----
+function legalLinksHtml() {
+  return `<div class="legal-links"><a href="privacy.html" target="_blank" rel="noopener">Maxfiylik siyosati</a> · <a href="terms.html" target="_blank" rel="noopener">Foydalanish shartlari</a></div>`;
+}
 function authScreen(mode, msg, info) {
   const email = escapeHtml(authEmail);
   const title = mode === 'signup' ? "Ro'yxatdan o'tish" : mode === 'reset' ? 'Parolni tiklash' : 'Kirish';
@@ -1985,6 +1993,7 @@ function authScreen(mode, msg, info) {
         <button class="lic-link" onclick="authGo('signup')">Ro'yxatdan o'tish</button>` : ''}
       ${mode !== 'signin' ? `<button class="lic-link" onclick="authGo('signin')">Hisobim bor — Kirish</button>` : ''}
       <button class="lic-link" onclick="showCodeEntry=true;applyLicense({state:'nocode'})">Klub kodim bor</button>
+      ${legalLinksHtml()}
     </div></div>`;
 }
 function showAuth(mode, msg, info) {
@@ -2211,7 +2220,7 @@ async function sendFeedback() {
   fbBusy = true;
   try {
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const r = await fetch(dbUrl('/clubs/' + encodeURIComponent(license.code) + '/feedback/' + id), { method: 'PUT', body: JSON.stringify({ t: Date.now(), x: txt.slice(0, 1000), v: 'v52', l: LANG }) });
+    const r = await fetch(dbUrl('/clubs/' + encodeURIComponent(license.code) + '/feedback/' + id), { method: 'PUT', body: JSON.stringify({ t: Date.now(), x: txt.slice(0, 1000), v: 'v53', l: LANG }) });
     if (!r.ok) throw new Error('x');
     if (el) el.value = '';
     fbMsg('Rahmat! Xabaringiz yuborildi.', false);

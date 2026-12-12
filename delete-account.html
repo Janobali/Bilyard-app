@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PlayHour — Delete account</title><style>
+:root{--bg:#14211B;--fg:#F4EEDE;--mut:#a9b5ad;--gold:#D4A834;--card:#1b2d25}
+@media (prefers-color-scheme:light){:root{--bg:#f6f3ea;--fg:#1c2a23;--mut:#5b6b62;--gold:#8a6a10;--card:#fff}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,Segoe UI,Roboto,Inter,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:18px;margin:26px 0 6px;color:var(--gold)}p,li{color:var(--fg)}
+.m{color:var(--mut);font-size:13px}.lang{display:flex;gap:8px;margin:12px 0 20px}
+.lang button{background:var(--card);color:var(--fg);border:1px solid var(--mut);border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer}
+.lang button.on{background:var(--gold);color:#000;border-color:var(--gold);font-weight:600}
+nav a{color:var(--gold);margin-right:14px;font-size:14px}
+[data-l]{display:none}
+</style></head><body><div class="w">
+<nav><a href="./">PlayHour</a><a href="privacy.html">Privacy / Maxfiylik / Конфиденциальность</a><a href="terms.html">Terms / Shartlar / Условия</a><a href="delete-account.html">Delete account</a></nav>
+<div class="lang"><button data-b="en" onclick="L('en')">English</button><button data-b="uz" onclick="L('uz')">O'zbekcha</button><button data-b="ru" onclick="L('ru')">Русский</button></div>
+
+<div data-l="en"><h1>Delete your PlayHour account</h1>
+<p>You can delete your account and all club data at any time.</p>
+<h2>In the app</h2><ol><li>Open the app and sign in.</li><li>Go to <b>Settings</b> → <b>Delete account</b>.</li><li>Enter your password and confirm.</li></ol>
+<h2>By email</h2><p>If you cannot use the app, email <a href="mailto:playhour.support@gmail.com" style="color:var(--gold)">playhour.support@gmail.com</a> from the email address of your account with the subject "Delete account". We will delete your account within 30 days.</p>
+<h2>What is deleted</h2><p>Your account, club record, tables, prices, bar items, notes, reports and payment archive. This cannot be undone. Short-lived technical backups may remain for a limited time.</p></div>
+
+<div data-l="uz"><h1>PlayHour hisobini o'chirish</h1>
+<p>Hisobingizni va barcha klub ma'lumotlarini istalgan vaqtda o'chirishingiz mumkin.</p>
+<h2>Ilovada</h2><ol><li>Ilovani ochib, hisobingizga kiring.</li><li><b>Sozlamalar</b> → <b>Hisobni o'chirish</b> bo'limiga o'ting.</li><li>Parolingizni kiritib, tasdiqlang.</li></ol>
+<h2>Email orqali</h2><p>Ilovadan foydalana olmasangiz, hisobingizdagi email manzildan <a href="mailto:playhour.support@gmail.com" style="color:var(--gold)">playhour.support@gmail.com</a> ga "Hisobni o'chirish" mavzusida yozing. Hisobingizni 30 kun ichida o'chiramiz.</p>
+<h2>Nima o'chiriladi</h2><p>Hisobingiz, klub yozuvi, stollar, narxlar, bar mahsulotlari, daftar, hisobotlar va to'lovlar arxivi. Buni qaytarib bo'lmaydi. Qisqa muddatli texnik zaxira nusxalar cheklangan vaqt saqlanishi mumkin.</p></div>
+
+<div data-l="ru"><h1>Удаление аккаунта PlayHour</h1>
+<p>Вы можете удалить аккаунт и все данные клуба в любое время.</p>
+<h2>В приложении</h2><ol><li>Откройте приложение и войдите в аккаунт.</li><li>Перейдите в <b>Настройки</b> → <b>Удалить аккаунт</b>.</li><li>Введите пароль и подтвердите.</li></ol>
+<h2>По email</h2><p>Если вы не можете пользоваться приложением, напишите на <a href="mailto:playhour.support@gmail.com" style="color:var(--gold)">playhour.support@gmail.com</a> с email вашего аккаунта, тема «Удалить аккаунт». Мы удалим аккаунт в течение 30 дней.</p>
+<h2>Что удаляется</h2><p>Аккаунт, запись клуба, столы, цены, товары бара, заметки, отчёты и архив оплат. Действие необратимо. Краткосрочные технические резервные копии могут храниться ограниченное время.</p></div>
+
+<p class="m">Contact / Aloqa / Контакт: <a href="mailto:playhour.support@gmail.com" style="color:var(--gold)">playhour.support@gmail.com</a></p></div><script>
+function L(l){document.querySelectorAll('[data-l]').forEach(e=>e.style.display=e.dataset.l===l?'block':'none');document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.b===l));document.documentElement.lang=l;try{localStorage.setItem('ph-legal-lang',l)}catch(e){}}
+(function(){var l='en';try{l=localStorage.getItem('ph-legal-lang')||((navigator.language||'en').slice(0,2));}catch(e){}if(['en','uz','ru'].indexOf(l)<0)l='en';L(l);})();
+</script></body></html>
