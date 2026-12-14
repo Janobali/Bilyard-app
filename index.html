@@ -423,6 +423,14 @@ function gBase(g) { return gDef(g)[2]; }
 
 // ---- Tarjima lug'ati: [o'zbekcha, ruscha, inglizcha] ----
 const I18N_D = [
+  ["Obunani boshqarish (karta, bekor qilish)", "Управление подпиской (карта, отмена)", "Manage subscription (card, cancel)", "Aboneliği yönet (kart, iptal)", "Жазылымды басқару (карта, тоқтату)", "Жазылууну башкаруу (карта, токтотуу)", "Идораи обуна (корт, бекор кардан)"],
+  ["Obunangiz faol. Har oy avtomatik yangilanadi.", "Подписка активна. Продлевается автоматически каждый месяц.", "Your subscription is active. It renews automatically every month.", "Aboneliğiniz aktif. Her ay otomatik yenilenir.", "Жазылуыңыз белсенді. Әр ай автоматты түрде жаңарады.", "Жазылууңуз активдүү. Ар ай автоматтык түрдө жаңырат.", "Обунаи шумо фаъол аст. Ҳар моҳ худкор нав мешавад."],
+  ["50 dan ortiq stol uchun murojaat qiling.", "Для более 50 столов свяжитесь с нами.", "For more than 50 tables, please contact us.", "50'den fazla masa için bize ulaşın.", "50-ден астам үстел үшін бізге хабарласыңыз.", "50дөн ашык үстөл үчүн бизге байланышыңыз.", "Барои зиёда аз 50 миз бо мо тамос гиред."],
+  ["50 tadan ortiq stol uchun murojaat qiling (pastdagi aloqa tugmalari).", "Для более 50 столов свяжитесь с нами (кнопки связи ниже).", "For more than 50 tables, please contact us (contact buttons below).", "50'den fazla masa için bize ulaşın (aşağıdaki iletişim düğmeleri).", "50-ден астам үстел үшін бізге хабарласыңыз (төмендегі түймелер).", "50дөн ашык үстөл үчүн бизге байланышыңыз (төмөнкү баскычтар).", "Барои зиёда аз 50 миз бо мо тамос гиред (тугмаҳои поён)."],
+  ["Paketni yangilab bo'lmadi. Kartangizni «To'lash» bo'limidagi «Obunani boshqarish» orqali tekshiring.", "Не удалось обновить пакет. Проверьте карту в разделе «Оплата» → «Управление подпиской».", "Could not update the plan. Check your card under Payment → Manage subscription.", "Paket güncellenemedi. Kartınızı «Ödeme» → «Aboneliği yönet» bölümünden kontrol edin.", "Пакетті жаңарту мүмкін болмады. Картаны «Төлеу» → «Жазылымды басқару» бөлімінен тексеріңіз.", "Пакетти жаңыртуу мүмкүн болбоду. Картаны «Төлөө» → «Жазылууну башкаруу» бөлүмүнөн текшериңиз.", "Бастаро нав кардан имкон нашуд. Кортро дар «Пардохт» → «Идораи обуна» санҷед."],
+  ["Obunani boshqarish sahifasini ochib bo'lmadi. Keyinroq urinib ko'ring yoki murojaat qiling.", "Не удалось открыть страницу управления подпиской. Попробуйте позже или свяжитесь с нами.", "Could not open the subscription page. Try again later or contact us.", "Abonelik yönetim sayfası açılamadı. Daha sonra deneyin veya bize ulaşın.", "Жазылымды басқару бетін ашу мүмкін болмады. Кейінірек көріңіз немесе бізге хабарласыңыз.", "Жазылууну башкаруу барагын ачуу мүмкүн болбоду. Кийинчерээк аракет кылыңыз же бизге байланышыңыз.", "Саҳифаи идораи обунаро кушодан имкон нашуд. Баъдтар кӯшиш кунед ё тамос гиред."],
+  ["Obuna muddati bugun tugaydi.", "Срок подписки истекает сегодня.", "Your subscription ends today.", "Aboneliğiniz bugün bitiyor.", "Жазылу мерзімі бүгін аяқталады.", "Жазылуу мөөнөтү бүгүн бүтөт.", "Мӯҳлати обуна имрӯз тамом мешавад."],
+  ["Paketingiz yetarli emas. Murojaat qiling: playhour.support@gmail.com", "Пакета недостаточно. Свяжитесь с нами: playhour.support@gmail.com", "Your plan is not enough. Contact us: playhour.support@gmail.com", "Paketiniz yetersiz. Bize ulaşın: playhour.support@gmail.com", "Пакет жеткіліксіз. Хабарласыңыз: playhour.support@gmail.com", "Пакет жетишсиз. Байланышыңыз: playhour.support@gmail.com", "Баста кифоя нест. Тамос гиред: playhour.support@gmail.com"],
   ["Yuklanmoqda…", "Загрузка…", "Loading…", "Yükleniyor…", "Жүктелуде…", "Жүктөлүүдө…", "Бор шуда истодааст…"],
   ["Xavfsiz karta to'lovi. Istalgan vaqtda bekor qilish mumkin.", "Безопасная оплата картой. Отменить можно в любой момент.", "Secure card payment. Cancel any time.", "Güvenli kart ödemesi. İstediğiniz zaman iptal edebilirsiniz.", "Карта арқылы қауіпсіз төлем. Кез келген уақытта тоқтатуға болады.", "Карта менен коопсуз төлөм. Каалаган убакта токтотсоңуз болот.", "Пардохти бехатар бо корт. Дар ҳар вақт қатъ кардан мумкин аст."],
   ["1 yil", "1 год", "1 year", "1 yıl", "1 жыл", "1 жыл", "1 сол"],
@@ -584,7 +592,7 @@ const I18N_D = [
   ["Foydalanish shartlari", "Условия использования", "Terms of Service", "Kullanım koşulları", "Пайдалану шарттары", "Колдонуу шарттары", "Шартҳои истифода"]
 ];
 // Andozalar: [regex, ru, en, tr, kk, ky, tg]; $1, $2 — topilgan qismlar
-const I18N_P = [["^Paket: (\\d+) tagacha stol \\(hozir (\\d+) ta\\)\\. Qancha muddatga to'laysiz\\?$", "Пакет: до $1 столов (сейчас $2). На какой срок оплатить?", "Plan: up to $1 tables (now $2). How long would you like to pay for?", "Paket: en fazla $1 masa (şu an $2). Ne kadar süreyle ödemek istersiniz?", "Пакет: $1 үстелге дейін (қазір $2). Қанша мерзімге төлейсіз?", "Пакет: $1 үстөлгө чейин (азыр $2). Канча мөөнөткө төлөйсүз?", "Баста: то $1 миз (ҳоло $2). Барои чанд муддат пардохт мекунед?"],["^(\\d+) oy$", "$1 мес.", "$1 mo", "$1 ay", "$1 ай", "$1 ай", "$1 моҳ"],["^(\\d+) oy — (.*)$", "$1 мес. — $2", "$1 mo — $2", "$1 ay — $2", "$1 ай — $2", "$1 ай — $2", "$1 моҳ — $2"],["^(.*) / oy$", "$1 / мес.", "$1 / mo", "$1 / ay", "$1 / ай", "$1 / ай", "$1 / моҳ"],["^Paket: (\\d+) stol · (.*)$", "Пакет: $1 столов · $2", "Plan: $1 tables · $2", "Paket: $1 masa · $2", "Пакет: $1 үстел · $2", "Пакет: $1 үстөл · $2", "Баста: $1 миз · $2"],["^20 dan ortiq stol uchun murojaat qiling: (.*)$", "Для более 20 столов свяжитесь с нами: $1", "For more than 20 tables, please contact: $1", "20'den fazla masa için iletişime geçin: $1", "20-дан астам үстел үшін хабарласыңыз: $1", "20дан ашык үстөл үчүн байланышыңыз: $1", "Барои зиёда аз 20 миз тамос гиред: $1"],["^✉ Yangi xabarlar: (\\d+)$", "✉ Новые сообщения: $1", "✉ New messages: $1", "✉ Yeni mesajlar: $1", "✉ Жаңа хабарламалар: $1", "✉ Жаңы билдирүүлөр: $1", "✉ Паёмҳои нав: $1"],["^(\\d+) \\/ (\\d+) stol band$","$1 / $2 столов занято","$1 / $2 tables busy","$1 / $2 masa dolu","$1 / $2 үстел бос емес","$1 / $2 үстөл бош эмес","$1 / $2 миз банд аст"],["^Boshlangan: (.*) · tuzatish$","Начато: $1 · изменить","Started: $1 · edit","Başlangıç: $1 · düzenle","Басталды: $1 · түзету","Башталды: $1 · оңдоо","Оғоз: $1 · тағйир"],["^(.*) \\/ soat · narxni o'zgartirish$","$1 / час · изменить цену","$1 / hour · change price","$1 / saat · fiyatı değiştir","$1 / сағат · бағаны өзгерту","$1 / саат · баасын өзгөртүү","$1 / соат · тағйири нарх"],["^(.*) — bardan buyurtma$","$1 — заказ из бара","$1 — bar order","$1 — bar siparişi","$1 — бардан тапсырыс","$1 — бардан буйрутма","$1 — фармоиш аз бар"],["^(.*) — hisob-kitob$","$1 — расчёт","$1 — checkout","$1 — hesap","$1 — есептесу","$1 — эсептешүү","$1 — ҳисобу китоб"],["^Davomiylik: (.*)$","Длительность: $1","Duration: $1","Süre: $1","Ұзақтығы: $1","Узактыгы: $1","Давомнокӣ: $1"],["^(.*) — tarix$","$1 — история","$1 — history","$1 — geçmiş","$1 — тарих","$1 — тарых","$1 — таърих"],["^(.*) — boshqa stolga ko'chirish$","$1 — перенос на другой стол","$1 — move to another table","$1 — başka masaya taşı","$1 — басқа үстелге көшіру","$1 — башка үстөлгө көчүрүү","$1 — интиқол ба мизи дигар"],["^O'tgan vaqt \\((.*)\\) va bar buyurtmalari tanlangan stolga to'liq ko'chadi\\.$","Прошедшее время ($1) и заказы бара полностью перейдут на выбранный стол.","Elapsed time ($1) and bar orders will move in full to the selected table.","Geçen süre ($1) ve bar siparişleri seçilen masaya tamamen taşınır.","Өткен уақыт ($1) және бар тапсырыстары таңдалған үстелге толық көшеді.","Өткөн убакыт ($1) жана бар буйрутмалары тандалган үстөлгө толугу менен көчөт.","Вақти гузашта ($1) ва фармоишҳои бар пурра ба мизи интихобшуда мегузаранд."],["^Obuna: 1 kun qoldi$","Подписка: остался 1 дн.","Subscription: 1 day left","Abonelik: 1 gün kaldı","Жазылу: 1 күн қалды","Жазылуу: 1 күн калды","Обуна: 1 рӯз мондааст"],["^Obuna: (\\d+) kun qoldi$","Подписка: осталось $1 дн.","Subscription: $1 days left","Abonelik: $1 gün kaldı","Жазылу: $1 күн қалды","Жазылуу: $1 күн калды","Обуна: $1 рӯз мондааст"],["^Obuna muddati bugun tugaydi\\. To'lov uchun: (.*)$","Подписка заканчивается сегодня. Для оплаты: $1","Subscription ends today. To pay: $1","Abonelik bugün bitiyor. Ödeme için: $1","Жазылу бүгін аяқталады. Төлем үшін: $1","Жазылуу бүгүн бүтөт. Төлөм үчүн: $1","Обуна имрӯз тамом мешавад. Барои пардохт: $1"],["^Obuna muddati (\\d+) kundan keyin tugaydi\\. To'lov uchun: (.*)$","Подписка заканчивается через $1 дн. Для оплаты: $2","Subscription ends in $1 day(s). To pay: $2","Abonelik $1 gün sonra bitiyor. Ödeme için: $2","Жазылу $1 күннен кейін аяқталады. Төлем үшін: $2","Жазылуу $1 күндөн кийин бүтөт. Төлөм үчүн: $2","Обуна пас аз $1 рӯз тамом мешавад. Барои пардохт: $2"],["^Stollardan: (.*) · Bardan: (.*)$","Столы: $1 · Бар: $2","Tables: $1 · Bar: $2","Masalar: $1 · Bar: $2","Үстелдер: $1 · Бар: $2","Үстөлдөр: $1 · Бар: $2","Мизҳо: $1 · Бар: $2"],["^Stollar: (.*) · Bar: (.*)$","Столы: $1 · Бар: $2","Tables: $1 · Bar: $2","Masalar: $1 · Bar: $2","Үстелдер: $1 · Бар: $2","Үстөлдөр: $1 · Бар: $2","Мизҳо: $1 · Бар: $2"],["^(\\d+) ta to'lov serverga yuborilmoqda\\. Yuborilgach hisobot hamma qurilmada bir xil bo'ladi\\.$","Оплат отправляется на сервер: $1. После отправки отчёт будет одинаковым на всех устройствах.","$1 payment(s) are being sent to the server. Once sent, the report will be identical on all devices.","$1 ödeme sunucuya gönderiliyor. Gönderildikten sonra rapor tüm cihazlarda aynı olacak.","$1 төлем серверге жіберілуде. Жіберілгеннен кейін есеп барлық құрылғыда бірдей болады.","$1 төлөм серверге жөнөтүлүүдө. Жөнөтүлгөндөн кийин отчёт бардык түзмөктө бирдей болот.","$1 пардохт ба сервер фиристода мешавад. Пас аз фиристодан ҳисобот дар ҳамаи дастгоҳҳо яксон мешавад."],["^Server bilan sinxron ✓ (.*)$","Синхронизировано с сервером ✓ $1","Synced with server ✓ $1","Sunucu ile eşitlendi ✓ $1","Сервермен синхрондалды ✓ $1","Сервер менен шайкештирилди ✓ $1","Бо сервер ҳамоҳанг шуд ✓ $1"],["^Narxi \\((.*)\\)$","Цена ($1)","Price ($1)","Fiyat ($1)","Бағасы ($1)","Баасы ($1)","Нарх ($1)"],["^Ilova versiyasi: (.*)$","Версия приложения: $1","App version: $1","Uygulama sürümü: $1","Қолданба нұсқасы: $1","Колдонмо версиясы: $1","Версияи барнома: $1"]];
+const I18N_P = [["^Obuna muddati (\\d+) kundan keyin tugaydi\\.$", "Срок подписки истекает через $1 дн.", "Your subscription ends in $1 days.", "Aboneliğiniz $1 gün sonra bitiyor.", "Жазылу мерзімі $1 күннен кейін аяқталады.", "Жазылуу мөөнөтү $1 күндөн кийин бүтөт.", "Мӯҳлати обуна пас аз $1 рӯз тамом мешавад."],["^Obuna bekor qilingan, (.*) gacha ishlaydi\\.$", "Подписка отменена, работает до $1.", "Subscription canceled, active until $1.", "Abonelik iptal edildi, $1 tarihine kadar geçerli.", "Жазылу тоқтатылған, $1 дейін жұмыс істейді.", "Жазылуу токтотулган, $1 чейин иштейт.", "Обуна бекор шуд, то $1 кор мекунад."],["^Hozirgi paket: (\\d+) tagacha stol\\.$", "Текущий пакет: до $1 столов.", "Current plan: up to $1 tables.", "Mevcut paket: en fazla $1 masa.", "Қазіргі пакет: $1 үстелге дейін.", "Азыркы пакет: $1 үстөлгө чейин.", "Баста: то $1 миз."],["^Paketingiz (\\d+) stolgacha\\. (\\d+) ta stol uchun (\\d+) tagacha paket kerak: (.*)/oy\\. Farqi kartangizdan darhol yechiladi\\. Davom etasizmi\\?$", "Ваш пакет рассчитан на $1 столов. Для $2 столов нужен пакет до $3: $4/мес. Разница будет списана с карты сразу. Продолжить?", "Your plan covers $1 tables. For $2 tables you need the up-to-$3 plan: $4/mo. The difference is charged to your card now. Continue?", "Paketiniz $1 masaya kadar. $2 masa için $3'e kadar paket gerekir: $4/ay. Fark kartınızdan hemen çekilir. Devam edilsin mi?", "Пакетіңіз $1 үстелге дейін. $2 үстел үшін $3-ке дейінгі пакет керек: $4/ай. Айырма картадан бірден алынады. Жалғастырасыз ба?", "Пакетиңиз $1 үстөлгө чейин. $2 үстөл үчүн $3 чейинки пакет керек: $4/ай. Айырма картадан дароо алынат. Улантасызбы?", "Баста то $1 миз аст. Барои $2 миз баста то $3 лозим: $4/моҳ. Фарқ фавран аз корт гирифта мешавад. Идома медиҳед?"],["^Paket: (\\d+) tagacha stol \\(hozir (\\d+) ta\\)\\. Qancha muddatga to'laysiz\\?$", "Пакет: до $1 столов (сейчас $2). На какой срок оплатить?", "Plan: up to $1 tables (now $2). How long would you like to pay for?", "Paket: en fazla $1 masa (şu an $2). Ne kadar süreyle ödemek istersiniz?", "Пакет: $1 үстелге дейін (қазір $2). Қанша мерзімге төлейсіз?", "Пакет: $1 үстөлгө чейин (азыр $2). Канча мөөнөткө төлөйсүз?", "Баста: то $1 миз (ҳоло $2). Барои чанд муддат пардохт мекунед?"],["^(\\d+) oy$", "$1 мес.", "$1 mo", "$1 ay", "$1 ай", "$1 ай", "$1 моҳ"],["^(\\d+) oy — (.*)$", "$1 мес. — $2", "$1 mo — $2", "$1 ay — $2", "$1 ай — $2", "$1 ай — $2", "$1 моҳ — $2"],["^(.*) / oy$", "$1 / мес.", "$1 / mo", "$1 / ay", "$1 / ай", "$1 / ай", "$1 / моҳ"],["^Paket: (\\d+) stol · (.*)$", "Пакет: $1 столов · $2", "Plan: $1 tables · $2", "Paket: $1 masa · $2", "Пакет: $1 үстел · $2", "Пакет: $1 үстөл · $2", "Баста: $1 миз · $2"],["^20 dan ortiq stol uchun murojaat qiling: (.*)$", "Для более 20 столов свяжитесь с нами: $1", "For more than 20 tables, please contact: $1", "20'den fazla masa için iletişime geçin: $1", "20-дан астам үстел үшін хабарласыңыз: $1", "20дан ашык үстөл үчүн байланышыңыз: $1", "Барои зиёда аз 20 миз тамос гиред: $1"],["^✉ Yangi xabarlar: (\\d+)$", "✉ Новые сообщения: $1", "✉ New messages: $1", "✉ Yeni mesajlar: $1", "✉ Жаңа хабарламалар: $1", "✉ Жаңы билдирүүлөр: $1", "✉ Паёмҳои нав: $1"],["^(\\d+) \\/ (\\d+) stol band$","$1 / $2 столов занято","$1 / $2 tables busy","$1 / $2 masa dolu","$1 / $2 үстел бос емес","$1 / $2 үстөл бош эмес","$1 / $2 миз банд аст"],["^Boshlangan: (.*) · tuzatish$","Начато: $1 · изменить","Started: $1 · edit","Başlangıç: $1 · düzenle","Басталды: $1 · түзету","Башталды: $1 · оңдоо","Оғоз: $1 · тағйир"],["^(.*) \\/ soat · narxni o'zgartirish$","$1 / час · изменить цену","$1 / hour · change price","$1 / saat · fiyatı değiştir","$1 / сағат · бағаны өзгерту","$1 / саат · баасын өзгөртүү","$1 / соат · тағйири нарх"],["^(.*) — bardan buyurtma$","$1 — заказ из бара","$1 — bar order","$1 — bar siparişi","$1 — бардан тапсырыс","$1 — бардан буйрутма","$1 — фармоиш аз бар"],["^(.*) — hisob-kitob$","$1 — расчёт","$1 — checkout","$1 — hesap","$1 — есептесу","$1 — эсептешүү","$1 — ҳисобу китоб"],["^Davomiylik: (.*)$","Длительность: $1","Duration: $1","Süre: $1","Ұзақтығы: $1","Узактыгы: $1","Давомнокӣ: $1"],["^(.*) — tarix$","$1 — история","$1 — history","$1 — geçmiş","$1 — тарих","$1 — тарых","$1 — таърих"],["^(.*) — boshqa stolga ko'chirish$","$1 — перенос на другой стол","$1 — move to another table","$1 — başka masaya taşı","$1 — басқа үстелге көшіру","$1 — башка үстөлгө көчүрүү","$1 — интиқол ба мизи дигар"],["^O'tgan vaqt \\((.*)\\) va bar buyurtmalari tanlangan stolga to'liq ko'chadi\\.$","Прошедшее время ($1) и заказы бара полностью перейдут на выбранный стол.","Elapsed time ($1) and bar orders will move in full to the selected table.","Geçen süre ($1) ve bar siparişleri seçilen masaya tamamen taşınır.","Өткен уақыт ($1) және бар тапсырыстары таңдалған үстелге толық көшеді.","Өткөн убакыт ($1) жана бар буйрутмалары тандалган үстөлгө толугу менен көчөт.","Вақти гузашта ($1) ва фармоишҳои бар пурра ба мизи интихобшуда мегузаранд."],["^Obuna: 1 kun qoldi$","Подписка: остался 1 дн.","Subscription: 1 day left","Abonelik: 1 gün kaldı","Жазылу: 1 күн қалды","Жазылуу: 1 күн калды","Обуна: 1 рӯз мондааст"],["^Obuna: (\\d+) kun qoldi$","Подписка: осталось $1 дн.","Subscription: $1 days left","Abonelik: $1 gün kaldı","Жазылу: $1 күн қалды","Жазылуу: $1 күн калды","Обуна: $1 рӯз мондааст"],["^Obuna muddati bugun tugaydi\\. To'lov uchun: (.*)$","Подписка заканчивается сегодня. Для оплаты: $1","Subscription ends today. To pay: $1","Abonelik bugün bitiyor. Ödeme için: $1","Жазылу бүгін аяқталады. Төлем үшін: $1","Жазылуу бүгүн бүтөт. Төлөм үчүн: $1","Обуна имрӯз тамом мешавад. Барои пардохт: $1"],["^Obuna muddati (\\d+) kundan keyin tugaydi\\. To'lov uchun: (.*)$","Подписка заканчивается через $1 дн. Для оплаты: $2","Subscription ends in $1 day(s). To pay: $2","Abonelik $1 gün sonra bitiyor. Ödeme için: $2","Жазылу $1 күннен кейін аяқталады. Төлем үшін: $2","Жазылуу $1 күндөн кийин бүтөт. Төлөм үчүн: $2","Обуна пас аз $1 рӯз тамом мешавад. Барои пардохт: $2"],["^Stollardan: (.*) · Bardan: (.*)$","Столы: $1 · Бар: $2","Tables: $1 · Bar: $2","Masalar: $1 · Bar: $2","Үстелдер: $1 · Бар: $2","Үстөлдөр: $1 · Бар: $2","Мизҳо: $1 · Бар: $2"],["^Stollar: (.*) · Bar: (.*)$","Столы: $1 · Бар: $2","Tables: $1 · Bar: $2","Masalar: $1 · Bar: $2","Үстелдер: $1 · Бар: $2","Үстөлдөр: $1 · Бар: $2","Мизҳо: $1 · Бар: $2"],["^(\\d+) ta to'lov serverga yuborilmoqda\\. Yuborilgach hisobot hamma qurilmada bir xil bo'ladi\\.$","Оплат отправляется на сервер: $1. После отправки отчёт будет одинаковым на всех устройствах.","$1 payment(s) are being sent to the server. Once sent, the report will be identical on all devices.","$1 ödeme sunucuya gönderiliyor. Gönderildikten sonra rapor tüm cihazlarda aynı olacak.","$1 төлем серверге жіберілуде. Жіберілгеннен кейін есеп барлық құрылғыда бірдей болады.","$1 төлөм серверге жөнөтүлүүдө. Жөнөтүлгөндөн кийин отчёт бардык түзмөктө бирдей болот.","$1 пардохт ба сервер фиристода мешавад. Пас аз фиристодан ҳисобот дар ҳамаи дастгоҳҳо яксон мешавад."],["^Server bilan sinxron ✓ (.*)$","Синхронизировано с сервером ✓ $1","Synced with server ✓ $1","Sunucu ile eşitlendi ✓ $1","Сервермен синхрондалды ✓ $1","Сервер менен шайкештирилди ✓ $1","Бо сервер ҳамоҳанг шуд ✓ $1"],["^Narxi \\((.*)\\)$","Цена ($1)","Price ($1)","Fiyat ($1)","Бағасы ($1)","Баасы ($1)","Нарх ($1)"],["^Ilova versiyasi: (.*)$","Версия приложения: $1","App version: $1","Uygulama sürümü: $1","Қолданба нұсқасы: $1","Колдонмо версиясы: $1","Версияи барнома: $1"]];
 const LANG_COL = { ru: 1, en: 2, tr: 3, kk: 4, ky: 5, tg: 6 };
 const _I18N_MAP = new Map(), _I18N_CACHE = new Map();
 const _I18N_PRE = I18N_P.map(p => [new RegExp(p[0]), p]);
@@ -1113,7 +1121,7 @@ function renderNoTables() {
       <div class="lic-box">
         <div class="lic-club" id="setup-club">${escapeHtml(license.name || '')}</div>
         <h2>Klub sozlanmoqda</h2>
-        <p>Stollar soni hali belgilanmagan. Iltimos, ilova egasiga murojaat qiling: <b>${escapeHtml(OWNER_CONTACT)}</b></p>
+        <p>Stollar soni hali belgilanmagan. Iltimos, ilova egasiga murojaat qiling.</p>${contactHtml()}
         <button class="lic-btn" onclick="recheckLicense(true)">Qayta tekshirish</button>
       </div>
     </div>`;
@@ -1499,7 +1507,7 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v58</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v59</p>
           <p style="color:var(--muted2); font-size:11px; margin:-4px 0 8px;">${curCode()} · ${escapeHtml(tzName())}</p>
           ${langSwitchHtml()}
           ${payHtml()}
@@ -1629,6 +1637,18 @@ window.onerror = function() {
 //  faqat shu kodning holati o'qiladi. Egasi holatni o'z telefonidan o'zgartiradi.
 // =====================================================================
 const LICENSE_DB_URL = 'https://bilyard-pro-default-rtdb.europe-west1.firebasedatabase.app';              // <-- Firebase Realtime Database havolasi (keyingi qadamda to'ldiramiz)
+const SUPPORT_EMAIL = 'playhour.support@gmail.com';
+const WA_NUMBER = '998902222330';
+const TG_BOT = 'PlayHourSupportBot';
+function contactHtml() {
+  const code = license.code || '';
+  const msg = 'PlayHour: ' + (license.name || '') + (code ? ' (' + code + ')' : '');
+  const st = 'display:inline-block;margin:4px 6px 0 0;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,0.1);color:inherit;text-decoration:none;font-weight:700;font-size:13px';
+  return `<div class="lic-contact">Murojaat:<br>
+    <a style="${st}" target="_blank" rel="noopener" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}">WhatsApp</a>
+    <a style="${st}" target="_blank" rel="noopener" href="https://t.me/${TG_BOT}${/^[A-Za-z0-9_-]{1,60}$/.test(code) ? '?start=' + code : ''}">Telegram</a>
+    <a style="${st}" href="mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(msg)}">Email</a></div>`;
+}
 const OWNER_CONTACT = "+998 90 222 23 30"; // <-- egasining telefon/Telegram'i (blok ekranida chiqadi)
 const LICENSE_KEY = 'billiard-license-v1';
 const LICENSE_ENABLED = LICENSE_DB_URL.length > 0;
@@ -1638,7 +1658,7 @@ const LICENSE_WARN_DAYS = 7;                    // muddat tugashiga shuncha kun 
 
 const DEVICE_KEY = 'billiard-device-v1';
 let deviceId = null;   // shu qurilmaning tasodifiy identifikatori (kodni bitta qurilmaga bog'lash uchun)
-let license = { code: null, name: '', paidUntil: null, lastOkAt: null, lastStatus: null, tablesCfg: null, pricesCfg: null, cur: 'UZS', tz: 'Asia/Tashkent', owner: null };
+let license = { code: null, name: '', paidUntil: null, lastOkAt: null, lastStatus: null, tablesCfg: null, pricesCfg: null, cur: 'UZS', tz: 'Asia/Tashkent', owner: null, maxTables: null };
 
 function newDeviceId() {
   try {
@@ -1667,6 +1687,7 @@ async function loadLicense() {
         license.pricesCfg = (s.pricesCfg && typeof s.pricesCfg === 'object') ? s.pricesCfg : null;
         license.cur = CURRENCIES[s.cur] ? s.cur : 'UZS';
         license.owner = typeof s.owner === 'string' ? s.owner : null;
+        license.maxTables = typeof s.maxTables === 'number' ? s.maxTables : null;
         license.tz = (typeof s.tz === 'string' && validTz(s.tz)) ? s.tz : 'Asia/Tashkent';
       }
     }
@@ -1757,6 +1778,7 @@ async function verifyLicense() {
     license.pricesCfg = cleanCounts(d.prices, 0, 100000000);
     license.cur = CURRENCIES[d.cur] ? d.cur : 'UZS';
     license.owner = typeof d.owner === 'string' ? d.owner : null;
+    license.maxTables = typeof d.maxTables === 'number' ? d.maxTables : null;
     license.tz = (typeof d.tz === 'string' && validTz(d.tz)) ? d.tz : 'Asia/Tashkent';
     let st = 'blocked';                       // faqat status aynan "active" bo'lsa ochiladi
     if (d.status === 'active') st = 'active';
@@ -1801,7 +1823,7 @@ function licBlockedScreen() {
       ${license.name ? `<div class="lic-club">${escapeHtml(license.name)}</div>` : ''}
       <h2>Obuna muddati tugagan</h2>
       <p>Ilovadan foydalanishni davom ettirish uchun to'lovni amalga oshiring. Ma'lumotlaringiz (tarix, hisobotlar) saqlanib turibdi va to'lovdan so'ng qaytadi.</p>
-      <div class="lic-contact">Murojaat: <b>${escapeHtml(OWNER_CONTACT)}</b></div>
+      ${contactHtml()}
       ${canPay() && payTier() ? `<button class="lic-btn" id="pay-btn2" onclick="openPay()">To'lash / obunani uzaytirish</button>` : ''}
       <button class="${canPay() && payTier() ? 'lic-link' : 'lic-btn'}" id="lic-retry" onclick="recheckLicense(true)">To'lov qildim, qayta tekshirish</button>
       <button class="lic-link" onclick="exportData()">Ma'lumotlarimni yuklab olish</button>
@@ -1822,7 +1844,7 @@ function licDeviceScreen() {
       ${license.name ? `<div class="lic-club">${escapeHtml(license.name)}</div>` : ''}
       <h2>Kod boshqa qurilmada ishlatilgan</h2>
       <p>Har bir kod faqat bitta klub uchun beriladi. Boshqa klub uchun alohida kod oling. Qurilmani almashtirgan boʻlsangiz, ilova egasiga murojaat qiling.</p>
-      <div class="lic-contact">Murojaat: <b>${escapeHtml(OWNER_CONTACT)}</b></div>
+      ${contactHtml()}
       <button class="lic-btn" id="lic-retry" onclick="recheckLicense(true)">Qayta tekshirish</button>
       <button class="lic-link" onclick="changeLicenseCode()">Boshqa kod kiritish</button>
       ${deviceDebug ? `<div style="margin-top:14px; font-size:11px; color:var(--muted2); word-break:break-all; text-align:left;">Texnik: ${escapeHtml(deviceDebug)}</div>` : ''}
@@ -1830,7 +1852,7 @@ function licDeviceScreen() {
 }
 async function changeLicenseCode() {
   license.code = null; license.name = ''; license.lastOkAt = null; license.lastStatus = null;
-  license.paidUntil = null; license.tablesCfg = null; license.pricesCfg = null; license.cur = 'UZS'; license.tz = 'Asia/Tashkent'; license.owner = null;
+  license.paidUntil = null; license.tablesCfg = null; license.pricesCfg = null; license.cur = 'UZS'; license.tz = 'Asia/Tashkent'; license.owner = null; license.maxTables = null;
   await saveLicense();
   applyLicense({ state: 'nocode' });
 }
@@ -1858,7 +1880,9 @@ function renderLicenseBanner() {
   if (license.paidUntil !== null && license.lastStatus === 'active') {
     const days = Math.ceil((license.paidUntil - nowMs()) / 86400000);
     if (days <= LICENSE_WARN_DAYS && days >= 0) {
-      el.textContent = `Obuna muddati ${days <= 0 ? 'bugun' : days + ' kundan keyin'} tugaydi. To'lov uchun: ${OWNER_CONTACT}`;
+      el.textContent = days <= 0 ? 'Obuna muddati bugun tugaydi.' : `Obuna muddati ${days} kundan keyin tugaydi.`;
+      el.style.cursor = canPay() ? 'pointer' : '';
+      el.onclick = canPay() ? () => openPay() : null;
       el.classList.toggle('urgent', days <= 2);
       el.classList.add('show');
       return;
@@ -2232,6 +2256,8 @@ async function saveAccountSettings() {
   if (!GROUPS.some(g => cnt[g] > 0)) { asMsg('Kamida bitta stol kiriting.', true); return; }
   acctBusy = true;
   try {
+    const total = GROUPS.reduce((a, g) => a + cnt[g], 0);
+    if (!(await ensurePlanFor(total))) { acctBusy = false; return; }
     const base = '/clubs/' + encodeURIComponent(license.code);
     if (name !== license.name) { await dbPutAuth(base + '/name', name.slice(0, 40)); license.name = name.slice(0, 40); }
     const newCur = document.getElementById('as-cur').value, newTz = document.getElementById('as-tz').value;
@@ -2898,7 +2924,7 @@ function exportData() {
 //  OBUNA TO'LOVI (Polar). Play Market (TWA) versiyasida bu tugma ko'rsatilmaydi (Google qoidasi).
 // =====================================================================
 const PAY_URL = 'https://playhour-pay.tefsi007.workers.dev';
-const PAY_TIERS = [[5, '$5.99'], [10, '$11.99'], [15, '$17.99'], [20, '$23.99']];
+const PAY_TIERS = [[5, '$5.99'], [10, '$11.99'], [15, '$17.99'], [20, '$23.99'], [25, '$29.99'], [30, '$35.99'], [35, '$41.99'], [40, '$47.99'], [45, '$53.99'], [50, '$59.99']];
 (function () { try { if (document.referrer.indexOf('android-app://') === 0 || /[?&]src=twa/.test(location.search)) sessionStorage.setItem('ph-twa', '1'); } catch (e) {} })();
 function canPay() { try { return sessionStorage.getItem('ph-twa') !== '1'; } catch (e) { return true; } }
 function payTables() {
@@ -2910,7 +2936,7 @@ function payTier() { const n = payTables(); const t = PAY_TIERS.find(x => n <= x
 function payHtml() {
   if (!canPay()) return '';
   const t = payTier();
-  if (!t) return `<div class="acct-box"><h4>Obuna to'lovi</h4><p style="font-size:13px">20 dan ortiq stol uchun murojaat qiling: ${escapeHtml(OWNER_CONTACT)}</p></div>`;
+  if (!t) return `<div class="acct-box"><h4>Obuna to'lovi</h4><p style="font-size:13px">50 dan ortiq stol uchun murojaat qiling.</p>${contactHtml()}</div>`;
   return `<div class="acct-box"><h4>Obuna to'lovi</h4>
     <p style="font-size:13px;margin:4px 0">Paket: ${t.n} stol · ${t.price}/oy</p>
     <p style="font-size:12px;opacity:.7;margin:4px 0 10px">Kartangiz bilan xavfsiz to'lov. Har oy avtomatik yangilanadi, istalgan vaqtda bekor qilish mumkin.</p>
@@ -2930,6 +2956,14 @@ async function openPay() {
     const r = await fetch(PAY_URL + '/plans', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: license.code }) });
     const j = await r.json();
     if (!r.ok || !j.options || !j.options.length) throw new Error('x');
+    if (j.sub) {
+      const endTxt = j.sub.end ? new Date(j.sub.end).toLocaleDateString() : '';
+      payLayer(`<h2>Obuna to'lovi</h2><p style="font-size:13px">Obunangiz faol. ${j.sub.cancelAtEnd ? `Obuna bekor qilingan, ${endTxt} gacha ishlaydi.` : "Har oy avtomatik yangilanadi."}</p>
+        <p style="font-size:13px">Hozirgi paket: ${j.maxTables || j.tier} tagacha stol.</p>
+        <button class="lic-btn" onclick="openPortal(this)">Obunani boshqarish (karta, bekor qilish)</button>
+        <button class="lic-link" onclick="payClose()">Yopish</button>`);
+      return;
+    }
     const rows = j.options.map(o => {
       const per = payMoney(Math.round(o.amount / o.months));
       return `<button class="lic-btn" style="margin-bottom:8px;text-align:left" onclick="startPay(${o.months}, this)">
@@ -2938,6 +2972,39 @@ async function openPay() {
     payLayer(`<h2>Obuna to'lovi</h2><p style="font-size:13px">Paket: ${j.tier} tagacha stol (hozir ${j.tables} ta). Qancha muddatga to'laysiz?</p>${rows}<p style="font-size:12px;opacity:.7">Xavfsiz karta to'lovi. Istalgan vaqtda bekor qilish mumkin.</p><button class="lic-link" onclick="payClose()">Yopish</button>`);
   } catch (e) {
     payLayer(`<h2>Obuna to'lovi</h2><p>To'lov sahifasini ochib bo'lmadi. Keyinroq urinib ko'ring.</p><button class="lic-link" onclick="payClose()">Yopish</button>`);
+  }
+}
+async function openPortal(btn) {
+  if (btn) { btn.disabled = true; btn.style.opacity = '.6'; }
+  try {
+    const idToken = await getIdToken();
+    const r = await fetch(PAY_URL + '/portal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: license.code, idToken }) });
+    const j = await r.json();
+    if (!r.ok || !j.url) throw new Error('x');
+    location.href = j.url;
+  } catch (e) {
+    alert(tr("Obunani boshqarish sahifasini ochib bo'lmadi. Keyinroq urinib ko'ring yoki murojaat qiling."));
+    if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+  }
+}
+// Stol soni paketdan oshganda: mavjud obunani yuqoriroq paketga o'tkazish. true = davom etish mumkin.
+async function ensurePlanFor(total) {
+  if (!license.maxTables || total <= license.maxTables) return true;
+  if (total > 50) { asMsg("50 tadan ortiq stol uchun murojaat qiling (pastdagi aloqa tugmalari).", true); return false; }
+  if (!canPay()) { asMsg("Paketingiz yetarli emas. Murojaat qiling: " + SUPPORT_EMAIL, true); return false; }
+  const t = PAY_TIERS.find(x => total <= x[0]);
+  const ok = confirm(tr(`Paketingiz ${license.maxTables} stolgacha. ${total} ta stol uchun ${t[0]} tagacha paket kerak: ${t[1]}/oy. Farqi kartangizdan darhol yechiladi. Davom etasizmi?`));
+  if (!ok) return false;
+  try {
+    const idToken = await getIdToken();
+    const r = await fetch(PAY_URL + '/change', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: license.code, tables: total, idToken }) });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error('x');
+    license.maxTables = j.tier;
+    return true;
+  } catch (e) {
+    asMsg("Paketni yangilab bo'lmadi. Kartangizni «To'lash» bo'limidagi «Obunani boshqarish» orqali tekshiring.", true);
+    return false;
   }
 }
 async function startPay(months, btn) {
