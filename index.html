@@ -423,6 +423,9 @@ function gBase(g) { return gDef(g)[2]; }
 
 // ---- Tarjima lug'ati: [o'zbekcha, ruscha, inglizcha] ----
 const I18N_D = [
+  ["Muddatni o'zgartirish yoki uzaytirish", "Изменить или продлить срок", "Change or extend term", "Süreyi değiştir veya uzat", "Мерзімді өзгерту немесе ұзарту", "Мөөнөттү өзгөртүү же узартуу", "Тағйир додан ё дароз кардани муддат"],
+  ["Qolgan kunlaringiz saqlanadi: yangi muddat ularning ustiga qo'shiladi.", "Оставшиеся дни сохраняются: новый срок добавляется к ним.", "Your remaining days are kept: the new term is added on top.", "Kalan günleriniz korunur: yeni süre üzerine eklenir.", "Қалған күндеріңіз сақталады: жаңа мерзім соларға қосылады.", "Калган күндөрүңүз сакталат: жаңы мөөнөт алардын үстүнө кошулат.", "Рӯзҳои боқимонда нигоҳ дошта мешаванд: муддати нав ба онҳо илова мешавад."],
+  ["Hozirgi obuna to'xtatiladi, qolgan kunlaringiz saqlanadi va yangi muddat uchun to'lov sahifasi ochiladi. Davom etasizmi?", "Текущая подписка будет остановлена, оставшиеся дни сохранятся, откроется страница оплаты нового срока. Продолжить?", "The current subscription will be stopped, your remaining days are kept, and the payment page for the new term opens. Continue?", "Mevcut abonelik durdurulacak, kalan günleriniz korunacak ve yeni süre için ödeme sayfası açılacak. Devam edilsin mi?", "Қазіргі жазылу тоқтатылады, қалған күндер сақталады және жаңа мерзімге төлем беті ашылады. Жалғастырасыз ба?", "Азыркы жазылуу токтотулат, калган күндөр сакталат жана жаңы мөөнөткө төлөм барагы ачылат. Улантасызбы?", "Обунаи ҳозира қатъ мешавад, рӯзҳои боқимонда нигоҳ дошта мешаванд ва саҳифаи пардохти муддати нав кушода мешавад. Идома медиҳед?"],
   ["Obunani boshqarish (karta, bekor qilish)", "Управление подпиской (карта, отмена)", "Manage subscription (card, cancel)", "Aboneliği yönet (kart, iptal)", "Жазылымды басқару (карта, тоқтату)", "Жазылууну башкаруу (карта, токтотуу)", "Идораи обуна (корт, бекор кардан)"],
   ["Obunangiz faol. Har oy avtomatik yangilanadi.", "Подписка активна. Продлевается автоматически каждый месяц.", "Your subscription is active. It renews automatically every month.", "Aboneliğiniz aktif. Her ay otomatik yenilenir.", "Жазылуыңыз белсенді. Әр ай автоматты түрде жаңарады.", "Жазылууңуз активдүү. Ар ай автоматтык түрдө жаңырат.", "Обунаи шумо фаъол аст. Ҳар моҳ худкор нав мешавад."],
   ["50 dan ortiq stol uchun murojaat qiling.", "Для более 50 столов свяжитесь с нами.", "For more than 50 tables, please contact us.", "50'den fazla masa için bize ulaşın.", "50-ден астам үстел үшін бізге хабарласыңыз.", "50дөн ашык үстөл үчүн бизге байланышыңыз.", "Барои зиёда аз 50 миз бо мо тамос гиред."],
@@ -1507,7 +1510,7 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v59</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v60</p>
           <p style="color:var(--muted2); font-size:11px; margin:-4px 0 8px;">${curCode()} · ${escapeHtml(tzName())}</p>
           ${langSwitchHtml()}
           ${payHtml()}
@@ -2960,7 +2963,10 @@ async function openPay() {
       const endTxt = j.sub.end ? new Date(j.sub.end).toLocaleDateString() : '';
       payLayer(`<h2>Obuna to'lovi</h2><p style="font-size:13px">Obunangiz faol. ${j.sub.cancelAtEnd ? `Obuna bekor qilingan, ${endTxt} gacha ishlaydi.` : "Har oy avtomatik yangilanadi."}</p>
         <p style="font-size:13px">Hozirgi paket: ${j.maxTables || j.tier} tagacha stol.</p>
-        <button class="lic-btn" onclick="openPortal(this)">Obunani boshqarish (karta, bekor qilish)</button>
+        <h3 style="margin:12px 0 4px;font-size:15px">Muddatni o'zgartirish yoki uzaytirish</h3>
+        <p style="font-size:12px;opacity:.75;margin:0 0 8px">Qolgan kunlaringiz saqlanadi: yangi muddat ularning ustiga qo'shiladi.</p>
+        ${j.options.map(o => `<button class="lic-btn" style="margin-bottom:6px;text-align:left;padding:10px 14px" onclick="startSwitch(${o.months}, this)"><b>${monthsWord(o.months)}</b> — ${payMoney(o.amount)}${o.discount ? ` (−${o.discount}%)` : ''}</button>`).join('')}
+        <button class="lic-link" onclick="openPortal(this)">Obunani boshqarish (karta, bekor qilish)</button>
         <button class="lic-link" onclick="payClose()">Yopish</button>`);
       return;
     }
@@ -3005,6 +3011,20 @@ async function ensurePlanFor(total) {
   } catch (e) {
     asMsg("Paketni yangilab bo'lmadi. Kartangizni «To'lash» bo'limidagi «Obunani boshqarish» orqali tekshiring.", true);
     return false;
+  }
+}
+async function startSwitch(months, btn) {
+  if (!confirm(tr("Hozirgi obuna to'xtatiladi, qolgan kunlaringiz saqlanadi va yangi muddat uchun to'lov sahifasi ochiladi. Davom etasizmi?"))) return;
+  if (btn) { btn.disabled = true; btn.style.opacity = '.6'; }
+  try {
+    const idToken = await getIdToken();
+    const r = await fetch(PAY_URL + '/switch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: license.code, months, idToken, email: acct.email || undefined }) });
+    const j = await r.json();
+    if (!r.ok || !j.url) throw new Error('x');
+    location.href = j.url;
+  } catch (e) {
+    alert(tr("To'lov sahifasini ochib bo'lmadi. Keyinroq urinib ko'ring."));
+    if (btn) { btn.disabled = false; btn.style.opacity = ''; }
   }
 }
 async function startPay(months, btn) {
