@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>PlayHour</title>
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#0B3D2E" />
@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none;}
   :root{
     --felt:#0B3D2E;
     --felt-dark:#0A2E23;
@@ -276,6 +277,10 @@
   .set-add{ display:flex; gap:8px; margin-top:14px; }
   .set-add button{ flex:1; background:var(--brass); color:#000; border:none; border-radius:10px; padding:10px; font-weight:600; cursor:pointer; font-family:inherit; font-size:13px; }
 </style>
+<script>
+// zoom o'chirish (iOS Safari): chimchilab kattalashtirish va ikki marta bosish
+['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault();},{passive:false});});
+</script>
 </head>
 <body>
 <div id="license-banner"></div>
@@ -1510,7 +1515,7 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v60</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v61</p>
           <p style="color:var(--muted2); font-size:11px; margin:-4px 0 8px;">${curCode()} · ${escapeHtml(tzName())}</p>
           ${langSwitchHtml()}
           ${payHtml()}
