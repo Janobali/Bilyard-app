@@ -16,6 +16,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none;}
+.overlay{overscroll-behavior:contain;touch-action:none;}
+.modal{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;}
+body.modal-open{overflow:hidden;}
   :root{
     --felt:#0B3D2E;
     --felt-dark:#0A2E23;
@@ -280,6 +283,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-beh
 <script>
 // zoom o'chirish (iOS Safari): chimchilab kattalashtirish va ikki marta bosish
 ['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault();},{passive:false});});
+document.addEventListener('touchmove',function(e){ if(document.querySelector('.overlay') && !e.target.closest('.modal')) e.preventDefault(); },{passive:false});
+new MutationObserver(function(){ document.body.classList.toggle('modal-open', !!document.querySelector('.overlay')); }).observe(document.documentElement,{childList:true,subtree:true});
 </script>
 </head>
 <body>
@@ -1515,7 +1520,7 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v61</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v62</p>
           <p style="color:var(--muted2); font-size:11px; margin:-4px 0 8px;">${curCode()} · ${escapeHtml(tzName())}</p>
           ${langSwitchHtml()}
           ${payHtml()}
