@@ -270,7 +270,21 @@ function paid30(code) {
   const base = Math.max(Date.now(), typeof c.paidUntil === 'number' ? c.paidUntil : 0);
   const next = base + 30 * DAY;
   if (!confirm(`${c.name || code}: to'lov qabul qilindi. Muddat ${fmtDate(next)} gacha uzaytirilsin va klub ochilsinmi?`)) return;
-  act(() => api('PATCH', '/clubs/' + code, { paidUntil: next, status: 'active' }), "+30 kun qo'shildi");
+  act(() => api('PATCH', '/clubs/' + code, { paidUntil: next, paidThrough: next, status: 'active' }), "+30 kun qo'shildi");
+}
+function paidDays(code) {
+  const c = clubs[code]; if (!c) return;
+  const v = prompt(`${c.name || code}: necha kun qo'shilsin? (masalan 5 yoki 20; ayirish uchun minus: -3)`, '30');
+  if (v === null) return;
+  const n = Math.round(Number(String(v).replace(',', '.')));
+  if (!isFinite(n) || n === 0 || Math.abs(n) > 3650) { toast("Son noto'g'ri.", true); return; }
+  const cur = typeof c.paidUntil === 'number' ? c.paidUntil : 0;
+  const base = n > 0 ? Math.max(Date.now(), cur) : cur;
+  const next = base + n * DAY;
+  const patch = { paidUntil: next, paidThrough: next };
+  if (n > 0) patch.status = 'active';
+  if (!confirm(`${c.name || code}: muddat ${fmtDate(next)} gacha ${n > 0 ? 'uzaytiriladi' : 'qisqartiriladi'}. Tasdiqlaysizmi?`)) return;
+  act(() => api('PATCH', '/clubs/' + code, patch), (n > 0 ? '+' : '') + n + ' kun');
 }
 function releaseDevices(code) {
   const c = clubs[code]; if (!c) return;
@@ -419,7 +433,9 @@ async function submitEdit() {
   const patch = { name: name.slice(0, 40), phone: phoneE ? phoneE.slice(0, 20) : null, maxDevices: maxDev, cur: $('f-cur').value, tz: $('f-tz').value };
   if (!ownerClub) patch.tables = { billiard: bc, tennis: tc };
   const dv = $('f-date').value;
-  if (dv) { const t = new Date(dv + 'T23:59:59').getTime(); if (!isNaN(t)) patch.paidUntil = t; }
+  if (dv) { const t = new Date(dv + 'T23:59:59').getTime(); if (!isNaN(t)) { patch.paidUntil = t; patch.paidThrough = t; } }
+  const mtv = ($('f-mt') ? $('f-mt').value.trim() : '');
+  if (mtv !== '') { const mt = Math.round(Number(mtv)); if (isFinite(mt) && mt >= 0 && mt <= 100) patch.maxTables = mt; }
   modal = null;
   act(() => api('PATCH', '/clubs/' + code, patch), 'Saqlandi');
 }
@@ -453,7 +469,7 @@ function renderMain() {
   $('app').innerHTML = `
     <div class="wrap">
       <header class="top">
-        <div><div class="eyebrow">Admin</div><h1>Bilyard klublar</h1><div style="font-size:10px;opacity:.5">admin v12</div></div>
+        <div><div class="eyebrow">Admin</div><h1>Bilyard klublar</h1><div style="font-size:10px;opacity:.5">admin v14</div></div>
         <div><button class="linkbtn" onclick="openMsg('')">Xabar</button><button class="linkbtn" onclick="openInbox()">Takliflar<span id="fb-count"></span></button><button class="linkbtn" onclick="openPin()">PIN</button><button class="linkbtn" onclick="refresh()">Yangilash</button><button class="linkbtn" onclick="signOut()">Chiqish</button></div>
       </header>
       <div id="offnote" style="display:none;background:#8a5a00;color:#fff;font-size:13px;padding:8px 12px;border-radius:8px;margin-bottom:10px;"></div>
@@ -525,10 +541,12 @@ function renderList() {
         <div class="club-meta">
           <div>To'lov: <b>${fmtDate(c.paidUntil)}</b>${dl !== null ? ` (${dl} kun)` : ''}</div>
           <div>Qurilma: <b>${devCount(c)}/${maxDev}</b></div>
+          ${typeof c.maxTables === 'number' ? `<div>Stol limiti: <b>${c.maxTables}</b></div>` : ''}
           <div>Stollar: <b>${tablesSummary(t)}</b>${c.owner ? ' · hisobli' : ''}</div>
         </div>
         <div class="club-actions">
           <button class="btn gold" onclick="paid30('${code}')">To'landi +30 kun</button>
+          <button class="btn ghost" onclick="paidDays('${code}')">Kun +/−</button>
           <button class="btn ${c.status === 'active' ? 'red' : 'green'}" onclick="toggleBlock('${code}')">${c.status === 'active' ? 'Bloklash' : 'Ochish'}</button>
           <button class="btn ghost" onclick="openShare('${code}')">Havola</button>
           <button class="btn ghost" onclick="openEdit('${code}')">Tahrirlash</button>
@@ -624,6 +642,7 @@ ${MSG_LANGS.map(l => `<div class="field"><label for="m-${l}">${MSG_LNAME[l]}</la
           <div class="field"><label for="f-tc">Tennis stollari soni</label><input id="f-tc" type="number" inputmode="numeric" value="${intIn(t.tennis, 0, 60, 0)}" /></div>`}
           <div class="field"><label for="f-md">Ruxsat etilgan qurilmalar</label><input id="f-md" type="number" inputmode="numeric" min="1" max="5" value="${typeof c.maxDevices === 'number' ? c.maxDevices : 1}" /></div>
           <div class="field"><label for="f-date">To'lov muddati</label><input id="f-date" type="date" value="${dateInput(c.paidUntil)}" /></div>
+          <div class="field"><label for="f-mt">Stol limiti (paket)</label><input id="f-mt" type="number" inputmode="numeric" min="0" max="100" placeholder="bo'sh = o'zgarmaydi" value="${typeof c.maxTables === 'number' ? c.maxTables : ''}" /></div>
         </div>
         <div class="hint">Stollar kamaytirilsa, faqat bo'sh stollar o'chiriladi. Band stol bo'shagach, keyingi tekshiruvda o'chadi. Klub ilovasi o'zgarishni ochilganda yoki 10 daqiqada bilib oladi.</div>
         <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Bekor qilish</button><button class="btn gold" onclick="submitEdit()">Saqlash</button></div>
