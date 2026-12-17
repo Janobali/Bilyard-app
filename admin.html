@@ -481,7 +481,7 @@ function renderMain() {
   $('app').innerHTML = `
     <div class="wrap">
       <header class="top">
-        <div><div class="eyebrow">Admin</div><h1>Bilyard klublar</h1><div style="font-size:10px;opacity:.5">admin v15</div></div>
+        <div><div class="eyebrow">Admin</div><h1>Bilyard klublar</h1><div style="font-size:10px;opacity:.5">admin v16</div></div>
         <div><button class="linkbtn" onclick="openMsg('')">Xabar</button><button class="linkbtn" onclick="openInbox()">Takliflar<span id="fb-count"></span></button><button class="linkbtn" onclick="openPin()">PIN</button><button class="linkbtn" onclick="refresh()">Yangilash</button><button class="linkbtn" onclick="signOut()">Chiqish</button></div>
       </header>
       <div id="offnote" style="display:none;background:#8a5a00;color:#fff;font-size:13px;padding:8px 12px;border-radius:8px;margin-bottom:10px;"></div>
@@ -558,7 +558,6 @@ function renderList() {
         </div>
         <div class="club-actions">
           <button class="btn gold" onclick="paid30('${code}')">To'landi +30 kun</button>
-          <button class="btn ghost" onclick="paidDays('${code}')">Kun +/−</button>
           <button class="btn ${c.status === 'active' ? 'red' : 'green'}" onclick="toggleBlock('${code}')">${c.status === 'active' ? 'Bloklash' : 'Ochish'}</button>
           <button class="btn ghost" onclick="openShare('${code}')">Havola</button>
           <button class="btn ghost" onclick="openEdit('${code}')">Tahrirlash</button>
