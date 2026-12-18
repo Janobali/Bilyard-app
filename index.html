@@ -148,6 +148,8 @@ body.modal-open{overflow:hidden;}
   .bar-item-row .rm{ background:none; border:none; color:var(--muted2); font-size:12px; cursor:pointer; }
   .bar-item-row .rm:hover{ color:var(--clay); }
 
+  .g-or{ text-align:center; font-size:12px; opacity:.6; margin:10px 0 8px; }
+  .g-btn{ display:flex; justify-content:center; min-height:44px; }
   .overlay{ position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
   .modal{ background:var(--panel); border:1px solid rgba(255,255,255,0.1); border-radius:16px; padding:20px; width:100%; max-width:420px; max-height:85vh; overflow-y:auto; }
   .modal h3{ font-family:'Oswald',sans-serif; font-size:19px; margin:0 0 4px; }
@@ -556,6 +558,11 @@ const I18N_D = [
   ["Email va parolingizni kiriting.","Введите email и пароль.","Enter your email and password.","E-posta ve parolanızı girin.","Email мен құпиясөзді енгізіңіз.","Email жана сырсөздү киргизиңиз.","Email ва рамзи худро ворид кунед."],
   ["Havola yuborish","Отправить ссылку","Send link","Bağlantı gönder","Сілтеме жіберу","Шилтеме жөнөтүү","Фиристодани истинод"],
   ["Parolni unutdim","Забыли пароль","Forgot password","Parolamı unuttum","Құпиясөзді ұмыттым","Сырсөздү унуттум","Рамзро фаромӯш кардам"],
+  ["yoki","или","or","veya","немесе","же","ё"],
+  ["Diqqat! Klub, hisobotlar va butun arxiv butunlay o'chadi. Qaytarib bo'lmaydi. Tasdiqlash uchun Google tugmasini bosing.","Внимание! Клуб, отчёты и весь архив будут удалены без возможности восстановления. Для подтверждения нажмите кнопку Google.","Warning! The club, reports and the whole archive will be deleted permanently. Press the Google button to confirm.","Dikkat! Kulüp, raporlar ve tüm arşiv kalıcı olarak silinir. Onaylamak için Google düğmesine basın.","Назар аударыңыз! Клуб, есептер және бүкіл мұрағат біржола жойылады. Растау үшін Google түймесін басыңыз.","Көңүл буруңуз! Клуб, отчёттор жана бүт архив биротоло өчүрүлөт. Ырастоо үчүн Google баскычын басыңыз.","Диққат! Клуб, ҳисобот ва тамоми архив пурра нест мешавад. Барои тасдиқ тугмаи Google-ро пахш кунед."],
+  ["Boshqa Google akkaunt tanlandi. Hisobingizdagi emailni tanlang.","Выбран другой аккаунт Google. Выберите email вашего аккаунта.","A different Google account was selected. Choose the email of your account.","Farklı bir Google hesabı seçildi. Hesabınızdaki e-postayı seçin.","Басқа Google аккаунты таңдалды. Өз аккаунтыңыздағы email-ді таңдаңыз.","Башка Google аккаунту тандалды. Аккаунтуңуздагы email'ди тандаңыз.","Ҳисоби дигари Google интихоб шуд. Email-и ҳисоби худро интихоб кунед."],
+  ["Bu email bilan parolli hisob bor. Avval parol bilan kiring.","С этим email уже есть аккаунт с паролем. Сначала войдите с паролем.","An account with a password exists for this email. Sign in with the password first.","Bu e-posta ile şifreli bir hesap var. Önce şifre ile giriş yapın.","Бұл email-мен құпиясөзі бар аккаунт бар. Алдымен құпиясөзбен кіріңіз.","Бул email менен сырсөзү бар аккаунт бар. Адегенде сырсөз менен кириңиз.","Бо ин email ҳисоби рамздор мавҷуд аст. Аввал бо рамз ворид шавед."],
+  ["Google bilan kirib bo'lmadi. Qayta urinib ko'ring.","Не удалось войти через Google. Попробуйте ещё раз.","Google sign-in failed. Please try again.","Google ile giriş yapılamadı. Tekrar deneyin.","Google арқылы кіру мүмкін болмады. Қайталап көріңіз.","Google аркылуу кирүү мүмкүн болбоду. Кайра аракет кылыңыз.","Воридшавӣ тавассути Google номуваффақ шуд. Бори дигар кӯшиш кунед."],
   ["Hisobim bor — Kirish","У меня есть аккаунт — Войти","I have an account — Sign in","Hesabım var — Giriş","Менде аккаунт бар — Кіру","Менде аккаунт бар — Кирүү","Ҳисоб дорам — Ворид шудан"],
   ["Klub kodim bor","У меня есть код клуба","I have a club code","Kulüp kodum var","Менде клуб коды бар","Менде клуб коду бар","Рамзи клуб дорам"],
   ["Email bilan kirish","Войти по email","Sign in with email","E-posta ile giriş","Email арқылы кіру","Email аркылуу кирүү","Воридшавӣ бо email"],
@@ -1520,7 +1527,7 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v62</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v63</p>
           <p style="color:var(--muted2); font-size:11px; margin:-4px 0 8px;">${curCode()} · ${escapeHtml(tzName())}</p>
           ${langSwitchHtml()}
           ${payHtml()}
@@ -1996,11 +2003,11 @@ let authMode = 'signin', authEmail = '', showCodeEntry = false, acctBusy = false
 async function loadAuth() {
   try {
     const r = await storageGet(AUTH_KEY);
-    if (r && r.value) { const s = JSON.parse(r.value); if (s && s.uid && s.refresh) { acct.uid = s.uid; acct.email = s.email || ''; acct.refresh = s.refresh; } }
+    if (r && r.value) { const s = JSON.parse(r.value); if (s && s.uid && s.refresh) { acct.uid = s.uid; acct.email = s.email || ''; acct.refresh = s.refresh; acct.google = !!s.google; } }
   } catch (e) {}
 }
 async function saveAuth() {
-  try { await storageSet(AUTH_KEY, JSON.stringify({ uid: acct.uid, email: acct.email, refresh: acct.refresh })); } catch (e) {}
+  try { await storageSet(AUTH_KEY, JSON.stringify({ uid: acct.uid, email: acct.email, refresh: acct.refresh, google: !!acct.google })); } catch (e) {}
 }
 async function authPost(base, path, body) {
   const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
@@ -2077,6 +2084,7 @@ function authScreen(mode, msg, info) {
       <input id="au-email" class="plain" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="Email" value="${email}" onkeydown="if(event.key==='Enter')authSubmit()" />
       ${mode === 'reset' ? '' : `<input id="au-pass" class="plain" type="password" autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}" placeholder="Parol" onkeydown="if(event.key==='Enter')authSubmit()" />`}
       <button class="lic-btn" id="au-btn" onclick="authSubmit()">${btn}</button>
+      ${mode === 'reset' ? '' : `<div class="g-or">yoki</div><div id="g-btn" class="g-btn"></div>`}
       ${mode === 'signin' ? `<button class="lic-link" onclick="authGo('reset')">Parolni unutdim</button>
         <button class="lic-link" onclick="authGo('signup')">Ro'yxatdan o'tish</button>` : ''}
       ${mode !== 'signin' ? `<button class="lic-link" onclick="authGo('signin')">Hisobim bor — Kirish</button>` : ''}
@@ -2089,12 +2097,50 @@ function showAuth(mode, msg, info) {
   const layer = document.getElementById('license-layer');
   if (!layer) return;
   layer.innerHTML = authScreen(mode, msg, info);
+  renderGoogleBtn();
   const i = document.getElementById(mode === 'reset' || authEmail ? 'au-pass' : 'au-email') || document.getElementById('au-email');
   if (i) setTimeout(() => i.focus(), 50);
 }
 function authGo(mode) {
   const e = document.getElementById('au-email'); if (e) authEmail = e.value.trim();
   showAuth(mode);
+}
+
+// ---- Google bilan kirish (parolsiz, telefondagi Google akkauntlardan tanlanadi) ----
+const GOOGLE_CLIENT_ID = '526483087206-pl2qa02b7rl1toj1crv2qdfj4cqcao60.apps.googleusercontent.com';
+let gsiLoading = false;
+function loadGsi(cb) {
+  if (window.google && google.accounts && google.accounts.id) { cb(); return; }
+  if (gsiLoading) { setTimeout(() => loadGsi(cb), 300); return; }
+  gsiLoading = true;
+  const sc = document.createElement('script');
+  sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+  sc.onload = () => { gsiLoading = false; cb(); };
+  sc.onerror = () => { gsiLoading = false; const w = document.getElementById('g-btn'); if (w) w.parentNode.style.display = 'none'; };
+  document.head.appendChild(sc);
+}
+function renderGoogleBtn() {
+  const el = document.getElementById('g-btn'); if (!el) return;
+  loadGsi(() => {
+    try {
+      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: googleCb, auto_select: false, cancel_on_tap_outside: true });
+      const w = Math.min(320, Math.max(200, (el.parentNode.clientWidth || 280)));
+      google.accounts.id.renderButton(el, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: w, locale: LANG });
+    } catch (e) { el.parentNode.style.display = 'none'; }
+  });
+}
+async function googleCb(resp) {
+  if (acctBusy || !resp || !resp.credential) return;
+  acctBusy = true;
+  try {
+    const j = await authPost(AUTH_BASE, '/accounts:signInWithIdp', { postBody: 'id_token=' + encodeURIComponent(resp.credential) + '&providerId=google.com', requestUri: location.origin, returnSecureToken: true, returnIdpCredential: true });
+    if (j.needConfirmation) { showAuth('signin', "Bu email bilan parolli hisob bor. Avval parol bilan kiring."); return; }
+    acct.email = j.email || ''; acct.google = true; setSession(j); await saveAuth();
+    acctBusy = false;
+    await resumeAccount();
+  } catch (e) {
+    showAuth(authMode, (e && e.code === 'NETWORK') ? authErrText(e) : "Google bilan kirib bo'lmadi. Qayta urinib ko'ring.");
+  } finally { acctBusy = false; }
 }
 async function authSubmit() {
   if (acctBusy) return;
@@ -2113,7 +2159,7 @@ async function authSubmit() {
       return;
     }
     const j = await authPost(AUTH_BASE, authMode === 'signup' ? '/accounts:signUp' : '/accounts:signInWithPassword', { email, password: pass, returnSecureToken: true });
-    acct.email = email; setSession(j); await saveAuth();
+    acct.email = email; acct.google = false; setSession(j); await saveAuth();
     acctBusy = false;
     await resumeAccount();
   } catch (e) {
@@ -2321,7 +2367,14 @@ async function sendFeedback() {
 // ---- Hisobni o'chirish ----
 let delAsk = false;
 function deleteAccountHtml() {
-  if (!delAsk) return `<button class="lic-link" style="color:#E8A79C" onclick="delAsk=true;openSettings()">Hisobni o'chirish</button>`;
+  if (!delAsk) return `<button class="lic-link" style="color:#E8A79C" onclick="delAsk=true;openSettings();setTimeout(renderDelGoogle,120)">Hisobni o'chirish</button>`;
+  if (acct.google) return `
+    <div class="del-box">
+      <div class="del-warn">Diqqat! Klub, hisobotlar va butun arxiv butunlay o'chadi. Qaytarib bo'lmaydi. Tasdiqlash uchun Google tugmasini bosing.</div>
+      <div id="del-g" class="g-btn"></div>
+      <div id="del-msg" class="acct-msg"></div>
+      <button class="lic-link" onclick="delAsk=false;openSettings()">Bekor qilish</button>
+    </div>`;
   return `
     <div class="del-box">
       <div class="del-warn">Diqqat! Klub, hisobotlar va butun arxiv butunlay o'chadi. Qaytarib bo'lmaydi. Tasdiqlash uchun parolingizni kiriting.</div>
@@ -2331,14 +2384,39 @@ function deleteAccountHtml() {
       <button class="lic-link" onclick="delAsk=false;openSettings()">Bekor qilish</button>
     </div>`;
 }
+function renderDelGoogle() {
+  const el = document.getElementById('del-g'); if (!el) return;
+  loadGsi(() => {
+    try {
+      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: delGoogleCb, auto_select: false });
+      google.accounts.id.renderButton(el, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: 260, locale: LANG });
+    } catch (e) {}
+  });
+}
+async function delGoogleCb(resp) {
+  if (!isOwnerClub() || acctBusy || !resp || !resp.credential) return;
+  try {
+    const j = await authPost(AUTH_BASE, '/accounts:signInWithIdp', { postBody: 'id_token=' + encodeURIComponent(resp.credential) + '&providerId=google.com', requestUri: location.origin, returnSecureToken: true, returnIdpCredential: true });
+    if ((j.localId || '') !== acct.uid) { delMsg("Boshqa Google akkaunt tanlandi. Hisobingizdagi emailni tanlang."); return; }
+    await doDeleteAccount(j);
+  } catch (e) { delMsg(e && e.code === 'NETWORK' ? "Internetga ulanib bo'lmadi. Qayta urinib ko'ring." : "Xatolik yuz berdi. Qayta urinib ko'ring."); }
+}
 function delMsg(t) { const e = document.getElementById('del-msg'); if (e) { e.textContent = tr(t); e.style.color = '#E8A79C'; } }
 async function deleteAccount() {
   if (!isOwnerClub() || acctBusy) return;
   const pass = (document.getElementById('del-pass') || {}).value || '';
   if (!pass) { delMsg('Parolni kiriting.'); return; }
-  acctBusy = true;
   try {
     const j = await authPost(AUTH_BASE, '/accounts:signInWithPassword', { email: acct.email, password: pass, returnSecureToken: true });
+    await doDeleteAccount(j);
+  } catch (e) {
+    delMsg(e && e.code === 'NETWORK' ? "Internetga ulanib bo'lmadi. Qayta urinib ko'ring." : (e && e.code && !String(e.code).startsWith('DB') ? authErrText(e) : "Xatolik yuz berdi. Qayta urinib ko'ring."));
+  }
+}
+async function doDeleteAccount(j) {
+  if (acctBusy) return;
+  acctBusy = true;
+  try {
     setSession(j);
     const tok = acct.idToken, uid = acct.uid, code = license.code;
     const d1 = await fetch(dbUrl('/clubs/' + encodeURIComponent(code), tok), { method: 'DELETE' });
@@ -2350,7 +2428,7 @@ async function deleteAccount() {
     location.reload();
   } catch (e) {
     acctBusy = false;
-    delMsg(e && e.code === 'NETWORK' ? "Internetga ulanib bo'lmadi. Qayta urinib ko'ring." : (e && e.code && !String(e.code).startsWith('DB') ? authErrText(e) : "Xatolik yuz berdi. Qayta urinib ko'ring."));
+    delMsg("Xatolik yuz berdi. Qayta urinib ko'ring.");
   } finally { acctBusy = false; }
 }
 
