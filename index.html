@@ -150,6 +150,11 @@ body.modal-open{overflow:hidden;}
 
   .g-or{ text-align:center; font-size:12px; opacity:.6; margin:10px 0 8px; }
   .g-btn{ display:flex; justify-content:center; min-height:44px; }
+  .code-box{ background:rgba(255,255,255,0.06); border-radius:12px; padding:10px 12px; margin:6px 0 12px; }
+  .code-lbl{ font-size:12px; opacity:.7; margin-bottom:4px; }
+  .code-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .code-val{ font-family:'Oswald',monospace; font-size:22px; letter-spacing:1.5px; color:var(--brass); user-select:all; }
+  .code-copy{ background:var(--brass); color:#000; border:none; border-radius:10px; padding:8px 14px; font-weight:700; cursor:pointer; }
   .overlay{ position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
   .modal{ background:var(--panel); border:1px solid rgba(255,255,255,0.1); border-radius:16px; padding:20px; width:100%; max-width:420px; max-height:85vh; overflow-y:auto; }
   .modal h3{ font-family:'Oswald',sans-serif; font-size:19px; margin:0 0 4px; }
@@ -559,6 +564,10 @@ const I18N_D = [
   ["Havola yuborish","Отправить ссылку","Send link","Bağlantı gönder","Сілтеме жіберу","Шилтеме жөнөтүү","Фиристодани истинод"],
   ["Parolni unutdim","Забыли пароль","Forgot password","Parolamı unuttum","Құпиясөзді ұмыттым","Сырсөздү унуттум","Рамзро фаромӯш кардам"],
   ["yoki","или","or","veya","немесе","же","ё"],
+  ["Klub kodi (xodimlar uchun)","Код клуба (для сотрудников)","Club code (for staff)","Kulüp kodu (çalışanlar için)","Клуб коды (қызметкерлер үшін)","Клуб коду (кызматкерлер үчүн)","Рамзи клуб (барои кормандон)"],
+  ["Nusxa","Копировать","Copy","Kopyala","Көшіру","Көчүрүү","Нусха"],
+  ["Nusxalandi","Скопировано","Copied","Kopyalandı","Көшірілді","Көчүрүлдү","Нусха шуд"],
+  ["Xodim ilovada «Klub kodim bor» tugmasini bosib shu kodni kiritadi. Kodni faqat ishonchli xodimlarga bering. Bir vaqtda ulanadigan telefonlar soni cheklangan.","Сотрудник нажимает в приложении «У меня есть код клуба» и вводит этот код. Давайте код только доверенным сотрудникам. Число одновременно подключённых телефонов ограничено.","Staff tap “I have a club code” in the app and enter this code. Share it only with trusted staff. The number of phones connected at once is limited.","Çalışan uygulamada “Kulüp kodum var” düğmesine basıp bu kodu girer. Kodu yalnızca güvendiğiniz çalışanlara verin. Aynı anda bağlanabilen telefon sayısı sınırlıdır.","Қызметкер қолданбада «Менде клуб коды бар» түймесін басып, осы кодты енгізеді. Кодты тек сенімді қызметкерлерге беріңіз. Бір уақытта қосылатын телефон саны шектеулі.","Кызматкер колдонмодо «Менде клуб коду бар» баскычын басып, ушул кодду киргизет. Кодду ишенимдүү кызматкерлерге гана бериңиз. Бир убакта туташкан телефондордун саны чектелген.","Корманд дар барнома «Рамзи клуб дорам»-ро пахш карда, ин рамзро ворид мекунад. Рамзро танҳо ба кормандони боэътимод диҳед. Шумораи телефонҳои ҳамзамон пайвастшаванда маҳдуд аст."],
   ["Diqqat! Klub, hisobotlar va butun arxiv butunlay o'chadi. Qaytarib bo'lmaydi. Tasdiqlash uchun Google tugmasini bosing.","Внимание! Клуб, отчёты и весь архив будут удалены без возможности восстановления. Для подтверждения нажмите кнопку Google.","Warning! The club, reports and the whole archive will be deleted permanently. Press the Google button to confirm.","Dikkat! Kulüp, raporlar ve tüm arşiv kalıcı olarak silinir. Onaylamak için Google düğmesine basın.","Назар аударыңыз! Клуб, есептер және бүкіл мұрағат біржола жойылады. Растау үшін Google түймесін басыңыз.","Көңүл буруңуз! Клуб, отчёттор жана бүт архив биротоло өчүрүлөт. Ырастоо үчүн Google баскычын басыңыз.","Диққат! Клуб, ҳисобот ва тамоми архив пурра нест мешавад. Барои тасдиқ тугмаи Google-ро пахш кунед."],
   ["Boshqa Google akkaunt tanlandi. Hisobingizdagi emailni tanlang.","Выбран другой аккаунт Google. Выберите email вашего аккаунта.","A different Google account was selected. Choose the email of your account.","Farklı bir Google hesabı seçildi. Hesabınızdaki e-postayı seçin.","Басқа Google аккаунты таңдалды. Өз аккаунтыңыздағы email-ді таңдаңыз.","Башка Google аккаунту тандалды. Аккаунтуңуздагы email'ди тандаңыз.","Ҳисоби дигари Google интихоб шуд. Email-и ҳисоби худро интихоб кунед."],
   ["Bu email bilan parolli hisob bor. Avval parol bilan kiring.","С этим email уже есть аккаунт с паролем. Сначала войдите с паролем.","An account with a password exists for this email. Sign in with the password first.","Bu e-posta ile şifreli bir hesap var. Önce şifre ile giriş yapın.","Бұл email-мен құпиясөзі бар аккаунт бар. Алдымен құпиясөзбен кіріңіз.","Бул email менен сырсөзү бар аккаунт бар. Адегенде сырсөз менен кириңиз.","Бо ин email ҳисоби рамздор мавҷуд аст. Аввал бо рамз ворид шавед."],
@@ -1527,7 +1536,7 @@ function renderModals() {
             <h3>Sozlamalar — stollar</h3>
             <button onclick="closeSettings()">✕</button>
           </div>
-          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v63</p>
+          <p style="color:var(--muted2); font-size:11px; margin:-4px 0 6px;">Ilova versiyasi: v64</p>
           <p style="color:var(--muted2); font-size:11px; margin:-4px 0 8px;">${curCode()} · ${escapeHtml(tzName())}</p>
           ${langSwitchHtml()}
           ${payHtml()}
@@ -2287,11 +2296,21 @@ async function authFlowStart() {
 
 // ---- Sozlamalardagi hisob bo'limi ----
 function isOwnerClub() { return !!(license.owner && acct.uid && license.owner === acct.uid); }
+function copyClubCode() {
+  const c = license.code || ''; if (!c) return;
+  const done = () => { const b = document.querySelector('.code-copy'); if (b) { b.textContent = tr('Nusxalandi'); setTimeout(() => { const x = document.querySelector('.code-copy'); if (x) x.textContent = tr('Nusxa'); }, 1500); } };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(c).then(done, done); return; } } catch (e) {}
+  try { const t = document.createElement('textarea'); t.value = c; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); } catch (e) {}
+  done();
+}
 function accountSettingsHtml() {
   const t = license.tablesCfg || {};
   return `
     <div class="acct-box">
       <div class="acct-mail">${escapeHtml(acct.email || '')}</div>
+      ${license.code ? `<div class="code-box"><div class="code-lbl">Klub kodi (xodimlar uchun)</div>
+        <div class="code-row"><span class="code-val">${escapeHtml(license.code)}</span><button class="code-copy" onclick="copyClubCode()">Nusxa</button></div>
+        <div class="ob-hint">Xodim ilovada «Klub kodim bor» tugmasini bosib shu kodni kiritadi. Kodni faqat ishonchli xodimlarga bering. Bir vaqtda ulanadigan telefonlar soni cheklangan.</div></div>` : ''}
       <label for="as-name">Klub nomi</label>
       <input id="as-name" type="text" maxlength="40" value="${escapeHtml(license.name || '')}" style="width:100%;margin-bottom:8px;" />
       <div class="ob-row"><div><label for="as-cur">Valyuta</label><select id="as-cur" class="plain">${curOptionsHtml(curCode())}</select></div>
